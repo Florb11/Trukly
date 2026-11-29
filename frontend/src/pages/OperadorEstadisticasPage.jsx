@@ -6,20 +6,7 @@ import MetricCard from "../components/MetricCard";
 import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
-import {
-  FaChartBar,
-  FaChevronLeft,
-  FaChevronRight,
-  FaCheckCircle,
-  FaClipboardCheck,
-  FaExclamationTriangle,
-  FaFilePdf,
-  FaClock,
-  FaRoute,
-  FaTruck,
-  FaTruckLoading,
-  FaUsers,
-} from "react-icons/fa";
+import { FaChartBar, FaChevronLeft, FaChevronRight, FaCheckCircle, FaClipboardCheck, FaExclamationTriangle, FaClock, FaRoute, FaTruck, FaTruckLoading, FaUsers } from "react-icons/fa";
 import { fetchConToken } from "../utils/fetchConToken";
 import "./OperadorEstadisticasPage.css";
 
@@ -151,8 +138,8 @@ function OperadorEstadisticasPage({ request = fetchConToken }) {
           <button type="button" onClick={() => seleccionarMes(cambiarMes(mes, 1))} disabled={mes >= mesActual()} aria-label="Mes siguiente" title="Mes siguiente"><FaChevronRight /></button>
         </div>
         <strong>{nombreMes}</strong>
-        <DashboardAction variant="secondary" type="button" className="op-stats-periodo__pdf" onClick={descargarPdf} disabled={cargando || !estadisticas || exportando}>
-          <FaFilePdf aria-hidden="true" /> {exportando ? "Preparando PDF..." : "Descargar PDF"}
+        <DashboardAction action="download" variant="secondary" type="button" className="op-stats-periodo__pdf" onClick={descargarPdf} disabled={cargando || !estadisticas || exportando}>
+           {exportando ? "Preparando PDF..." : "Descargar PDF"}
         </DashboardAction>
       </div>
       <p className="op-stats-periodo__nota">Los estados reflejan la situación actual de los registros del mes, no una foto del cierre mensual. {alcance === "todos" ? "Incluye los viajes de todos los operadores." : "Incluye los viajes que creaste y los reportes de sus camiones."}</p>

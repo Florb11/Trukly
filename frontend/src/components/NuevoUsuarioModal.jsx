@@ -163,11 +163,11 @@ function NuevoUsuarioModal({
                     )}
 
                     <div className="usuarios-modal__actions">
-                        <DashboardAction variant="secondary" type="button" onClick={onClose}>
+                        <DashboardAction action="back" variant="secondary" type="button" onClick={onClose}>
                             Cancelar
                         </DashboardAction>
 
-                        <DashboardAction variant="primary" type="submit">
+                        <DashboardAction action="create" variant="primary" type="submit">
                             Registrar usuario
                         </DashboardAction>
                     </div>

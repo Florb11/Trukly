@@ -284,7 +284,7 @@ function AdminCamionesPage() {
 
     const renderAcciones = (camion) => (
         <div className="camiones-actions">
-            <DashboardAction variant="secondary" compact
+            <DashboardAction action="view" variant="secondary" compact
                 type="button"
                 className="btn-camion btn-camion--detalle"
                 onClick={() => abrirDetalleCamion(camion)}
@@ -292,7 +292,7 @@ function AdminCamionesPage() {
                 Ver detalle
             </DashboardAction>
 
-            <DashboardAction variant="warning" compact
+            <DashboardAction action="edit" variant="warning" compact
                 type="button"
                 className="btn-camion btn-camion--editar"
                 onClick={() => abrirEditarCamion(camion)}
@@ -301,7 +301,7 @@ function AdminCamionesPage() {
             </DashboardAction>
 
             {camion.estado === "inactivo" ? (
-                <DashboardAction variant="success" compact
+                <DashboardAction action="activate" variant="success" compact
                     type="button"
                     className="btn-camion btn-camion--activar"
                     onClick={() =>
@@ -312,7 +312,7 @@ function AdminCamionesPage() {
                 </DashboardAction>
             ) : (
                 camion.estado !== "en viaje" && (
-                    <DashboardAction variant="danger" compact
+                    <DashboardAction action="deactivate" variant="danger" compact
                         type="button"
                         className="btn-camion btn-camion--desactivar"
                         onClick={() => setConfirmacionEstado({ camion, estado: "inactivo" })}
@@ -334,12 +334,12 @@ function AdminCamionesPage() {
                 </div>
 
                 <div className="dashboard-heading-actions">
-                    <DashboardAction variant="primary"
+                    <DashboardAction action="create" variant="primary"
                         type="button"
                         className="btn-nuevo-camion"
                         onClick={abrirNuevoCamion}
                     >
-                        + Nuevo camión
+                         Nuevo camión
                     </DashboardAction>
                     <div className="dashboard-heading-icon" aria-hidden="true">
                         <FaTruck />

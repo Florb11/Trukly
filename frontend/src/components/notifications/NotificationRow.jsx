@@ -1,6 +1,7 @@
+import DashboardAction from "../DashboardAction";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FiBell, FiCheck, FiCheckCircle, FiChevronDown, FiExternalLink, FiShield, FiTool, FiTrash2, FiTruck } from "react-icons/fi";
+import { FiBell, FiCheckCircle, FiChevronDown, FiShield, FiTool, FiTruck } from "react-icons/fi";
 import { notificationCategory, notificationDate, notificationFullDate, notificationTime } from "../../utils/notifications";
 
 const icons = { Viajes: FiTruck, Reportes: FiTool, Licencia: FiShield, Sistema: FiBell };
@@ -32,19 +33,19 @@ function NotificationRow({ item, onRead, onDelete, busy = false, compact = false
         {expanded && (
           <div className="nc-row__detail" id={`notification-detail-${compact ? "preview-" : ""}${item.id_notificacion}`}>
             <p>{item.mensaje}</p>
-            {item.accion_url && <Link className="nc-detail-link" to={item.accion_url} onClick={onNavigate}><FiExternalLink aria-hidden="true" />Ver detalle</Link>}
+            {item.accion_url && <DashboardAction action="view" compact as={Link} className="nc-detail-link" to={item.accion_url} onClick={onNavigate}>Ver detalle</DashboardAction>}
           </div>
         )}
       </div>
       <div className="nc-row__actions">
       {!item.leida && (
-        <button type="button" className="nc-icon-button nc-row__read" onClick={() => onRead(item)} disabled={busy}
+        <DashboardAction action="confirm" compact type="button" className="nc-row__read" onClick={() => onRead(item)} disabled={busy}
           aria-label={`Marcar como leída: ${item.titulo}`} title="Marcar como leída">
-          <FiCheck aria-hidden="true" />
-        </button>
+          Marcar leída
+        </DashboardAction>
       )}
-      <button type="button" className="nc-icon-button nc-row__delete" onClick={() => onDelete(item)} disabled={busy}
-        aria-label={`Eliminar notificación: ${item.titulo}`} title="Eliminar notificación"><FiTrash2 aria-hidden="true" /></button>
+      <DashboardAction action="delete" compact type="button" className="nc-row__delete" onClick={() => onDelete(item)} disabled={busy}
+        aria-label={`Eliminar notificación: ${item.titulo}`} title="Eliminar notificación">Eliminar</DashboardAction>
       </div>
     </li>
   );

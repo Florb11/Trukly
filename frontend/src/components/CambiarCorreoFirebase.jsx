@@ -82,10 +82,10 @@ export default function CambiarCorreoFirebase({ perfil, pedir, onActualizado }) 
         <>
           <p>Abrí el enlace del correo nuevo para confirmar el cambio.</p>
           <div className="metodos-acceso__acciones">
-            <DashboardAction variant="primary" type="button" className="metodos-acceso__principal" onClick={sincronizar} disabled={ocupado}>
+            <DashboardAction action="save" variant="primary" type="button" className="metodos-acceso__principal" onClick={sincronizar} disabled={ocupado}>
               {ocupado ? "Comprobando..." : "Ya verifiqué, actualizar correo"}
             </DashboardAction>
-            <DashboardAction variant="primary" type="button" disabled={ocupado} onClick={() => {
+            <DashboardAction action="edit" variant="primary" type="button" disabled={ocupado} onClick={() => {
               sessionStorage.removeItem(clavePendiente);
               setNuevo("");
               setPendiente(false);
@@ -110,7 +110,7 @@ export default function CambiarCorreoFirebase({ perfil, pedir, onActualizado }) 
                 onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required />
             </label>
           </fieldset>
-          <DashboardAction variant="primary" type="submit" className="metodos-acceso__principal" disabled={ocupado}>
+          <DashboardAction action="send" variant="primary" type="submit" className="metodos-acceso__principal" disabled={ocupado}>
             {ocupado ? "Enviando..." : "Enviar verificación"}
           </DashboardAction>
         </form>

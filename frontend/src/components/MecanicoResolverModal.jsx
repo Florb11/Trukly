@@ -1,5 +1,5 @@
 import DashboardAction from "./DashboardAction";
-import { FaCheckCircle, FaTimes } from "react-icons/fa";
+import { FaTimes } from "react-icons/fa";
 import "./MecanicoResolverModal.css";
 
 function MecanicoResolverModal({
@@ -46,7 +46,7 @@ function MecanicoResolverModal({
           </label>
 
           <div className="mecanico-modal__actions">
-            <DashboardAction variant="secondary"
+            <DashboardAction action="back" variant="secondary"
               type="button"
               className="mecanico-btn-secondary"
               onClick={onClose}
@@ -55,12 +55,12 @@ function MecanicoResolverModal({
               Cancelar
             </DashboardAction>
 
-            <DashboardAction variant="success"
+            <DashboardAction action="confirm" variant="success"
               type="submit"
               className="mecanico-action-btn"
               disabled={resolviendo}
             >
-              <FaCheckCircle />
+
               {resolviendo ? "Guardando..." : "Confirmar resolución"}
             </DashboardAction>
           </div>

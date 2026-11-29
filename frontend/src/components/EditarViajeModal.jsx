@@ -113,8 +113,8 @@ function EditarViajeModal({ viaje, onClose, onActualizado }) {
         </div>
 
         <div className="editar-modal__footer">
-          <DashboardAction variant="secondary" className="editar-modal__btn editar-modal__btn--cancelar" onClick={onClose}>Cancelar</DashboardAction>
-          <DashboardAction variant="secondary" className="editar-modal__btn editar-modal__btn--guardar" onClick={guardar}>Guardar cambios</DashboardAction>
+          <DashboardAction action="back" variant="secondary" className="editar-modal__btn editar-modal__btn--cancelar" onClick={onClose}>Cancelar</DashboardAction>
+          <DashboardAction action="save" variant="secondary" className="editar-modal__btn editar-modal__btn--guardar" onClick={guardar}>Guardar cambios</DashboardAction>
         </div>
       </div>
     </div>

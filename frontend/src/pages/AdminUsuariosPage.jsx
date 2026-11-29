@@ -307,7 +307,7 @@ function AdminUsuariosPage() {
 
     const renderAcciones = (usuario) => (
         <div className="acciones-group">
-            <DashboardAction variant="secondary" compact
+            <DashboardAction action="view" variant="secondary" compact
                 type="button"
                 className="btn-accion btn-accion--detalle"
                 onClick={() => abrirDetalleUsuario(usuario)}
@@ -316,7 +316,7 @@ function AdminUsuariosPage() {
             </DashboardAction>
 
             {(usuario.estado === "pendiente" || usuario.estado === "inactivo") && (
-                <DashboardAction variant="success" compact
+                <DashboardAction action="activate" variant="success" compact
                     type="button"
                     className="btn-accion btn-accion--activar"
                     onClick={() => setConfirmacionEstado({ usuario, estado: "activo" })}
@@ -326,7 +326,7 @@ function AdminUsuariosPage() {
             )}
 
             {usuario.estado === "activo" && (
-                <DashboardAction variant="danger" compact
+                <DashboardAction action="deactivate" variant="danger" compact
                     type="button"
                     className="btn-accion btn-accion--desactivar"
                     onClick={() => setConfirmacionEstado({ usuario, estado: "inactivo" })}
@@ -335,7 +335,7 @@ function AdminUsuariosPage() {
                 </DashboardAction>
             )}
 
-            <DashboardAction variant="warning" compact
+            <DashboardAction action="edit" variant="warning" compact
                 type="button"
                 className="btn-accion btn-accion--editar"
                 onClick={() => abrirEditarUsuario(usuario)}
@@ -344,7 +344,7 @@ function AdminUsuariosPage() {
             </DashboardAction>
 
             {!usuario.google_autorizado && (
-                <DashboardAction variant="primary" compact type="button" className="btn-accion btn-accion--acceso" onClick={() => enviarAcceso(usuario)}>
+                <DashboardAction action="send" variant="primary" compact type="button" className="btn-accion btn-accion--acceso" onClick={() => enviarAcceso(usuario)}>
                     Enviar acceso
                 </DashboardAction>
             )}
@@ -381,12 +381,12 @@ function AdminUsuariosPage() {
                 </div>
 
                 <div className="dashboard-heading-actions">
-                    <DashboardAction variant="primary"
+                    <DashboardAction action="create" variant="primary"
                         type="button"
                         className="btn-nuevo-usuario"
                         onClick={abrirNuevoUsuario}
                     >
-                        + Nuevo usuario
+                         Nuevo usuario
                     </DashboardAction>
                     <div className="dashboard-heading-icon" aria-hidden="true">
                         <FaUsers />

@@ -28,7 +28,7 @@ export default function CargasViajeDetalle({ idViaje }) {
   return <section className="cargas-detalle" aria-label="Cargas del viaje">
     <h3>Cargas del viaje</h3>
     {!actual && <p role="status">Cargando cargas...</p>}
-    {actual?.error && <div className="cargas-detalle__error"><FormMessage variant="error">{actual.error}</FormMessage><DashboardAction variant="secondary" type="button" onClick={() => setIntento((valor) => valor + 1)}>Reintentar</DashboardAction></div>}
+    {actual?.error && <div className="cargas-detalle__error"><FormMessage variant="error">{actual.error}</FormMessage><DashboardAction action="retry" variant="secondary" type="button" onClick={() => setIntento((valor) => valor + 1)}>Reintentar</DashboardAction></div>}
     {datos && <>
       <dl className="cargas-detalle__resumen"><div><dt>Peso total</dt><dd>{kg(datos.peso_total_kg)}</dd></div><div><dt>Capacidad del camión</dt><dd>{kg(datos.capacidad_kg)}</dd></div><div><dt>Disponible</dt><dd>{kg(datos.disponible_kg)}</dd></div></dl>
       {datos.cargas.length === 0 ? <p className="cargas-detalle__vacio">Este viaje no tiene cargas registradas.</p> : <div className="cargas-detalle__lista">{datos.cargas.map((carga) => <article key={carga.id_carga}>

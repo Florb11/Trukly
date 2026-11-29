@@ -40,3 +40,15 @@
 /* The users table stays visible down to 701px; its action group must not wrap there either. */
 .app-shell.app-shell--dashboard[data-theme] .usuarios-table .acciones-group {flex-wrap:nowrap;min-width:max-content;max-width:none;width:max-content;gap:8px}
 .app-shell.app-shell--dashboard[data-theme] .usuarios-table .acciones-group .dashboard-action {flex:0 0 auto;white-space:nowrap!important;margin:0}
+
+/* Reserve the same action slots in every user row, including Google accounts. */
+.app-shell.app-shell--dashboard[data-theme] .usuarios-table .acciones-group {
+  display:grid;grid-template-columns:108px 108px 86px 128px;
+  align-items:center;justify-content:start;gap:8px;width:max-content;min-width:0;max-width:none;
+}
+.app-shell.app-shell--dashboard[data-theme] .usuarios-table .acciones-group .dashboard-action {width:100%;margin:0}
+.app-shell.app-shell--dashboard[data-theme] .usuarios-table .btn-accion--detalle {grid-column:1;grid-row:1}
+.app-shell.app-shell--dashboard[data-theme] .usuarios-table :is(.btn-accion--activar,.btn-accion--desactivar) {grid-column:2;grid-row:1}
+.app-shell.app-shell--dashboard[data-theme] .usuarios-table .btn-accion--editar {grid-column:3;grid-row:1}
+.app-shell.app-shell--dashboard[data-theme] .usuarios-table .btn-accion--acceso {grid-column:4;grid-row:1}
+.app-shell.app-shell--dashboard[data-theme] .usuarios-table :is(th:last-child,td.trukly-cell--actions) {text-align:left;min-width:0;width:1%;max-width:none}

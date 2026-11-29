@@ -80,7 +80,7 @@ function DashboardMecanicoPage({ request = fetchConToken }) {
     );
   }
 
-  if (error) return <section className="mecanico-dashboard analytics-page"><h1>Mantenimiento</h1><FormMessage variant="error">{error}</FormMessage><DashboardAction variant="secondary" type="button" className="analytics-retry" onClick={cargarReportes}>Volver a intentar</DashboardAction></section>;
+  if (error) return <section className="mecanico-dashboard analytics-page"><h1>Mantenimiento</h1><FormMessage variant="error">{error}</FormMessage><DashboardAction action="retry" variant="secondary" type="button" className="analytics-retry" onClick={cargarReportes}>Volver a intentar</DashboardAction></section>;
 
   return (
     <section className="mecanico-dashboard analytics-page">
@@ -133,7 +133,7 @@ function DashboardMecanicoPage({ request = fetchConToken }) {
               <h2>Últimos reportes abiertos</h2>
             </div>
 
-            <DashboardAction variant="secondary" as={Link} to="/dashboardMechanic/reportes" className="mecanico-panel__link">
+            <DashboardAction action="view" variant="secondary" as={Link} to="/dashboardMechanic/reportes" className="mecanico-panel__link">
               Ver todos
             </DashboardAction>
           </div>
@@ -149,7 +149,7 @@ function DashboardMecanicoPage({ request = fetchConToken }) {
             falla y resolverla con una nota de reparación.
           </p>
 
-          <DashboardAction variant="primary" as={Link} to="/dashboardMechanic/reportes" className="mecanico-main-action">
+          <DashboardAction action="manage" variant="primary" as={Link} to="/dashboardMechanic/reportes" className="mecanico-main-action">
             Ir a reportes
           </DashboardAction>
         </article>

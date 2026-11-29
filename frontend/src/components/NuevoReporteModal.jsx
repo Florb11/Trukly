@@ -128,7 +128,7 @@ function NuevoReporteModal({ onCreated, onClose }) {
           {errorNuevo && <FormMessage variant="error">{errorNuevo}</FormMessage>}
 
           <div className="reporte-modal__actions">
-            <DashboardAction variant="secondary"
+            <DashboardAction action="back" variant="secondary"
               type="button"
               className="reporte-modal__btn reporte-modal__btn--cancelar"
               onClick={onClose}
@@ -137,7 +137,7 @@ function NuevoReporteModal({ onCreated, onClose }) {
               Cancelar
             </DashboardAction>
             {viajeActivo && (
-              <DashboardAction variant="primary"
+              <DashboardAction action="create" variant="primary"
                 type="submit"
                 className="reporte-modal__btn reporte-modal__btn--guardar"
                 disabled={guardando}

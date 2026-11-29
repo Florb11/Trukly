@@ -81,7 +81,7 @@ function ChoferReportesPage() {
 
   const renderAcciones = (reporte) => (
     <div className="acciones-group">
-      <DashboardAction variant="secondary" compact
+      <DashboardAction action="view" variant="secondary" compact
         type="button"
         className="btn-accion btn-accion--detalle"
         onClick={() => abrirDetalle(reporte)}
@@ -100,7 +100,7 @@ function ChoferReportesPage() {
         </div>
 
         <div className="reportes-page__heading-actions">
-          <DashboardAction variant="primary"
+          <DashboardAction action="create" variant="primary"
             type="button"
             className="btn-nuevo-reporte"
             onClick={abrirNuevoReporte}

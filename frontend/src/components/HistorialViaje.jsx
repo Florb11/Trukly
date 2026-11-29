@@ -31,7 +31,7 @@ export default function HistorialViaje({ idViaje }) {
   }, [idViaje, intento]);
   return <section className="historial-viaje">
     <h3>Historial de cambios</h3>
-    {error ? <FormMessage variant="error">{error} <DashboardAction variant="secondary" type="button" onClick={() => { setError(""); setIntento((n) => n + 1); }}>Reintentar</DashboardAction></FormMessage>
+    {error ? <FormMessage variant="error">{error} <DashboardAction action="retry" variant="secondary" type="button" onClick={() => { setError(""); setIntento((n) => n + 1); }}>Reintentar</DashboardAction></FormMessage>
       : cambios === null ? <p>Cargando historial...</p>
       : !cambios.length ? <p>No hay cambios registrados. Los cambios anteriores a esta función no están disponibles.</p>
       : <ol>{cambios.map((c) => <li key={c.id_cambio}>

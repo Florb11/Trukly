@@ -2,7 +2,7 @@ import DashboardAction from "../components/DashboardAction";
 import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
-import { FaCheckCircle, FaClipboardList } from "react-icons/fa";
+import { FaClipboardList } from "react-icons/fa";
 import { fetchConToken } from "../utils/fetchConToken";
 import MecanicoResolverModal from "../components/MecanicoResolverModal";
 import "./MecanicoReportesPage.css";
@@ -272,12 +272,12 @@ function MecanicoReportesPage() {
                     </td>
                     <td className="trukly-cell--actions">
                       {["pendiente", "en revision"].includes(reporte.estado) ? (
-                        <DashboardAction variant="success" compact
+                        <DashboardAction action="confirm" variant="success" compact
                           type="button"
                           className="mecanico-action-btn"
                           onClick={() => abrirModalResolver(reporte)}
                         >
-                          <FaCheckCircle />
+
                           Resolver
                         </DashboardAction>
                       ) : (

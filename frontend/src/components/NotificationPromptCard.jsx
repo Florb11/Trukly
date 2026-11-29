@@ -1,6 +1,6 @@
 import DashboardAction from "./DashboardAction";
 import { Link } from "react-router-dom";
-import { FaBell, FaArrowRight } from "react-icons/fa";
+import { FaBell } from "react-icons/fa";
 import { useNotifications } from "../context/NotificationsContext";
 import "./NotificationPromptCard.css";
 
@@ -17,7 +17,7 @@ function NotificationPromptCard({ to, tone = "mechanic", title = "Centro de avis
       <div className="notification-prompt__content"><span>{title}</span><h2>{mensaje}</h2>
         {ultimaNotificacion && <p>Último aviso: <strong>{ultimaNotificacion.titulo}</strong></p>}
       </div>
-      <DashboardAction variant="secondary" as={Link} to={to} className="notification-prompt__action">Ver notificaciones<FaArrowRight /></DashboardAction>
+      <DashboardAction action="view" variant="secondary" as={Link} to={to} className="notification-prompt__action">Ver notificaciones</DashboardAction>
     </article>
   );
 }

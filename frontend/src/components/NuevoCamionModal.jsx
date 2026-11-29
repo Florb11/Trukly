@@ -108,7 +108,7 @@ function NuevoCamionModal({ formNuevo, errorNuevo, onChange, onSubmit, onClose }
                     </div>
 
                     <div className="nuevo-camion-footer">
-                        <DashboardAction variant="secondary"
+                        <DashboardAction action="back" variant="secondary"
                             type="button"
                             className="nuevo-camion-btn nuevo-camion-btn--cancelar"
                             onClick={onClose}
@@ -116,7 +116,7 @@ function NuevoCamionModal({ formNuevo, errorNuevo, onChange, onSubmit, onClose }
                             Cancelar
                         </DashboardAction>
 
-                        <DashboardAction variant="primary"
+                        <DashboardAction action="create" variant="primary"
                             type="submit"
                             className="nuevo-camion-btn nuevo-camion-btn--guardar"
                         >

@@ -135,7 +135,7 @@ function ViajesTruckerPage({ title = "Panel del chofer" }) {
                         <StatusBadge state={viaje.estado} />
                       </td>
                       <td className="chofer-table__acciones trukly-cell--actions">
-                        <DashboardAction variant="secondary" compact
+                        <DashboardAction action="view" variant="secondary" compact
                           type="button"
                           className="chofer-btn-accion chofer-btn-accion--detalle"
                           onClick={() => setViajeDetalle(viaje)}
@@ -143,7 +143,7 @@ function ViajesTruckerPage({ title = "Panel del chofer" }) {
                           Ver detalle
                         </DashboardAction>
                         {estadoLower === "pendiente" && (
-                          <DashboardAction variant="success" compact
+                          <DashboardAction action="confirm" variant="success" compact
                             type="button"
                             className="chofer-btn-accion chofer-btn-accion--aceptar"
                             disabled={accionando === viaje.id_viaje}

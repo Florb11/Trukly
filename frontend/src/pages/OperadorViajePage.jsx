@@ -7,15 +7,7 @@ import CargasViajeModal from "../components/CargasViajeModal";
 import { hoyOperativo } from "../utils/fechaOperativa";
 import { useState, useMemo, useEffect } from "react";
 import "./OperadorViajePage.css";
-import {
-  FaCheckCircle,
-  FaClock,
-  FaEye,
-  FaPlus,
-  FaRoute,
-  FaSearch,
-  FaTimesCircle,
-} from "react-icons/fa";
+import { FaCheckCircle, FaClock, FaRoute, FaSearch, FaTimesCircle } from "react-icons/fa";
 import DetalleViajeModal from "../components/DetalleViajeModal";
 import CrearViajeModal from "../components/CrearViajeModal";
 import { fetchConToken } from "../utils/fetchConToken";
@@ -347,12 +339,12 @@ function OperadorViajesPage() {
         </div>
 
         <div className="op-viajes-header__right">
-          <DashboardAction variant="primary"
+          <DashboardAction action="create" variant="primary"
             type="button"
             className="op-viajes-btn-crear"
             onClick={abrirCrear}
           >
-            <FaPlus /> Nuevo viaje
+             Nuevo viaje
           </DashboardAction>
           <div className="dashboard-heading-icon" aria-hidden="true"><FaRoute /></div>
         </div>
@@ -454,19 +446,19 @@ function OperadorViajesPage() {
                         <StatusBadge state={viaje.estado} />
                       </td>
                       <td data-label="Acciones" className="op-viajes-table__acciones trukly-cell--actions">
-                        <DashboardAction variant="secondary" compact
+                        <DashboardAction action="view" variant="secondary" compact
                           type="button"
                           className="op-viajes-btn-ver"
                           onClick={() => setViajeDetalle(viaje)}
                         >
-                          <FaEye /> Ver
+                           Ver
                         </DashboardAction>
 
-                        <DashboardAction variant="primary" compact type="button" className="op-viajes-btn-editar" onClick={() => setViajeCargas(viaje)}>Cargas</DashboardAction>
+                        <DashboardAction action="manage" variant="primary" compact type="button" className="op-viajes-btn-editar" onClick={() => setViajeCargas(viaje)}>Cargas</DashboardAction>
 
                         {puedeEditarse && (
                           <>
-                            <DashboardAction variant="warning" compact
+                            <DashboardAction action="edit" variant="warning" compact
                               type="button"
                               className="op-viajes-btn-editar"
                               onClick={() => setViajeEditar(viaje)}
@@ -474,7 +466,7 @@ function OperadorViajesPage() {
                               Editar
                             </DashboardAction>
 
-                            {["pendiente", "aceptado"].includes((viaje.estado || "").trim().toLowerCase()) && <DashboardAction variant="danger" compact
+                            {["pendiente", "aceptado"].includes((viaje.estado || "").trim().toLowerCase()) && <DashboardAction action="cancel" variant="danger" compact
                               type="button"
                               className="op-viajes-btn-cancelar"
                               onClick={() => setViajeCancelar(viaje)}
