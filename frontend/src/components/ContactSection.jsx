@@ -1,20 +1,9 @@
 import { useState } from "react";
 import "./ContactSection.css";
 import "./LandingUI.css";
-
-function ContactInput({ as: Element = "input", ...props }) {
-  const handlePointerMove = (event) => {
-    const bounds = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty("--input-x", `${event.clientX - bounds.left}px`);
-    event.currentTarget.style.setProperty("--input-y", `${event.clientY - bounds.top}px`);
-  };
-
-  return (
-    <span className="contact-input-shell" onPointerMove={handlePointerMove}>
-      <Element {...props} />
-    </span>
-  );
-}
+import FormInput from "./FormInput";
+import FormMessage from "./FormMessage";
+import { showFormValidation } from "../utils/formValidation";
 
 function ContactSection() {
   const [formulario, setFormulario] = useState({
@@ -89,15 +78,17 @@ function ContactSection() {
         </ul>
       </div>
 
-      <form className="contact-form" onSubmit={handleSubmit} aria-busy={enviando}>
+      <form className="contact-form" onSubmit={handleSubmit} aria-busy={enviando}
+        onInvalid={(event) => showFormValidation(event, (texto) => setRespuesta({ tipo: "error", texto }))}>
         <div className="contact-form-heading">
           <h3>Hablemos de tu flota</h3>
           <p>Contanos qué necesita tu equipo y encontremos el plan para vos.</p>
         </div>
+        <FormMessage variant={respuesta.tipo === "exito" ? "success" : "error"}>{respuesta.texto}</FormMessage>
         <div className="contact-row">
           <label>
             <span>Nombre</span>
-            <ContactInput
+            <FormInput
               type="text"
               name="nombre"
               value={formulario.nombre}
@@ -110,7 +101,7 @@ function ContactSection() {
           </label>
           <label>
             <span>Apellido</span>
-            <ContactInput
+            <FormInput
               type="text"
               name="apellido"
               value={formulario.apellido}
@@ -125,7 +116,7 @@ function ContactSection() {
 
         <label>
           <span>Correo electrónico</span>
-          <ContactInput
+          <FormInput
             type="email"
             name="email"
             value={formulario.email}
@@ -138,7 +129,7 @@ function ContactSection() {
         </label>
         <label>
           <span>Empresa</span>
-          <ContactInput
+          <FormInput
             type="text"
             name="empresa"
             value={formulario.empresa}
@@ -150,7 +141,7 @@ function ContactSection() {
         </label>
         <label>
           <span>Mensaje</span>
-          <ContactInput
+          <FormInput
             as="textarea"
             name="mensaje"
             value={formulario.mensaje}
@@ -165,11 +156,6 @@ function ContactSection() {
         <button type="submit" className="landing-pill-button contact-submit" disabled={enviando}>
           {enviando ? "Enviando..." : "Enviar consulta"}
         </button>
-        {respuesta.texto && (
-          <p className={`contact-message ${respuesta.tipo}`} role={respuesta.tipo === "error" ? "alert" : "status"}>
-            {respuesta.texto}
-          </p>
-        )}
       </form>
     </section>
   );
