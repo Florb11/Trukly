@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { FiCheckCircle, FiKey, FiLock, FiMail, FiShield } from "react-icons/fi";
+import googleLogo from "../assets/google-g.png";
 import CambiarCorreoFirebase from "./CambiarCorreoFirebase";
 import {
   confirmarGoogle, confirmarPassword, elegirGoogleParaVincular, mensajeAcceso,
@@ -143,7 +145,7 @@ export default function MetodosAcceso({ perfil, solicitar, onActualizado }) {
 
   return (
     <section className="metodos-acceso" aria-labelledby="titulo-metodos-acceso">
-      <h2 id="titulo-metodos-acceso">Métodos de acceso</h2>
+      <header className="mobile-profile-section-heading"><span><FiShield aria-hidden="true" /></span><div><h2 id="titulo-metodos-acceso">Métodos de acceso</h2><p>Elegí cómo ingresar a tu cuenta.</p></div></header>
       {errorConsulta && (
         <>
           <p className="metodos-acceso__error" role="alert">{errorConsulta}</p>
@@ -157,16 +159,25 @@ export default function MetodosAcceso({ perfil, solicitar, onActualizado }) {
           {mensaje && <p className="metodos-acceso__ok" role="status">{mensaje}</p>}
           {error && <p className="metodos-acceso__error" role="alert">{error}</p>}
           {!accion && (
-            <div className="metodos-acceso__acciones">
-              {google && !tienePassword && <button type="button" onClick={() => abrir("configurar")}>{nombres.configurar}</button>}
-              {(google || googlePendiente) && tienePassword && (
-                <button type="button" onClick={() => abrir("desvincular")}>
-                  {googlePendiente ? "Quitar vínculo pendiente" : nombres.desvincular}
-                </button>
-              )}
-              {!google && tienePassword && <button type="button" onClick={() => abrir("vincular")}>{nombres.vincular}</button>}
-              {puedeCambiarCorreo && <button type="button" onClick={() => abrir("correo")}>{nombres.correo}</button>}
-              {puedeCambiarPassword && <button type="button" onClick={() => abrir("password")}>{nombres.password}</button>}
+            <div className="mobile-profile-methods">
+              <article className="mobile-profile-method">
+                <header><span className="mobile-profile-method-icon"><FiLock aria-hidden="true" /></span><div><h3>Correo y contraseña</h3><p>{tienePassword || perfil.password_local ? "Contraseña configurada" : "Sin contraseña configurada"}</p></div>{(tienePassword || perfil.password_local) && <FiCheckCircle className="mobile-profile-method-check" aria-label="Método habilitado" />}</header>
+                <div className="metodos-acceso__acciones">
+                  {google && !tienePassword && <button type="button" onClick={() => abrir("configurar")}><FiKey aria-hidden="true" />{nombres.configurar}</button>}
+                  {puedeCambiarPassword && <button type="button" onClick={() => abrir("password")}><FiKey aria-hidden="true" />{nombres.password}</button>}
+                </div>
+              </article>
+              <article className="mobile-profile-method">
+                <header><span className="mobile-profile-method-icon"><FiMail aria-hidden="true" /></span><div><h3>Correo de acceso</h3><p>{perfil.email || "Sin correo registrado"}</p></div></header>
+                {puedeCambiarCorreo && <div className="metodos-acceso__acciones"><button type="button" onClick={() => abrir("correo")}><FiMail aria-hidden="true" />{nombres.correo}</button></div>}
+              </article>
+              <article className="mobile-profile-method">
+                <header><span className="mobile-profile-method-icon mobile-profile-method-icon--google"><img src={googleLogo} width="22" height="22" alt="" /></span><div><h3>Google</h3><p>{google ? "Cuenta vinculada" : googlePendiente ? "Vínculo pendiente" : "Cuenta no vinculada"}</p></div>{google && <FiCheckCircle className="mobile-profile-method-check" aria-label="Método habilitado" />}</header>
+                <div className="metodos-acceso__acciones">
+                  {(google || googlePendiente) && tienePassword && <button type="button" className="mobile-profile-unlink" onClick={() => abrir("desvincular")}><img src={googleLogo} width="18" height="18" alt="" />{googlePendiente ? "Quitar vínculo pendiente" : nombres.desvincular}</button>}
+                  {!google && tienePassword && <button type="button" className="mobile-profile-google" onClick={() => abrir("vincular")}><img src={googleLogo} width="20" height="20" alt="" />{nombres.vincular}</button>}
+                </div>
+              </article>
             </div>
           )}
           {accion === "correo" && puedeCambiarCorreo && (

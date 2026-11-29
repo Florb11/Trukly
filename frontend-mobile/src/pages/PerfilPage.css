@@ -1,0 +1,73 @@
+.mobile-profile {--profile-accent:#087db7;--profile-soft:#e3f4fc;--profile-success:#047857;gap:20px;font-family:Manrope,Inter,ui-sans-serif,system-ui,sans-serif}
+:root[data-theme="dark"] .mobile-profile {--profile-accent:#8edbff;--profile-soft:#19384b;--profile-success:#6ee7b7}
+.mobile-profile-heading > span {color:var(--profile-accent);font-size:10px;letter-spacing:.1em}
+.mobile-profile-heading h1 {margin:7px 0;font-size:29px;letter-spacing:-.8px}
+.mobile-profile-heading > p {font-size:13px;line-height:1.6}
+.mobile-profile-identity,.mobile-profile-section,.mobile-profile .metodos-acceso,.mobile-profile-session {min-width:0;border:1px solid var(--ui-border);border-radius:20px;background:var(--ui-surface);box-shadow:0 5px 22px #12395306;overflow:hidden}
+.mobile-profile-cover {position:relative;display:flex;justify-content:space-between;align-items:flex-start;min-height:105px;padding:19px 20px;background:linear-gradient(115deg,#112b43,#135478);color:#e4f6ff;overflow:hidden}
+.mobile-profile-cover::after {content:"";position:absolute;width:190px;height:190px;right:-40px;top:-80px;border:1px solid #8edbff26;border-radius:50%;box-shadow:0 0 0 24px #8edbff08,0 0 0 48px #8edbff05}
+.mobile-profile-cover > span {font-size:10px;font-weight:700;letter-spacing:.08em}.mobile-profile-cover > svg {width:21px;height:21px;color:#8edbff}
+.mobile-profile-person {position:relative;padding:0 20px 23px}
+.mobile-profile-avatar {position:relative;width:82px;height:82px;margin-top:-37px;overflow:hidden;border:4px solid var(--ui-surface);border-radius:23px;background:var(--profile-soft);box-shadow:0 4px 15px #12395312}
+.mobile-profile-photo {position:absolute;top:49px;right:20px;display:flex;align-items:center;gap:6px;min-height:40px;padding:8px 10px;border:1px solid var(--ui-border);border-radius:10px;background:var(--ui-soft);color:var(--profile-accent);font-size:11px;font-weight:650;cursor:pointer;max-width:calc(100% - 122px)}
+.mobile-profile-photo input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;min-width:0}
+.mobile-profile-photo:has(input:disabled) {opacity:.5;cursor:wait}.mobile-profile-photo:focus-within {outline:2px solid var(--profile-accent);outline-offset:3px}
+.mobile-profile-person h2 {margin:16px 0 6px;font-size:22px;letter-spacing:-.6px;overflow-wrap:anywhere}
+.mobile-profile-person > p {display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0;color:var(--ui-muted);font-size:12px;line-height:1.6}
+.mobile-profile-person > p svg {color:var(--profile-accent);width:14px;height:14px}
+.mobile-profile-state {display:inline-flex;align-items:center;gap:5px;margin-top:12px;color:var(--ui-muted);font-size:11px}.mobile-profile-state--active {color:var(--profile-success)}
+.mobile-profile-hours {padding:20px;border:1px solid var(--ui-border);border-radius:20px;background:var(--profile-soft);color:var(--ui-text)}
+.mobile-profile-hours header {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}.mobile-profile-hours header span {display:flex;align-items:center;gap:7px;color:var(--profile-accent);font-size:12px;font-weight:700}
+.mobile-profile-hours > strong {display:block;font-size:30px;line-height:1.3;letter-spacing:-.8px}.mobile-profile-hours > p {margin:4px 0 16px;font-size:12px;color:var(--ui-muted)}
+.mobile-profile-hours > div {display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 0;border-top:1px solid var(--ui-border);font-size:11px}.mobile-profile-hours b {font-size:14px;margin-right:3px}
+.mobile-profile-hours small {display:block;color:var(--ui-muted);font-size:10px;line-height:1.65}
+.mobile-profile-form fieldset {display:grid;gap:18px;min-width:0;border:0;padding:0;margin:0}
+.mobile-profile-sr {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mobile-profile-section,.mobile-profile .metodos-acceso {padding:20px}
+.mobile-profile-section-heading {display:flex;align-items:center;gap:11px;margin-bottom:20px}
+.mobile-profile-section-heading > span {display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:var(--profile-soft);color:var(--profile-accent)}
+.mobile-profile-section-heading > div {min-width:0}.mobile-profile-section-heading h2,.mobile-profile .metodos-acceso .mobile-profile-section-heading h2 {font-size:16px;font-weight:750;letter-spacing:-.3px;margin:0 0 4px}
+.mobile-profile-section-heading p,.mobile-profile .metodos-acceso .mobile-profile-section-heading p {font-size:11px;line-height:1.5;color:var(--ui-muted);margin:0}
+.mobile-profile-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.mobile-profile-field-wide {grid-column:1/-1}
+.mobile-profile label,.mobile-profile .metodos-acceso label {display:grid;gap:8px;min-width:0;font-size:12px;font-weight:600;color:var(--ui-text)}
+.mobile-profile input {width:100%;min-height:48px;min-width:0;padding:12px;border:1px solid var(--ui-border);border-radius:11px;background:var(--ui-soft);color:var(--ui-text);font:inherit;font-size:16px;font-weight:400;box-shadow:inset 0 1px 3px #12395308}
+.mobile-profile input:focus {border-color:var(--profile-accent);outline:none;box-shadow:0 0 0 3px var(--profile-soft)}
+.mobile-profile input[readonly] {color:var(--ui-muted);box-shadow:none;background:var(--ui-soft)}
+.mobile-profile-note {display:flex;align-items:flex-start;gap:7px;margin:16px 0 0;font-size:11px;line-height:1.6;color:var(--ui-muted)}.mobile-profile-note svg {flex:0 0 14px;margin-top:2px;color:var(--profile-accent)}
+.mobile-profile-button,.mobile-profile .metodos-acceso button {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 13px;border:1px solid var(--ui-border);border-radius:11px;background:var(--ui-soft);color:var(--ui-text);font:inherit;font-size:12px;font-weight:650;line-height:1.5;cursor:pointer;transition:background .18s,box-shadow .18s}
+.mobile-profile-button svg,.mobile-profile .metodos-acceso button svg {width:15px;height:15px;flex:0 0 15px}
+.mobile-profile-button--primary,.mobile-profile .metodos-acceso .metodos-acceso__principal {background:linear-gradient(180deg,#087bac,#066b9e);color:#fff;border-color:#066b9e;box-shadow:inset 0 1px 0 #ffffff30,0 4px 12px #087db721}
+.mobile-profile-save {width:100%;min-height:48px}
+.mobile-profile-button--danger {background:transparent;color:#be123c;border-color:#efb1bd}
+:root[data-theme="dark"] .mobile-profile-button--danger {color:#fda4af;border-color:#794151;background:#451f2b30}
+.mobile-profile-button:hover:not(:disabled),.mobile-profile .metodos-acceso button:hover:not(:disabled) {box-shadow:0 3px 10px #12395312;border-color:var(--profile-accent)}
+.mobile-profile-button:disabled,.mobile-profile fieldset:disabled button,.mobile-profile .metodos-acceso button:disabled {opacity:.5;cursor:wait;box-shadow:none}
+.mobile-profile :is(button,a):focus-visible {outline:2px solid var(--profile-accent);outline-offset:3px}
+.mobile-profile .feedback {margin:0;padding:13px 15px;border-radius:12px;font-size:12px;line-height:1.65}
+.mobile-profile .metodos-acceso > p {font-size:12px;color:var(--ui-muted)}
+.mobile-profile .metodos-acceso .metodos-acceso__error {padding:12px;border-radius:10px;background:#fff1f2;color:#9f1239;font-size:12px}
+:root[data-theme="dark"] .mobile-profile .metodos-acceso .metodos-acceso__error {color:#fda4af;background:#451f2b}
+.mobile-profile .metodos-acceso .metodos-acceso__ok {color:var(--profile-success);font-size:12px}
+.mobile-profile-methods {display:grid;gap:12px}
+.mobile-profile-method {min-width:0;padding:15px;border:1px solid var(--ui-border);border-radius:14px;background:var(--ui-surface)}
+.mobile-profile-method header {display:flex;align-items:center;gap:10px}.mobile-profile-method header > div {flex:1;min-width:0}
+.mobile-profile-method-icon {display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--ui-soft);color:var(--profile-accent)}
+.mobile-profile-method-icon--google {background:#fff;border:1px solid var(--ui-border)}
+.mobile-profile .metodos-acceso .mobile-profile-method h3 {font-size:13px;margin:0 0 4px}.mobile-profile .metodos-acceso .mobile-profile-method p {font-size:11px;line-height:1.6;margin:0;color:var(--ui-muted);overflow-wrap:anywhere}
+.mobile-profile-method-check {width:16px;flex:0 0 16px;color:var(--profile-success)}
+.mobile-profile .metodos-acceso__acciones {gap:8px}.mobile-profile-method > .metodos-acceso__acciones:not(:empty) {margin-top:13px}
+.mobile-profile-method .metodos-acceso__acciones button {width:100%;font-size:11px}
+.mobile-profile .metodos-acceso .mobile-profile-google {background:var(--ui-soft);color:var(--ui-text)}
+.mobile-profile .metodos-acceso .mobile-profile-unlink {color:#be123c}:root[data-theme="dark"] .mobile-profile .metodos-acceso .mobile-profile-unlink {color:#fda4af}
+.mobile-profile .metodos-acceso__detalle h3 {font-size:15px}.mobile-profile .metodos-acceso__detalle p {font-size:12px;color:var(--ui-muted)}
+.mobile-profile .metodos-acceso__detalle .metodos-acceso__acciones {display:grid;grid-template-columns:1fr}.mobile-profile .metodos-acceso__detalle button {max-width:100%;overflow-wrap:anywhere}
+.mobile-profile-session {display:grid;gap:16px;padding:20px}.mobile-profile-session h2 {font-size:15px;margin:0 0 5px}.mobile-profile-session p {font-size:11px;margin:0;color:var(--ui-muted)}
+.mobile-profile-loading {display:flex;align-items:center;justify-content:center;gap:10px;min-height:180px;color:var(--ui-muted);font-size:13px}.mobile-profile-loading > span {width:18px;height:18px;border:2px solid var(--ui-border);border-top-color:var(--profile-accent);border-radius:50%;animation:mobile-profile-spin 1s linear infinite}
+@keyframes mobile-profile-spin {to{transform:rotate(360deg)}}
+@media(max-width:360px){.mobile-profile-section,.mobile-profile .metodos-acceso{padding:16px}.mobile-profile-fields{grid-template-columns:minmax(0,1fr)}.mobile-profile-photo{right:16px;padding:8px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.mobile-profile * {animation:none!important;transition:none!important}}
+
+/* Photo upload remains a compact control rather than a form field. */
+.mobile-profile label.mobile-profile-photo {display:flex;align-items:center;gap:6px;font-size:11px;color:var(--profile-accent)}
+.mobile-profile label.mobile-profile-photo input {min-height:0;box-shadow:none;border:0}
+@media(max-width:360px){.mobile-profile label.mobile-profile-photo{font-size:10px}}
