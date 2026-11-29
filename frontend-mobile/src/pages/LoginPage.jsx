@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { FaEye, FaEyeSlash, FaGoogle, FaLock, FaTruck } from "react-icons/fa";
+import { FiArrowRight, FiEye, FiEyeOff, FiLock, FiUser, FiShield } from "react-icons/fi";
+import LoginJourney from "../components/LoginJourney";
+import googleLogo from "../assets/google-g.png";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { GoogleAuthProvider, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut } from "firebase/auth";
 import { useAuth } from "../context/AuthContext";
@@ -128,23 +130,23 @@ export default function LoginPage() {
 
   const params = new URLSearchParams(location.search);
   return (
-    <main className="login-page">
-      <div className="login-theme"><ThemeToggle /></div>
+    <main className="login-page mobile-login">
+      <header className="mobile-login-top"><Link to="/login" className="mobile-login-logo"><img src="/pwa-192.png" alt="" /><span>Trukly</span></Link><ThemeToggle /></header>
       <section className="login-brand">
-        <img src="/pwa-192.png" alt="Logo de Trukly" />
-        <span>TRUKLY MOBILE</span>
-        <h1>Tu operación, desde el camino.</h1>
-        <p>Consultá viajes, registrá movimientos y reportá fallas desde el celular.</p>
+        <span className="mobile-login-eyebrow">TU FLOTA, SIEMPRE CON VOS</span>
+        <h1>Tu operación,<br /><em>desde el camino.</em></h1>
+        <p>Tus viajes, tu equipo y cada novedad.<br />Todo conectado, estés donde estés.</p>
+        <LoginJourney />
       </section>
-      <section className="login-card">
-        <div className="login-card-title"><FaTruck /><div><h2>Iniciar sesión</h2><p>Choferes, mecánicos y operadores.</p></div></div>
-        {(params.get("sesionExpirada") || params.get("rolInvalido")) && <p className="feedback error">Volvé a iniciar sesión con una cuenta habilitada.</p>}
-        {error && <p className="feedback error">{error}</p>}
+      <section className="login-card" aria-labelledby="mobile-login-title">
+        <div className="login-card-title"><span className="mobile-login-welcome">BIENVENIDO DE NUEVO</span><h2 id="mobile-login-title">Ingresá a tu cuenta</h2><p>Continuá con tu operación en Trukly.</p></div>
+        {(params.get("sesionExpirada") || params.get("rolInvalido")) && <p className="feedback error" role="alert">Volvé a iniciar sesión con una cuenta habilitada.</p>}
+        {error && <p className="feedback error" role="alert">{error}</p>}
         {mensaje && <p className="feedback ok" role="status">{mensaje}</p>}
         <form onSubmit={submit}>
-          <label>Usuario o email<input value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} autoComplete="username" required /></label>
-          <label>Contraseña<div className="password-field"><FaLock /><input type={mostrar ? "text" : "password"} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} autoComplete="current-password" required /><button type="button" onClick={() => setMostrar(!mostrar)} aria-label={mostrar ? "Ocultar contraseña" : "Mostrar contraseña"}>{mostrar ? <FaEyeSlash /> : <FaEye />}</button></div></label>
-          <button className="button primary wide" disabled={cargando}>{cargando ? "Ingresando..." : "Entrar"}</button>
+          <label htmlFor="mobile-login-user">Usuario o email</label><div className="mobile-login-field"><FiUser aria-hidden="true" /><input id="mobile-login-user" placeholder="Tu usuario o correo electrónico" value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} autoComplete="username" autoCapitalize="none" spellCheck={false} required /></div>
+          <label htmlFor="mobile-login-password">Contraseña</label><div className="password-field mobile-login-field"><FiLock aria-hidden="true" /><input id="mobile-login-password" placeholder="Ingresá tu contraseña" type={mostrar ? "text" : "password"} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} autoComplete="current-password" required /><button type="button" onClick={() => setMostrar(!mostrar)} aria-label={mostrar ? "Ocultar contraseña" : "Mostrar contraseña"} aria-pressed={mostrar}>{mostrar ? <FiEye aria-hidden="true" /> : <FiEyeOff aria-hidden="true" />}</button></div>
+          <button type="submit" className="button primary wide mobile-login-submit" disabled={cargando} aria-busy={cargando}><span>{cargando ? "Ingresando..." : "Entrar"}</span><FiArrowRight aria-hidden="true" /></button>
         </form>
         {mostrarRecuperacion ? (
           <form onSubmit={recuperarPassword}>
@@ -160,7 +162,7 @@ export default function LoginPage() {
               onClick={() => setMostrarRecuperacion(false)}>Cancelar</button>
           </form>
         ) : (
-          <button className="button secondary wide" type="button" disabled={cargando || googleProcesando}
+          <button className="mobile-login-forgot" type="button" disabled={cargando || googleProcesando}
             onClick={() => {
               setCorreoRecuperacion(form.username.includes("@") ? form.username : "");
               setError("");
@@ -168,12 +170,13 @@ export default function LoginPage() {
               setMostrarRecuperacion(true);
             }}>Olvidé mi contraseña</button>
         )}
-        <div className="login-divider"><span>o</span></div>
+        <div className="login-divider"><span>o continuá con</span></div>
         <button className="button google wide" type="button" onClick={loginGoogle} disabled={googleProcesando || cargando}>
-          <FaGoogle /> {googleProcesando ? "Conectando..." : "Continuar con Google"}
+          <img src={googleLogo} width="20" height="20" alt="" /> {googleProcesando ? "Conectando..." : "Continuar con Google"}
         </button>
-        <Link className="button secondary wide" to="/registro">Solicitar acceso</Link>
+        <p className="mobile-login-register">¿Todavía no tenés una cuenta? <Link to="/registro">Solicitar acceso <FiArrowRight aria-hidden="true" /></Link></p>
       </section>
+      <footer className="mobile-login-footer"><FiShield aria-hidden="true" />Conectados en cada kilómetro.</footer>
     </main>
   );
 }
