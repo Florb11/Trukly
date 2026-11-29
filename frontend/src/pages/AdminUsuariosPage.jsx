@@ -335,7 +335,7 @@ function AdminUsuariosPage() {
                 </DashboardAction>
             )}
 
-            <DashboardAction variant="secondary" compact
+            <DashboardAction variant="warning" compact
                 type="button"
                 className="btn-accion btn-accion--editar"
                 onClick={() => abrirEditarUsuario(usuario)}
@@ -344,7 +344,7 @@ function AdminUsuariosPage() {
             </DashboardAction>
 
             {!usuario.google_autorizado && (
-                <DashboardAction variant="secondary" compact type="button" className="btn-accion btn-accion--detalle" onClick={() => enviarAcceso(usuario)}>
+                <DashboardAction variant="primary" compact type="button" className="btn-accion btn-accion--acceso" onClick={() => enviarAcceso(usuario)}>
                     Enviar acceso
                 </DashboardAction>
             )}

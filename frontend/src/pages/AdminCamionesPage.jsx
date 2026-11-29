@@ -292,7 +292,7 @@ function AdminCamionesPage() {
                 Ver detalle
             </DashboardAction>
 
-            <DashboardAction variant="secondary" compact
+            <DashboardAction variant="warning" compact
                 type="button"
                 className="btn-camion btn-camion--editar"
                 onClick={() => abrirEditarCamion(camion)}

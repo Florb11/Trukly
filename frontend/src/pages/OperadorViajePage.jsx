@@ -462,11 +462,11 @@ function OperadorViajesPage() {
                           <FaEye /> Ver
                         </DashboardAction>
 
-                        <DashboardAction variant="secondary" compact type="button" className="op-viajes-btn-editar" onClick={() => setViajeCargas(viaje)}>Cargas</DashboardAction>
+                        <DashboardAction variant="primary" compact type="button" className="op-viajes-btn-editar" onClick={() => setViajeCargas(viaje)}>Cargas</DashboardAction>
 
                         {puedeEditarse && (
                           <>
-                            <DashboardAction variant="secondary" compact
+                            <DashboardAction variant="warning" compact
                               type="button"
                               className="op-viajes-btn-editar"
                               onClick={() => setViajeEditar(viaje)}

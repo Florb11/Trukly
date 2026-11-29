@@ -8,7 +8,7 @@
 .app-shell.app-shell--dashboard[data-theme] .trukly-data-table tbody tr:nth-child(even) {background:color-mix(in srgb,var(--ui-soft) 40%,var(--ui-surface))!important}
 .app-shell.app-shell--dashboard[data-theme] .trukly-data-table tbody tr:is(:hover,:focus-within) {background:color-mix(in srgb,#38bdf8 8%,var(--ui-surface))!important;transform:none!important}
 .app-shell.app-shell--dashboard[data-theme] .trukly-data-table tbody tr:last-child td {border-bottom:0!important}
-.app-shell--dashboard .trukly-data-table :is(.acciones-group,.acciones-camion,.acciones-reporte,.admin-table__actions,.mecanico-reportes-acciones) {display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:160px;max-width:280px}
+.app-shell--dashboard .trukly-data-table :is(.acciones-group,.acciones-camion,.acciones-reporte,.admin-table__actions,.mecanico-reportes-acciones,.camiones-actions,.admin-viajes-actions,.reportes-actions,.op-reportes-actions) {display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:160px;max-width:280px}
 .trukly-data-table .dashboard-action {vertical-align:middle}
 .app-shell--dashboard .trukly-data-table td.trukly-cell--description {min-width:180px;max-width:340px}
 .app-shell--dashboard .trukly-data-table td.trukly-cell--actions {min-width:190px;max-width:300px}
@@ -25,3 +25,18 @@
 .app-shell--dashboard table.trukly-data-table.usuarios-table {min-width:1280px}
 .app-shell--dashboard table.trukly-data-table:is(.admin-viajes-table,.op-viajes-table) {min-width:1100px}
 @media(max-width:760px){.app-shell--dashboard table.trukly-data-table.op-viajes-table {min-width:0}}
+
+/* Keep desktop row actions together; horizontal scrolling stays inside the table. */
+@media(min-width:761px){
+  .app-shell.app-shell--dashboard[data-theme] .trukly-data-table td.trukly-cell--actions {width:1%;min-width:0;max-width:none;white-space:nowrap}
+  .app-shell.app-shell--dashboard[data-theme] .trukly-data-table :is(.acciones-group,.acciones-camion,.acciones-reporte,.admin-table__actions,.mecanico-reportes-acciones,.camiones-actions,.admin-viajes-actions,.reportes-actions,.op-reportes-actions) {flex-wrap:nowrap;min-width:max-content;max-width:none;width:max-content;gap:8px}
+  .app-shell.app-shell--dashboard[data-theme] .trukly-data-table td.trukly-cell--actions .dashboard-action {flex:0 0 auto;white-space:nowrap!important;margin:0}
+  .app-shell.app-shell--dashboard[data-theme] .trukly-data-table td.trukly-cell--actions > .dashboard-action + .dashboard-action {margin-left:8px}
+  .app-shell.app-shell--dashboard[data-theme] .trukly-data-table .chofer-qr-indicacion {display:block;max-width:260px;white-space:normal}
+}
+.app-shell.app-shell--dashboard[data-theme] .usuario-card-mobile__actions .acciones-group {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.app-shell.app-shell--dashboard[data-theme] .usuario-card-mobile__actions .dashboard-action {width:100%;max-width:100%}
+
+/* The users table stays visible down to 701px; its action group must not wrap there either. */
+.app-shell.app-shell--dashboard[data-theme] .usuarios-table .acciones-group {flex-wrap:nowrap;min-width:max-content;max-width:none;width:max-content;gap:8px}
+.app-shell.app-shell--dashboard[data-theme] .usuarios-table .acciones-group .dashboard-action {flex:0 0 auto;white-space:nowrap!important;margin:0}

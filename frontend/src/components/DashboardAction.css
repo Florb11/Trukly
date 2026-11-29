@@ -2,11 +2,9 @@
 .dashboard-action { --button-bg:#0b79b0; --button-text:#fff; --button-border:#0b79b0; --button-hover:#08618e; --button-shadow:#0b79b024; }
 .dashboard-action--secondary { --button-bg:var(--ui-surface,#fff); --button-text:#08618e; --button-border:var(--ui-border,#cbdde9); --button-hover:#edf8fe; --button-shadow:#0b79b00c; }
 .dashboard-action--success { --button-bg:#087b54; --button-text:#fff; --button-border:#087b54; --button-hover:#066344; --button-shadow:#087b5424; }
-.dashboard-action--warning { --button-bg:#fff4d6; --button-text:#815000; --button-border:#e9bd60; --button-hover:#ffe8ae; --button-shadow:#81500014; }
-.dashboard-action--danger { --button-bg:#fff1f2; --button-text:#b4233e; --button-border:#fecdd3; --button-hover:#ffe4e8; --button-shadow:#b4233e14; }
+.dashboard-action--warning { --button-bg:#f4bb4f; --button-text:#512d05; --button-border:#d49620; --button-hover:#e9a932; --button-shadow:#81500024; }
+.dashboard-action--danger { --button-bg:#c02b48; --button-text:#fff; --button-border:#c02b48; --button-hover:#a8203b; --button-shadow:#b4233e24; }
 [data-theme="dark"] .dashboard-action--secondary { --button-bg:var(--ui-soft,#223144); --button-text:#a8e2ff; --button-border:#40536a; --button-hover:#193c54; }
-[data-theme="dark"] .dashboard-action--warning { --button-bg:#3b3020; --button-text:#ffd080; --button-border:#88642e; --button-hover:#514026; }
-[data-theme="dark"] .dashboard-action--danger { --button-bg:#3c2732; --button-text:#ffb4c1; --button-border:#714151; --button-hover:#512c3b; }
 .dashboard-action,
 .app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action,
 .nc-popover[data-theme] :is(button,a).dashboard-action {
