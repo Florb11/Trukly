@@ -1,0 +1,25 @@
+/* Adapted from Cybercom682 / empty-wolverine-58 on Uiverse (MIT).
+   Full attribution and license: frontend/THIRD_PARTY_NOTICES.md. */
+.form-message {
+  --message-bg: #e0f2fe;
+  --message-hover: #c9eaff;
+  --message-border: #0ea5e9;
+  --message-color: #075985;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--message-border);
+  border-radius: 9px;
+  color: var(--message-color);
+  background: var(--message-bg);
+  transition: background-color .3s ease, transform .3s ease;
+}
+.form-message--success { --message-bg: #dcfce7; --message-hover: #bbf7d0; --message-border: #22c55e; --message-color: #14532d; }
+.form-message--warning { --message-bg: #fef9c3; --message-hover: #fef08a; --message-border: #eab308; --message-color: #713f12; }
+.form-message--error { --message-bg: #fee2e2; --message-hover: #fecaca; --message-border: #ef4444; --message-color: #7f1d1d; }
+.form-message > svg { flex: 0 0 19px; width: 19px; height: 19px; margin-top: 1px; color: var(--message-color); }
+.form-message > p { color: inherit; font-size: 13px; line-height: 1.65; margin: 0; overflow-wrap: anywhere; }
+.form-message strong { font-weight: 800; }
+.form-message:hover { background: var(--message-hover); transform: scale(1.01); }
+@media (prefers-reduced-motion: reduce) { .form-message { transition: none; } .form-message:hover { transform: none; } }

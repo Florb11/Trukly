@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { FaBars } from "react-icons/fa";
 import { useAuth } from "../context/AuthContext";
 import "./Navbar.css";
+import "./LandingUI.css";
 import logoTrukly from "../assets/logo-truklynav.png";
 
 function Navbar() {
@@ -104,7 +105,7 @@ function Navbar() {
 
               <Link
                 to="/registro"
-                className="register-button"
+                className="register-button landing-pill-button"
                 onClick={cerrarMenu}
               >
                 Registrarse
