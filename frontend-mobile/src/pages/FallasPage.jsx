@@ -1,3 +1,4 @@
+import MobileFeedback from "../components/MobileFeedback";
 import { useEffect, useState } from "react";
 import { FiClock, FiNavigation, FiPlus, FiSend, FiTool, FiTruck, FiX } from "react-icons/fi";
 import MobileAction, { MobileStatus } from "../components/MobileAction";
@@ -52,7 +53,7 @@ export default function FallasPage() {
   return (
     <section className="page-stack mobile-workspace mobile-failures">
       <header className="page-heading with-action mobile-workspace-heading mobile-failures-heading"><div><span>MANTENIMIENTO</span><h1>Mis reportes de falla</h1><p>Cuidá tu unidad y seguí cada reparación.</p></div><MobileAction type="button" tone="success" icon={FiPlus} onClick={() => setModal(true)} disabled={!viajeActivo || cargando}>Nuevo reporte</MobileAction></header>
-      {feedback && !modal && <p className={`feedback ${feedback.type}`} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</p>}
+      {feedback && !modal && <MobileFeedback variant={feedback.type} role={feedback.type === "error" ? "alert" : "status"}>{feedback.text}</MobileFeedback>}
       {cargando ? <p className="empty compact" role="status">Buscando tu viaje actual...</p> : viajeActivo ? (
         <article className="mobile-assigned-unit">
           <header><span><FiTruck aria-hidden="true" />Tu unidad en viaje</span><MobileStatus state="en curso" /></header>
@@ -60,14 +61,14 @@ export default function FallasPage() {
           <p>{viajeActivo.camion?.matricula || `Unidad #${viajeActivo.Camion_id_camion}`}</p>
           <div><FiNavigation aria-hidden="true" /><span>Viaje #{viajeActivo.id_viaje}<small>{viajeActivo.origen} → {viajeActivo.destino}</small></span></div>
         </article>
-      ) : <p className="feedback info">Necesitás tener un viaje en curso para reportar una falla.</p>}
+      ) : <MobileFeedback variant="info">Necesitás tener un viaje en curso para reportar una falla.</MobileFeedback>}
       <header className="mobile-list-heading"><h2>Reportes enviados</h2><span>{cargando ? "—" : reportes.length} reportes</span></header>
       {!cargando && reportes.length === 0 ? <p className="empty">No tenés reportes registrados.</p> : <div className="failure-list">{reportes.map((reporte) => <article key={reporte.id_reporte}>
         <header className="mobile-report-top"><span><FiTool aria-hidden="true" />Reporte #{reporte.id_reporte}</span><MobileStatus state={reporte.estado} /></header><h2>{reporte.descripcion}</h2><p className="mobile-report-unit"><FiTruck aria-hidden="true" />Camión #{reporte.Camion_id_camion}</p><small className="mobile-report-date"><FiClock aria-hidden="true" />{formatearHorario(reporte.fecha_hora)}</small>
       </article>)}</div>}
       {modal && viajeActivo && <div className="modal-backdrop" onMouseDown={() => setModal(false)}><form className="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="new-failure-title" onSubmit={crear} onMouseDown={(event) => event.stopPropagation()}>
         <span>NUEVA FALLA</span><h2 id="new-failure-title">Crear reporte</h2><p>Contanos qué pasó para que el equipo pueda ayudarte.</p>
-        {feedback?.type === "error" && <p className="feedback error" role="alert">{feedback.text}</p>}
+        {feedback?.type === "error" && <MobileFeedback variant="error" role="alert">{feedback.text}</MobileFeedback>}
         <div className="modal-unit"><FiTruck aria-hidden="true" /><div><small>Unidad asignada</small><strong>{viajeActivo.camion?.marca || "Camión"} {viajeActivo.camion?.modelo || `#${viajeActivo.Camion_id_camion}`}</strong><span>{viajeActivo.camion?.matricula || `Viaje #${viajeActivo.id_viaje}`}</span></div></div>
         <label>Descripción<textarea maxLength="200" value={descripcion} onChange={(event) => setDescripcion(event.target.value)} placeholder="Por ejemplo: escucho un ruido en el motor…" required aria-describedby="failure-description-hint" /></label><p id="failure-description-hint" className="mobile-workspace-note">Describí el problema en hasta 200 caracteres.</p>
         <div><MobileAction type="button" tone="neutral" icon={FiX} onClick={() => setModal(false)}>Cancelar</MobileAction><MobileAction type="submit" tone="success" icon={FiSend} disabled={guardando} aria-busy={guardando}>{guardando ? "Enviando..." : "Enviar reporte"}</MobileAction></div>

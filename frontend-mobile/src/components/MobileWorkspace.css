@@ -126,3 +126,7 @@
 .mobile-notifications-pagination {display:flex;align-items:center;justify-content:space-between;gap:12px}.mobile-notifications-pagination > span {font-size:11px;color:var(--ui-muted)}.mobile-notifications-pagination button:disabled {opacity:.4;cursor:not-allowed}
 .mobile-push-settings {display:grid;gap:15px;padding:18px;border:1px solid var(--ui-border);border-radius:18px;background:var(--ui-surface);margin-top:2px}.mobile-push-heading {display:flex;align-items:flex-start;gap:10px}.mobile-push-heading > span {display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:var(--workspace-soft);color:var(--workspace-accent)}.mobile-push-heading h2 {font-size:13px;margin:0 0 5px;line-height:1.5;color:var(--ui-text)}.mobile-push-heading p {font-size:11px;line-height:1.7;color:var(--ui-muted);margin:0}.mobile-push-settings > .mobile-action {width:100%}
 @media(max-width:360px){.mobile-notification-list > li {grid-template-columns:28px minmax(0,1fr);padding:16px 13px;gap:9px}.mobile-notification-icon {width:28px;height:28px;border-radius:9px}.mobile-notification-list .mobile-action {width:100%;font-size:10px}}
+
+/* Touch target polish; keep dimensions stable when changing state. */
+.mobile-current-trip > header a,.mobile-notification-list .mobile-action {min-height:44px}
+.mobile-workspace :is(.mobile-report-top,.mobile-scanner-trip-top) .mobile-state {max-width:100%;overflow-wrap:anywhere}

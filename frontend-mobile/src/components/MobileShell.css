@@ -22,3 +22,5 @@
 @media(min-width:760px){.mobile-shell .mobile-bottom-nav{border-inline:1px solid var(--ui-border)}}
 @media(max-width:360px){.mobile-shell .mobile-topbar{padding-inline:14px;gap:8px}.mobile-shell .mobile-bottom-nav{padding-inline:5px;gap:2px}.mobile-shell .mobile-nav-label{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.mobile-shell .mobile-nav-icon{transition:none}}
+
+.mobile-shell .mobile-topbar > .theme-toggle,.mobile-shell .mobile-topbar > .notification-bell {width:44px;height:44px;flex-basis:44px}

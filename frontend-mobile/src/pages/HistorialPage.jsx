@@ -1,3 +1,4 @@
+import MobileFeedback from "../components/MobileFeedback";
 import { relojOperativo, ZONA_OPERATIVA } from "../utils/fechaOperativa";
 import { useEffect, useState } from "react";
 import { FiArrowLeft, FiArrowUpRight, FiArrowDownLeft, FiClock, FiMapPin, FiTruck } from "react-icons/fi";
@@ -52,7 +53,7 @@ export default function HistorialPage() {
         <button type="button" aria-pressed={filtro === "salida"} className={filtro === "salida" ? "active" : ""} onClick={() => setFiltro("salida")}>Regreso</button>
       </div>
 
-      {error && <p className="feedback error" role="alert">{error}</p>}
+      {error && <MobileFeedback variant="error" role="alert">{error}</MobileFeedback>}
       {cargando ? <p className="empty" role="status">Cargando movimientos...</p> : visibles.length === 0 ? (
         <p className="empty">Todavía no hay movimientos registrados.</p>
       ) : (

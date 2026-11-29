@@ -1,3 +1,4 @@
+import MobileFeedback from "../components/MobileFeedback";
 import { useCallback, useEffect, useState } from "react";
 import { FiCheck, FiCheckCircle, FiClipboard, FiClock, FiTool, FiTruck, FiX } from "react-icons/fi";
 import MobileAction, { MobileMetric, MobileRefresh, MobileStatus } from "../components/MobileAction";
@@ -54,8 +55,8 @@ export default function MecanicoPage() {
     <header className="page-heading with-action mobile-workspace-heading"><div><span>TALLER</span><h1>Reportes asignados</h1><p>Tu trabajo, organizado en un solo lugar.</p></div><MobileRefresh onClick={cargar} /></header>
     <div className="mobile-metrics"><MobileMetric value={cargando ? "—" : reportes.length} label="Reportes asignados" icon={FiClipboard} /><MobileMetric value={cargando ? "—" : reportes.filter(item => item.estado === "resuelto").length} label="Resueltos" icon={FiCheckCircle} tone="teal" /></div>
     <div className="segmented">{[["activos", "Activos"], ["resueltos", "Resueltos"], ["todos", "Todos"]].map(([valor, texto]) => <button type="button" aria-pressed={filtro === valor} key={valor} className={filtro === valor ? "active" : ""} onClick={() => setFiltro(valor)}>{texto}</button>)}</div>
-    {error && !seleccionado && <p className="feedback error" role="alert">{error}</p>}
-    {mensaje && <p className="feedback ok" role="status">{mensaje}</p>}
+    {error && !seleccionado && <MobileFeedback variant="error" role="alert">{error}</MobileFeedback>}
+    {mensaje && <MobileFeedback variant="success" role="status">{mensaje}</MobileFeedback>}
     {cargando ? <p className="empty" role="status">Cargando reportes...</p> : !visibles.length ? <p className="empty">No hay reportes en esta categoría.</p> : <div className="failure-list">{visibles.map((reporte) => <article key={reporte.id_reporte}>
       <header className="mobile-report-top"><span><FiTool aria-hidden="true" />Reporte #{reporte.id_reporte}</span><MobileStatus state={reporte.estado} /></header>
       <h2>{reporte.descripcion}</h2><p className="mobile-report-unit"><FiTruck aria-hidden="true" />Camión #{reporte.Camion_id_camion}</p><small className="mobile-report-date"><FiClock aria-hidden="true" />{formatearHorario(reporte.fecha_hora)}</small>
@@ -64,7 +65,7 @@ export default function MecanicoPage() {
     </article>)}</div>}
     {seleccionado && <div className="modal-backdrop"><form className="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="repair-title" onSubmit={resolver}>
       <span>REPORTE #{seleccionado.id_reporte}</span><h2 id="repair-title">Finalizar reparación</h2><p>{seleccionado.descripcion}</p>
-      {error && <p className="feedback error" role="alert">{error}</p>}
+      {error && <MobileFeedback variant="error" role="alert">{error}</MobileFeedback>}
       <label>Reparación realizada<textarea required maxLength="255" value={nota} onChange={(event) => setNota(event.target.value)} /></label>
       <div><MobileAction tone="neutral" icon={FiX} type="button" disabled={guardando} onClick={() => setSeleccionado(null)}>Cancelar</MobileAction><MobileAction tone="success" icon={FiCheck} type="submit" disabled={guardando}>{guardando ? "Guardando..." : "Confirmar"}</MobileAction></div>
     </form></div>}

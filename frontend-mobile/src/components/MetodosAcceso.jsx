@@ -1,3 +1,4 @@
+import MobileFeedback from "./MobileFeedback";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FiCheckCircle, FiKey, FiLock, FiMail, FiShield } from "react-icons/fi";
 import googleLogo from "../assets/google-g.png";
@@ -148,7 +149,7 @@ export default function MetodosAcceso({ perfil, solicitar, onActualizado }) {
       <header className="mobile-profile-section-heading"><span><FiShield aria-hidden="true" /></span><div><h2 id="titulo-metodos-acceso">Métodos de acceso</h2><p>Elegí cómo ingresar a tu cuenta.</p></div></header>
       {errorConsulta && (
         <>
-          <p className="metodos-acceso__error" role="alert">{errorConsulta}</p>
+          <MobileFeedback variant="error" role="alert">{errorConsulta}</MobileFeedback>
           <button type="button" onClick={() => ejecutar(cargarAcceso)} disabled={ocupado}>Reintentar</button>
         </>
       )}
@@ -156,8 +157,8 @@ export default function MetodosAcceso({ perfil, solicitar, onActualizado }) {
       {accesoListo && (
         <>
           {google && <p>Google vinculado. Desvinculalo para cambiar el correo o la contraseña desde Perfil.</p>}
-          {mensaje && <p className="metodos-acceso__ok" role="status">{mensaje}</p>}
-          {error && <p className="metodos-acceso__error" role="alert">{error}</p>}
+          {mensaje && <MobileFeedback variant="success" role="status">{mensaje}</MobileFeedback>}
+          {error && <MobileFeedback variant="error" role="alert">{error}</MobileFeedback>}
           {!accion && (
             <div className="mobile-profile-methods">
               <article className="mobile-profile-method">

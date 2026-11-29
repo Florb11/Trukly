@@ -1,3 +1,4 @@
+import MobileFeedback from "../components/MobileFeedback";
 import FotoPerfil from "../components/FotoPerfil";
 import MetodosAcceso from "../components/MetodosAcceso";
 import { useEffect, useState } from "react";
@@ -71,7 +72,7 @@ export default function PerfilPage() {
   const RoleIcon = rol === "chofer" ? FiTruck : rol === "mecanico" ? FiTool : FiFileText;
   return <section className="page-stack mobile-profile">
     <header className="page-heading mobile-profile-heading"><span>MI CUENTA</span><h1>Mi perfil</h1><p>Tu información, tus accesos y tu equipo.</p></header>
-    {error && <p className="feedback error" role="alert">{error}</p>}{mensaje && <p className="feedback ok" role="status">{mensaje}</p>}
+    {error && <MobileFeedback variant="error" role="alert">{error}</MobileFeedback>}{mensaje && <MobileFeedback variant="success" role="status">{mensaje}</MobileFeedback>}
     {cargando ? <div className="mobile-profile-loading" role="status"><span />Cargando tu perfil…</div> : <>
       <article className="mobile-profile-identity">
         <div className="mobile-profile-cover"><span>TRUKLY / MI PERFIL</span><FiShield aria-hidden="true" /></div>

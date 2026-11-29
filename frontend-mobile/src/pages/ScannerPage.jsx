@@ -1,5 +1,6 @@
+import MobileFeedback from "../components/MobileFeedback";
 import { useEffect, useRef, useState } from "react";
-import { FiArrowRight, FiCamera, FiCheck, FiCheckCircle, FiEdit3, FiInfo, FiNavigation, FiSquare, FiX } from "react-icons/fi";
+import { FiArrowRight, FiCamera, FiCheck, FiEdit3, FiNavigation, FiSquare, FiX } from "react-icons/fi";
 import { FaQrcode } from "react-icons/fa";
 import MobileAction, { MobileStatus } from "../components/MobileAction";
 import { apiFetch } from "../utils/api";
@@ -150,8 +151,8 @@ export default function ScannerPage() {
   return (
     <section className="page-stack mobile-workspace mobile-scanner">
       <header className="page-heading mobile-workspace-heading"><span>CONTROL DE VIAJE</span><h1>Registrá tu recorrido</h1><p>Escaneá el QR para registrar tu salida o tu regreso.</p></header>
-      <p className="feedback info mobile-scanner-guide"><FiInfo aria-hidden="true" /><span>Primero aceptá tu asignación en Mis viajes. Cada control queda asociado a tu viaje.</span></p>
-      {feedback && !seleccionado && <p className={`feedback ${feedback.type}`} role={feedback.type === "error" ? "alert" : "status"}>{feedback.type === "ok" && <FiCheckCircle aria-hidden="true" />} {feedback.text}</p>}
+      <MobileFeedback variant="info" className="mobile-scanner-guide"><span>Primero aceptá tu asignación en Mis viajes. Cada control queda asociado a tu viaje.</span></MobileFeedback>
+      {feedback && !seleccionado && <MobileFeedback variant={feedback.type} role={feedback.type === "error" ? "alert" : "status"}> {feedback.text}</MobileFeedback>}
       <article className="scanner-card">
         <header className="mobile-scanner-card-heading"><span><FaQrcode aria-hidden="true" />Lector QR</span><small><i className={escaneando ? "is-active" : ""} />{escaneando ? "Cámara activa" : "Cámara apagada"}</small></header>
         <div className={`camera ${escaneando ? "active" : ""}`}><video ref={videoRef} muted playsInline aria-label="Vista de la cámara para escanear QR" />{!escaneando && <div><span className="mobile-scanner-camera-icon"><FaQrcode aria-hidden="true" /></span><strong>Enfocá el código QR</strong><span>Activá la cámara para comenzar.</span></div>}<i aria-hidden="true" /></div>
@@ -163,7 +164,7 @@ export default function ScannerPage() {
       {seleccionado && <div className="modal-backdrop" onMouseDown={() => !procesando && setSeleccionado(null)}><div className="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="scanner-confirm-title" onMouseDown={(event) => event.stopPropagation()}>
         <span>CONTROL DE VIAJE</span><h2 id="scanner-confirm-title">Confirmar {tipo.toLowerCase()}</h2>
         <div className="mobile-scanner-confirm-trip"><span>Viaje #{seleccionado.id_viaje}</span><strong>{seleccionado.origen} → {seleccionado.destino}</strong><MobileStatus state={seleccionado.estado} /></div>
-        {feedback?.type === "error" && <p role="alert" className="feedback error">{feedback.text}</p>}
+        {feedback?.type === "error" && <MobileFeedback variant="error" role="alert">{feedback.text}</MobileFeedback>}
         <label>Observación opcional<textarea maxLength="100" value={observacion} onChange={(event) => setObservacion(event.target.value)} placeholder="¿Querés agregar algo sobre este control?" aria-describedby="scanner-observation-hint" /></label><p id="scanner-observation-hint" className="mobile-workspace-note">Hasta 100 caracteres.</p>
         <div><MobileAction type="button" tone="neutral" icon={FiX} disabled={procesando} onClick={() => setSeleccionado(null)}>Cancelar</MobileAction><MobileAction type="button" tone="success" icon={FiCheck} onClick={confirmar} disabled={procesando} aria-busy={procesando}>{procesando ? "Guardando..." : "Confirmar"}</MobileAction></div>
       </div></div>}

@@ -71,3 +71,10 @@
 .mobile-profile label.mobile-profile-photo {display:flex;align-items:center;gap:6px;font-size:11px;color:var(--profile-accent)}
 .mobile-profile label.mobile-profile-photo input {min-height:0;box-shadow:none;border:0}
 @media(max-width:360px){.mobile-profile label.mobile-profile-photo{font-size:10px}}
+
+/* Keep the photo action in its own row, clear of long names on narrow phones. */
+.mobile-profile-person {display:grid;grid-template-columns:82px minmax(0,1fr);column-gap:12px;align-items:start}
+.mobile-profile-avatar {grid-column:1;grid-row:1}
+.mobile-profile label.mobile-profile-photo {position:relative;grid-column:2;grid-row:1;align-self:end;justify-self:end;top:auto;right:auto;max-width:100%;min-height:44px;margin:0;white-space:normal}
+.mobile-profile-person > :is(h2,p,.mobile-profile-state) {grid-column:1/-1}
+.mobile-profile-person > .mobile-profile-state {justify-self:start}

@@ -80,3 +80,8 @@
 .mobile-register-success > svg {width:36px;height:36px;color:var(--login-accent)}
 .mobile-register-success h3 {margin:12px 0 8px;font-size:17px;color:var(--ui-text)}
 .mobile-register-success p {margin:0;color:var(--ui-muted);font-size:13px;line-height:1.7}
+
+/* Comfortable touch targets across the access screens. */
+.mobile-login .theme-toggle {width:44px;height:44px}
+.mobile-login-forgot {min-height:44px}
+.mobile-login-register a {min-height:44px;align-items:center}

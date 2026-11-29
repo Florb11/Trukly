@@ -1,3 +1,4 @@
+import MobileFeedback from "../components/MobileFeedback";
 import { regresoReal } from "../utils/regresoReal";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FiCalendar, FiCheck, FiClock, FiFileText, FiMapPin, FiNavigation } from "react-icons/fi";
@@ -53,7 +54,7 @@ export default function ViajesPage() {
     <header className="page-heading mobile-workspace-heading"><span>MIS ASIGNACIONES</span><h1>Mis viajes</h1><p>Tu ruta, desde la asignación hasta el regreso.</p></header>
     <Link className="mobile-history-link" to="/historial"><FiFileText aria-hidden="true" /><span>Historial de movimientos</span><FiNavigation aria-hidden="true" /></Link>
     <div className="segmented" aria-label="Filtrar viajes"><button type="button" aria-pressed={estado === "activos"} className={estado === "activos" ? "active" : ""} onClick={() => setEstado("activos")}>Activos</button><button type="button" aria-pressed={estado === "finalizados"} className={estado === "finalizados" ? "active" : ""} onClick={() => setEstado("finalizados")}>Finalizados</button><button type="button" aria-pressed={estado === "todos"} className={estado === "todos" ? "active" : ""} onClick={() => setEstado("todos")}>Todos</button></div>
-    {error && <p className="feedback error" role="alert">{error}</p>}{mensaje && <p className="feedback ok" role="status">{mensaje}</p>}
+    {error && <MobileFeedback variant="error" role="alert">{error}</MobileFeedback>}{mensaje && <MobileFeedback variant="success" role="status">{mensaje}</MobileFeedback>}
     {cargando ? <p className="empty" role="status">Cargando viajes...</p> : visibles.length === 0 ? <p className="empty">No hay viajes en esta categoría.</p> : <div className="trip-list">{visibles.map((viaje) => <article key={viaje.id_viaje}>
       <header className="mobile-report-top"><span><FiNavigation aria-hidden="true" />Viaje #{viaje.id_viaje}</span><MobileStatus state={viaje.estado} /></header>
       <div className="mobile-trip-route"><div><FiMapPin aria-hidden="true" /><div><small>Origen</small><h2>{viaje.origen}</h2></div></div><div><FiNavigation aria-hidden="true" /><div><small>Destino</small><h2>{viaje.destino}</h2></div></div></div>

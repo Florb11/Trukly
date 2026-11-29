@@ -1,3 +1,4 @@
+import MobileFeedback from "../components/MobileFeedback";
 import { useState } from "react";
 import { FiArrowRight, FiEye, FiEyeOff, FiLock, FiUser, FiShield } from "react-icons/fi";
 import LoginJourney from "../components/LoginJourney";
@@ -140,9 +141,9 @@ export default function LoginPage() {
       </section>
       <section className="login-card" aria-labelledby="mobile-login-title">
         <div className="login-card-title"><span className="mobile-login-welcome">BIENVENIDO DE NUEVO</span><h2 id="mobile-login-title">Ingresá a tu cuenta</h2><p>Continuá con tu operación en Trukly.</p></div>
-        {(params.get("sesionExpirada") || params.get("rolInvalido")) && <p className="feedback error" role="alert">Volvé a iniciar sesión con una cuenta habilitada.</p>}
-        {error && <p className="feedback error" role="alert">{error}</p>}
-        {mensaje && <p className="feedback ok" role="status">{mensaje}</p>}
+        {(params.get("sesionExpirada") || params.get("rolInvalido")) && <MobileFeedback variant="warning" role="alert">Volvé a iniciar sesión con una cuenta habilitada.</MobileFeedback>}
+        {error && <MobileFeedback variant="error" role="alert">{error}</MobileFeedback>}
+        {mensaje && <MobileFeedback variant="success" role="status">{mensaje}</MobileFeedback>}
         <form onSubmit={submit}>
           <label htmlFor="mobile-login-user">Usuario o email</label><div className="mobile-login-field"><FiUser aria-hidden="true" /><input id="mobile-login-user" placeholder="Tu usuario o correo electrónico" value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} autoComplete="username" autoCapitalize="none" spellCheck={false} required /></div>
           <label htmlFor="mobile-login-password">Contraseña</label><div className="password-field mobile-login-field"><FiLock aria-hidden="true" /><input id="mobile-login-password" placeholder="Ingresá tu contraseña" type={mostrar ? "text" : "password"} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} autoComplete="current-password" required /><button type="button" onClick={() => setMostrar(!mostrar)} aria-label={mostrar ? "Ocultar contraseña" : "Mostrar contraseña"} aria-pressed={mostrar}>{mostrar ? <FiEye aria-hidden="true" /> : <FiEyeOff aria-hidden="true" />}</button></div>

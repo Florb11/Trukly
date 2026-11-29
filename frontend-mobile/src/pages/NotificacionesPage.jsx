@@ -1,3 +1,4 @@
+import MobileFeedback from "../components/MobileFeedback";
 import { useState } from "react";
 import { FiBell, FiCheck, FiCheckCircle, FiChevronLeft, FiChevronRight, FiClock, FiInbox, FiRefreshCw } from "react-icons/fi";
 import MobileAction from "../components/MobileAction";
@@ -48,7 +49,7 @@ export default function NotificacionesPage() {
         <button type="button" aria-pressed={filtro === "todas"} className={filtro === "todas" ? "active" : ""} onClick={() => { setFiltro("todas"); setPagina(1); }}>Todas <span>{cargando ? "—" : notificaciones.length}</span></button>
         <button type="button" aria-pressed={filtro === "pendientes"} className={filtro === "pendientes" ? "active" : ""} onClick={() => { setFiltro("pendientes"); setPagina(1); }}>Sin leer <span>{cargando ? "—" : sinLeer}</span></button>
       </div>
-      {(errorGuardar || error) && <p className="feedback error" role="alert">{errorGuardar || error}</p>}
+      {(errorGuardar || error) && <MobileFeedback variant="error" role="alert">{errorGuardar || error}</MobileFeedback>}
       {cargando ? <p className="empty" role="status">Cargando avisos...</p> : visibles.length === 0 ? (
         <div className="mobile-notifications-empty"><span><FiInbox aria-hidden="true" /></span><h2>{error ? "No pudimos cargar tus avisos" : filtro === "todas" ? "Todavía no hay novedades" : "Todo leído"}</h2><p>{error ? "Actualizá para volver a intentarlo." : filtro === "todas" ? "Las novedades de tu equipo aparecerán acá." : "No tenés avisos pendientes de lectura."}</p></div>
       ) : <ul className="mobile-notification-list" aria-label="Avisos de tu operación">{avisosPagina.map((aviso) => (

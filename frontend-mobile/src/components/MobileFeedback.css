@@ -1,0 +1,15 @@
+/* All mobile messages share semantic colors, including inside sheets and access forms. */
+.mobile-feedback {--feedback-bg:#edf7fd;--feedback-border:#bddff2;--feedback-text:#175477;display:flex;align-items:flex-start;gap:10px;min-width:0;padding:14px;border:1px solid var(--feedback-border);border-left:3px solid var(--feedback-text);border-radius:12px;color:var(--feedback-text);background:var(--feedback-bg);font-family:inherit;text-align:left;margin:0;line-height:1.65}
+.mobile-feedback--error {--feedback-bg:#fff1f3;--feedback-border:#f3c6cd;--feedback-text:#a8243c}
+.mobile-feedback--success {--feedback-bg:#edf9f3;--feedback-border:#bbdfcf;--feedback-text:#11664d}
+.mobile-feedback--warning {--feedback-bg:#fff8e8;--feedback-border:#ebd398;--feedback-text:#81530b}
+.mobile-feedback > svg {width:17px;height:17px;flex:0 0 17px;margin-top:2px;stroke-width:1.8;color:inherit}
+.mobile-feedback__content {min-width:0;flex:1}.mobile-feedback__content > strong {display:block;color:inherit;font-size:12px;font-weight:750;line-height:1.6;margin-bottom:3px}
+.mobile-feedback .mobile-feedback__content > div {color:inherit;font-size:12px;font-weight:400;line-height:1.75;overflow-wrap:anywhere}
+:root[data-theme="dark"] .mobile-feedback {--feedback-bg:#183044;--feedback-border:#345a73;--feedback-text:#a0dbff}
+:root[data-theme="dark"] .mobile-feedback--error {--feedback-bg:#39212c;--feedback-border:#704151;--feedback-text:#ffc0cc}
+:root[data-theme="dark"] .mobile-feedback--success {--feedback-bg:#18372e;--feedback-border:#346451;--feedback-text:#99e6c6}
+:root[data-theme="dark"] .mobile-feedback--warning {--feedback-bg:#352d1d;--feedback-border:#715a2f;--feedback-text:#f9d48d}
+.mobile-login .mobile-feedback {margin:0 0 14px}
+.mobile-profile .metodos-acceso .mobile-feedback {margin-bottom:14px}
+@media(max-width:360px){.mobile-feedback{padding:12px;gap:8px}.mobile-feedback__content > strong,.mobile-feedback .mobile-feedback__content > div{font-size:11px}}
