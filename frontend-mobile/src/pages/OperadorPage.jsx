@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { FaTools, FaSyncAlt } from "react-icons/fa";
+import { FiCheck, FiCheckCircle, FiClock, FiSettings, FiTool, FiTruck, FiUser, FiX } from "react-icons/fi";
+import MobileAction, { MobileMetric, MobileRefresh, MobileStatus } from "../components/MobileAction";
+import { formatearHorario } from "../utils/fechaOperativa";
 import { apiFetch } from "../utils/api";
 
 export default function OperadorPage() {
@@ -67,16 +69,17 @@ export default function OperadorPage() {
   };
   const activos = (item) => ["pendiente", "en revision"].includes(item.estado);
   const visibles = reportes.filter((item) => filtro === "todos" || (filtro === "activos" ? activos(item) : !activos(item)));
-  return <section className="page-stack">
-    <header className="page-heading with-action"><div><span>OPERACIÓN</span><h1>Reportes de falla</h1></div><button className="icon-button" onClick={cargar} title="Actualizar reportes" aria-label="Actualizar reportes"><FaSyncAlt /></button></header>
-    <div className="segmented">{[["activos", "Activos"], ["cerrados", "Cerrados"], ["todos", "Todos"]].map(([valor, texto]) => <button key={valor} className={filtro === valor ? "active" : ""} onClick={() => setFiltro(valor)}>{texto}</button>)}</div>
+  return <section className="page-stack mobile-workspace">
+    <header className="page-heading with-action mobile-workspace-heading"><div><span>OPERACIÓN</span><h1>Reportes de falla</h1><p>Coordiná cada novedad de tu flota.</p></div><MobileRefresh onClick={cargar} /></header>
+    <div className="mobile-metrics"><MobileMetric value={cargando ? "—" : reportes.filter(activos).length} label="Reportes activos" icon={FiTool} tone="amber" /><MobileMetric value={cargando ? "—" : reportes.filter(item => !activos(item)).length} label="Cerrados" icon={FiCheckCircle} tone="teal" /></div>
+    <div className="segmented">{[["activos", "Activos"], ["cerrados", "Cerrados"], ["todos", "Todos"]].map(([valor, texto]) => <button type="button" aria-pressed={filtro === valor} key={valor} className={filtro === valor ? "active" : ""} onClick={() => setFiltro(valor)}>{texto}</button>)}</div>
     {error && !reporte && <p className="feedback error" role="alert">{error}</p>}
-    {mensaje && <p className="feedback ok">{mensaje}</p>}
-    {cargando ? <p className="empty">Cargando reportes...</p> : !visibles.length ? <p className="empty">No hay reportes en esta categoría.</p> : <div className="failure-list">{visibles.map((item) => <article key={item.id_reporte}>
-      <div><FaTools /><span>Reporte #{item.id_reporte}</span><b className="status">{item.estado}</b></div><h2>{item.descripcion}</h2>
-      <p>Camión #{item.Camion_id_camion}</p><p>{item.Mecanico_Usuario_idUsuario ? `Mecánico #${item.Mecanico_Usuario_idUsuario}` : "Sin mecánico asignado"}</p><small>{item.fecha_hora}</small>
-      {item.nota_reparacion && <p>Reparación: {item.nota_reparacion}</p>}
-      <button className="button secondary wide" disabled={!activos(item)} onClick={() => abrir(item)}><FaTools /> Gestionar reporte</button>
+    {mensaje && <p className="feedback ok" role="status">{mensaje}</p>}
+    {cargando ? <p className="empty" role="status">Cargando reportes...</p> : !visibles.length ? <p className="empty">No hay reportes en esta categoría.</p> : <div className="failure-list">{visibles.map((item) => <article key={item.id_reporte}>
+      <header className="mobile-report-top"><span><FiTool aria-hidden="true" />Reporte #{item.id_reporte}</span><MobileStatus state={item.estado} /></header><h2>{item.descripcion}</h2>
+      <p className="mobile-report-unit"><FiTruck aria-hidden="true" />Camión #{item.Camion_id_camion}</p><p className="mobile-report-unit"><FiUser aria-hidden="true" />{item.Mecanico_Usuario_idUsuario ? `Mecánico #${item.Mecanico_Usuario_idUsuario}` : "Sin mecánico asignado"}</p><small className="mobile-report-date"><FiClock aria-hidden="true" />{formatearHorario(item.fecha_hora)}</small>
+      {item.nota_reparacion && <p className="repair-note">Reparación: {item.nota_reparacion}</p>}
+      <MobileAction icon={FiSettings} className="mobile-action-wide" disabled={!activos(item)} onClick={() => abrir(item)}>Gestionar reporte</MobileAction>
     </article>)}</div>}
     {reporte && <div className="modal-backdrop"><form className="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="manage-title" onSubmit={guardar}>
       <span>REPORTE #{reporte.id_reporte}</span><h2 id="manage-title">Gestionar reporte</h2><p>{reporte.descripcion}</p>
@@ -86,7 +89,7 @@ export default function OperadorPage() {
         {!reporte.Mecanico_Usuario_idUsuario && <option value="pendiente">Pendiente</option>}<option value="en revision">En revisión</option><option value="cancelado">Cancelado</option>
         {!["pendiente", "en revision", "cancelado"].includes(reporte.estado) && <option value={reporte.estado} disabled>{reporte.estado}</option>}
       </select></label> : <><label>Mecánico<select required value={mecanico} onChange={(event) => setMecanico(event.target.value)}><option value="">Seleccionar</option>{mecanicos.map((item) => <option key={item.id_usuario} value={item.id_usuario}>{item.nombre} {item.apellido} ({item.especialidad})</option>)}</select></label>{errorMecanicos && <p className="feedback error" role="alert">{errorMecanicos}</p>}{!errorMecanicos && !mecanicos.length && <p className="feedback info">No hay mecánicos disponibles.</p>}</>}
-      <div><button type="button" className="button secondary" disabled={guardando} onClick={() => setReporte(null)}>Cancelar</button><button className="button primary" disabled={guardando || (accion === "estado" ? estado === reporte.estado : !mecanico)}>{guardando ? "Guardando..." : "Confirmar"}</button></div>
+      <div><MobileAction type="button" tone="neutral" icon={FiX} disabled={guardando} onClick={() => setReporte(null)}>Cancelar</MobileAction><MobileAction type="submit" tone={accion === "estado" && estado === "cancelado" ? "danger" : "success"} icon={FiCheck} disabled={guardando || (accion === "estado" ? estado === reporte.estado : !mecanico)}>{guardando ? "Guardando..." : "Confirmar"}</MobileAction></div>
     </form></div>}
   </section>;
 }
