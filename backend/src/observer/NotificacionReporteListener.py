@@ -1,4 +1,4 @@
-from datetime import datetime
+from utils.fecha_operativa import ahora_utc
 
 from src.observer.EventListener import EventListener
 from src.Notificacion import Notificacion
@@ -22,7 +22,7 @@ class NotificacionReporteListener(EventListener):
                 "titulo": titulo,
                 "mensaje": mensaje,
                 "leida": False,
-                "fecha_hora": datetime.now(),
+                "fecha_hora": ahora_utc(),
                 "tipo": tipo,
             }
         )

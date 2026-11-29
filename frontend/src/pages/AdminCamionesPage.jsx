@@ -1,3 +1,6 @@
+import DashboardAction from "../components/DashboardAction";
+import StatusBadge from "../components/StatusBadge";
+import FormMessage from "../components/FormMessage";
 import ConfirmarAccionModal from "../components/ConfirmarAccionModal";
 import { useCallback, useEffect, useState } from "react";
 import { FaTruck } from "react-icons/fa";
@@ -74,22 +77,6 @@ function AdminCamionesPage() {
         const tarea = window.setTimeout(cargarCamiones, 0);
         return () => window.clearTimeout(tarea);
     }, []);
-
-    const getEstadoClass = (estado) => {
-        if (estado === "disponible") {
-            return "camion-estado camion-estado--disponible";
-        }
-
-        if (estado === "en viaje") {
-            return "camion-estado camion-estado--viaje";
-        }
-
-        if (estado === "en mantenimiento") {
-            return "camion-estado camion-estado--mantenimiento";
-        }
-
-        return "camion-estado camion-estado--inactivo";
-    };
 
     const abrirDetalleCamion = (camion) => {
         setCamionDetalle(camion);
@@ -297,24 +284,24 @@ function AdminCamionesPage() {
 
     const renderAcciones = (camion) => (
         <div className="camiones-actions">
-            <button
+            <DashboardAction variant="secondary" compact
                 type="button"
                 className="btn-camion btn-camion--detalle"
                 onClick={() => abrirDetalleCamion(camion)}
             >
                 Ver detalle
-            </button>
+            </DashboardAction>
 
-            <button
+            <DashboardAction variant="secondary" compact
                 type="button"
                 className="btn-camion btn-camion--editar"
                 onClick={() => abrirEditarCamion(camion)}
             >
                 Editar
-            </button>
+            </DashboardAction>
 
             {camion.estado === "inactivo" ? (
-                <button
+                <DashboardAction variant="primary" compact
                     type="button"
                     className="btn-camion btn-camion--activar"
                     onClick={() =>
@@ -322,16 +309,16 @@ function AdminCamionesPage() {
                     }
                 >
                     Activar
-                </button>
+                </DashboardAction>
             ) : (
                 camion.estado !== "en viaje" && (
-                    <button
+                    <DashboardAction variant="danger" compact
                         type="button"
                         className="btn-camion btn-camion--desactivar"
                         onClick={() => setConfirmacionEstado({ camion, estado: "inactivo" })}
                     >
                         Desactivar
-                    </button>
+                    </DashboardAction>
                 )
             )}
         </div>
@@ -347,13 +334,13 @@ function AdminCamionesPage() {
                 </div>
 
                 <div className="dashboard-heading-actions">
-                    <button
+                    <DashboardAction variant="primary"
                         type="button"
                         className="btn-nuevo-camion"
                         onClick={abrirNuevoCamion}
                     >
                         + Nuevo camión
-                    </button>
+                    </DashboardAction>
                     <div className="dashboard-heading-icon" aria-hidden="true">
                         <FaTruck />
                     </div>
@@ -399,9 +386,9 @@ function AdminCamionesPage() {
                 {cargandoCamiones ? (
                     <p className="camiones-feedback">Cargando camiones...</p>
                 ) : errorCamiones ? (
-                    <p className="camiones-feedback camiones-feedback--error">
+                    <FormMessage variant="error">
                         {errorCamiones}
-                    </p>
+                    </FormMessage>
                 ) : camiones.length === 0 ? (
                     <p className="camiones-feedback">No hay camiones registrados.</p>
                 ) : camionesFiltrados.length === 0 ? (
@@ -410,18 +397,18 @@ function AdminCamionesPage() {
                     </p>
                 ) : (
                     <>
-                        <div className="camiones-table-wrap">
-                            <table className="camiones-table">
+                        <div tabIndex={0} role="region" aria-label="Desplazar tabla: Camiones" className="camiones-table-wrap trukly-table-scroll">
+                            <table aria-label="Camiones" className="camiones-table trukly-data-table">
                                 <thead>
                                     <tr>
-                                        <th>ID</th>
-                                        <th>Matrícula</th>
-                                        <th>Marca</th>
-                                        <th>Modelo</th>
-                                        <th>Capacidad</th>
-                                        <th>Estado</th>
-                                        <th>Nro. tanque</th>
-                                        <th>Acciones</th>
+                                        <th scope="col">ID</th>
+                                        <th scope="col">Matrícula</th>
+                                        <th scope="col">Marca</th>
+                                        <th scope="col">Modelo</th>
+                                        <th scope="col">Capacidad</th>
+                                        <th scope="col">Estado</th>
+                                        <th scope="col">Nro. tanque</th>
+                                        <th scope="col">Acciones</th>
                                     </tr>
                                 </thead>
 
@@ -434,12 +421,10 @@ function AdminCamionesPage() {
                                             <td>{camion.modelo}</td>
                                             <td>{camion.capacidad_carga} kg</td>
                                             <td>
-                                                <span className={getEstadoClass(camion.estado)}>
-                                                    {camion.estado}
-                                                </span>
+                                                <StatusBadge state={camion.estado} />
                                             </td>
                                             <td>{camion.nroTanque}</td>
-                                            <td>{renderAcciones(camion)}</td>
+                                            <td className="trukly-cell--actions">{renderAcciones(camion)}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -460,9 +445,7 @@ function AdminCamionesPage() {
                                             </p>
                                         </div>
 
-                                        <span className={getEstadoClass(camion.estado)}>
-                                            {camion.estado}
-                                        </span>
+                                        <StatusBadge state={camion.estado} />
                                     </div>
 
                                     <div className="camion-card-mobile__body">

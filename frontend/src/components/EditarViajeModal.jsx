@@ -1,3 +1,5 @@
+import DashboardAction from "./DashboardAction";
+import FormMessage from "./FormMessage";
 import { useState } from "react";
 import "./EditarViajeModal.css";
 import { fetchConToken } from "../utils/fetchConToken";
@@ -58,11 +60,11 @@ function EditarViajeModal({ viaje, onClose, onActualizado }) {
             <p className="editar-modal__kicker">Editar operación</p>
             <h2>Viaje #{viaje.id_viaje}</h2>
           </div>
-          <button className="editar-modal__close" onClick={onClose}>×</button>
+          <button aria-label="Cerrar" className="editar-modal__close" onClick={onClose}>×</button>
         </div>
 
         <div className="editar-modal__body">
-          {error && <p className="editar-modal__error">⚠ {error}</p>}
+          {error && <FormMessage variant="error">{error}</FormMessage>}
 
           <div className="editar-modal__row">
             <div className="editar-modal__field">
@@ -111,8 +113,8 @@ function EditarViajeModal({ viaje, onClose, onActualizado }) {
         </div>
 
         <div className="editar-modal__footer">
-          <button className="editar-modal__btn editar-modal__btn--cancelar" onClick={onClose}>Cancelar</button>
-          <button className="editar-modal__btn editar-modal__btn--guardar" onClick={guardar}>Guardar cambios</button>
+          <DashboardAction variant="secondary" className="editar-modal__btn editar-modal__btn--cancelar" onClick={onClose}>Cancelar</DashboardAction>
+          <DashboardAction variant="secondary" className="editar-modal__btn editar-modal__btn--guardar" onClick={guardar}>Guardar cambios</DashboardAction>
         </div>
       </div>
     </div>

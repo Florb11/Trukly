@@ -1,3 +1,5 @@
+import DashboardAction from "./DashboardAction";
+import StatusBadge from "./StatusBadge";
 import "./DetalleCamionModal.css";
 
 function DetalleCamionModal({ camion, onClose }) {
@@ -17,7 +19,7 @@ function DetalleCamionModal({ camion, onClose }) {
                         </p>
                     </div>
 
-                    <button
+                    <button aria-label="Cerrar"
                         type="button"
                         className="detalle-camion-close"
                         onClick={onClose}
@@ -55,7 +57,7 @@ function DetalleCamionModal({ camion, onClose }) {
 
                         <div className="detalle-camion-item">
                             <span>Estado</span>
-                            <p>{camion.estado}</p>
+                            <StatusBadge state={camion.estado} />
                         </div>
 
                         <div className="detalle-camion-item">
@@ -66,13 +68,13 @@ function DetalleCamionModal({ camion, onClose }) {
                 </div>
 
                 <div className="detalle-camion-footer">
-                    <button
+                    <DashboardAction variant="secondary"
                         type="button"
                         className="detalle-camion-btn"
                         onClick={onClose}
                     >
                         Cerrar
-                    </button>
+                    </DashboardAction>
                 </div>
             </div>
         </div>

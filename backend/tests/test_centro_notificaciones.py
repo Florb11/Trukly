@@ -76,13 +76,24 @@ class CentroNotificacionesTest(unittest.TestCase):
     def test_limites_del_mes_y_busqueda_literal(self):
         db.session.add_all([
             NotificacionModel(Usuario_idUsuario=1, titulo="100% completado", mensaje="Prueba", leida=False, fecha_hora=datetime(2026, 10, 31, 23, 59)),
-            NotificacionModel(Usuario_idUsuario=1, titulo="Diciembre", mensaje="Prueba", leida=False, fecha_hora=datetime(2026, 12, 1)),
+            NotificacionModel(Usuario_idUsuario=1, titulo="Diciembre", mensaje="Prueba", leida=False, fecha_hora=datetime(2026, 12, 1, 3)),
         ])
         db.session.commit()
         datos, _ = self.llamar(query="?pagina=1&mes=2026-11")
         self.assertEqual(datos["paginacion"]["total"], 23)
         literal, _ = self.llamar(query="?pagina=1&buscar=%25")
         self.assertEqual(literal["paginacion"]["total"], 1)
+
+    def test_aviso_al_cambiar_el_dia_utc_pertenece_al_mes_argentino(self):
+        db.session.add(NotificacionModel(Usuario_idUsuario=1, titulo="Último aviso de noviembre",
+            mensaje="Prueba", leida=False, fecha_hora=datetime(2026, 12, 1, 2, 59)))
+        db.session.commit()
+        datos, status = self.llamar(query="?pagina=1&mes=2026-11&buscar=Último aviso")
+        self.assertEqual(status, 200)
+        self.assertEqual(datos["paginacion"]["total"], 1)
+        self.assertEqual(datos["notificaciones"][0]["fecha_iso"], "2026-12-01T02:59:00Z")
+        diciembre, _ = self.llamar(query="?pagina=1&mes=2026-12&buscar=Último aviso")
+        self.assertEqual(diciembre["paginacion"]["total"], 0)
 
     def test_parametros_invalidos_se_rechazan(self):
         for query in ["pagina=0", "pagina=abc", "por_pagina=999", "estado=otro", "orden=otro", "mes=2026-13", "mes=2026-1", "mes=9999-12"]:

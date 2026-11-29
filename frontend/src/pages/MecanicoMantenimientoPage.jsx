@@ -1,3 +1,6 @@
+import DashboardAction from "../components/DashboardAction";
+import StatusBadge from "../components/StatusBadge";
+import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
 import {
   FaEye,
@@ -142,9 +145,9 @@ function MecanicoMantenimientoPage() {
       </div>
 
       {error && (
-        <p className="mecanico-mantenimiento-message mecanico-mantenimiento-message--error">
+        <FormMessage variant="error">
           {error}
-        </p>
+        </FormMessage>
       )}
 
       <div className="mecanico-mantenimiento-toolbar">
@@ -160,17 +163,17 @@ function MecanicoMantenimientoPage() {
         </div>
       </div>
 
-      <div className="mecanico-mantenimiento-table-wrap">
-        <table className="mecanico-mantenimiento-table">
+      <div tabIndex={0} role="region" aria-label="Desplazar tabla: Mantenimiento de camiones" className="mecanico-mantenimiento-table-wrap trukly-table-scroll">
+        <table aria-label="Mantenimiento de camiones" className="mecanico-mantenimiento-table trukly-data-table">
           <thead>
             <tr>
-              <th>Camión</th>
-              <th>Marca</th>
-              <th>Modelo</th>
-              <th>Estado</th>
-              <th>Pendientes</th>
-              <th>Reparaciones realizadas</th>
-              <th>Acción</th>
+              <th scope="col">Camión</th>
+              <th scope="col">Marca</th>
+              <th scope="col">Modelo</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Pendientes</th>
+              <th scope="col">Reparaciones realizadas</th>
+              <th scope="col">Acción</th>
             </tr>
           </thead>
 
@@ -187,11 +190,6 @@ function MecanicoMantenimientoPage() {
             ) : (
               camionesFiltrados.map((item) => {
                 const camion = item.camion;
-
-                const estadoClase = normalizarTexto(camion.estado)
-                  .normalize("NFD")
-                  .replace(/[\u0300-\u036f]/g, "")
-                  .replaceAll(" ", "-");
 
                 return (
                   <tr key={camion.id_camion}>
@@ -217,11 +215,7 @@ function MecanicoMantenimientoPage() {
                     </td>
 
                     <td data-label="Estado">
-                      <span
-                        className={`mecanico-mantenimiento-status mecanico-mantenimiento-status--${estadoClase}`}
-                      >
-                        {camion.estado || "Sin estado"}
-                      </span>
+                      <StatusBadge state={camion.estado} />
                     </td>
 
                     <td data-label="Pendientes">
@@ -236,8 +230,8 @@ function MecanicoMantenimientoPage() {
                       </span>
                     </td>
 
-                    <td data-label="Acción">
-                      <button
+                    <td className="trukly-cell--actions" data-label="Acción">
+                      <DashboardAction variant="secondary" compact
                         type="button"
                         className="mecanico-mantenimiento-action"
                         onClick={() =>
@@ -246,7 +240,7 @@ function MecanicoMantenimientoPage() {
                       >
                         <FaEye />
                         Ver mantenimiento
-                      </button>
+                      </DashboardAction>
                     </td>
                   </tr>
                 );

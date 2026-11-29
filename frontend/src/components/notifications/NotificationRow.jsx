@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FiBell, FiCheck, FiCheckCircle, FiChevronDown, FiExternalLink, FiShield, FiTool, FiTrash2, FiTruck } from "react-icons/fi";
-import { notificationCategory, notificationTime } from "../../utils/notifications";
+import { notificationCategory, notificationDate, notificationFullDate, notificationTime } from "../../utils/notifications";
 
 const icons = { Viajes: FiTruck, Reportes: FiTool, Licencia: FiShield, Sistema: FiBell };
 
@@ -25,7 +25,7 @@ function NotificationRow({ item, onRead, onDelete, busy = false, compact = false
         </button>
         <div className="nc-row__meta">
           <span>{category}</span><span aria-hidden="true">·</span>
-          <time dateTime={item.fecha_iso || undefined} title={item.fecha_hora || ""}>{notificationTime(item)}</time>
+          <time dateTime={notificationDate(item)?.toISOString()} title={notificationFullDate(item)}>{notificationTime(item)}</time>
           {item.leida ? <span className="nc-row__read-label"><FiCheckCircle aria-hidden="true" />Leída</span>
             : <span className="nc-row__unread-label">Sin leer</span>}
         </div>

@@ -23,6 +23,7 @@ export function NotificationsProvider({ children, request = fetchConToken, apiBa
     peticion.current?.abort();
     const controller = new AbortController();
     peticion.current = controller;
+    setCargando(true);
     setError("");
     try {
       const data = await api.getSummary({ signal: controller.signal });

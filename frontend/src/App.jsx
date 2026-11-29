@@ -43,6 +43,8 @@ import "./App.css";
 import "./styles/dashboard-unified.css";
 import "./styles/dashboard-themes.css";
 import "./styles/admin-dashboard-system.css";
+import "./styles/analytics.css";
+import "./styles/dashboard-controls.css";
 
 const themeStorageKey = (userId) => `trukly-dashboard-theme:${userId || "default"}`;
 

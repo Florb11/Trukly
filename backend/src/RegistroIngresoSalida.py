@@ -1,3 +1,4 @@
+from utils.fecha_operativa import iso_utc
 from utils.domain_helpers import texto_valido
 
 
@@ -56,7 +57,7 @@ class RegistroIngresoSalida:
     def to_dict(self):
         return {
             "id_registro": self.id_registro,
-            "fecha_hora": self.fecha_hora,
+            "fecha_hora": iso_utc(self.fecha_hora),
             "tipo_registro": self.tipo_registro,
             "observacion": self.observacion,
             "id_viaje": self.id_viaje,

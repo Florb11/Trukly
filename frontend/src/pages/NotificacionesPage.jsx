@@ -1,3 +1,4 @@
+import DashboardAction from "../components/DashboardAction";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { FiBell, FiCheckSquare, FiChevronLeft, FiChevronRight, FiInbox, FiRefreshCw, FiSearch, FiX } from "react-icons/fi";
 import { useNotifications } from "../context/NotificationsContext";
@@ -73,11 +74,11 @@ function NotificacionesPage() {
         </div>
         <div className="nc-page__actions">
           <button type="button" className="nc-icon-button" onClick={actualizar} disabled={cargando} aria-label="Actualizar notificaciones" title="Actualizar notificaciones"><FiRefreshCw /></button>
-          <button type="button" className="nc-primary-button" disabled={!resumen.sin_leer || marcandoTodas || ocupados.size > 0} onClick={readAll} title="Marcar todos tus avisos como leídos, incluido el historial."><FiCheckSquare aria-hidden="true" />{marcandoTodas ? "Marcando…" : "Marcar todas como leídas"}</button>
+          <DashboardAction variant="primary" type="button" className="nc-primary-button" disabled={!resumen.sin_leer || marcandoTodas || ocupados.size > 0} onClick={readAll} title="Marcar todos tus avisos como leídos, incluido el historial."><FiCheckSquare aria-hidden="true" />{marcandoTodas ? "Marcando…" : "Marcar todas como leídas"}</DashboardAction>
         </div>
       </header>
 
-      {(error || summaryError || feedback.text) && <FormMessage variant={error || summaryError || feedback.error ? "error" : "success"}>{error || summaryError || feedback.text}{(error || summaryError) && <button type="button" className="nc-retry" onClick={actualizar} disabled={cargando}>Volver a intentar</button>}</FormMessage>}
+      {(error || feedback.text) && <FormMessage variant={error || feedback.error ? "error" : "success"}>{error || feedback.text}{error && <DashboardAction variant="secondary" compact type="button" className="nc-retry" onClick={actualizar} disabled={cargando}>Volver a intentar</DashboardAction>}</FormMessage>}
       {ultimaEliminada && <NotificationUndo key={ultimaEliminada.id} onRestored={() => activeFilterRef.current?.focus()} />}
 
       <div className="nc-inbox">
@@ -85,7 +86,7 @@ function NotificacionesPage() {
           <div className="nc-tabs" role="group" aria-label="Estado de las notificaciones">
             {tabs.map((tab) => <button type="button" key={tab.value} ref={tab.value === filters.estado ? activeFilterRef : undefined} aria-pressed={filters.estado === tab.value} onClick={() => changeFilter("estado", tab.value)}>{tab.label}<span className={tab.value === "sin_leer" && tab.count > 0 ? "nc-count nc-count--unread" : "nc-count"} aria-label={tab.count === null ? "Conteo no disponible" : undefined}>{tab.count?.toLocaleString("es-AR") ?? "—"}</span></button>)}
           </div>
-          <span className="nc-inbox__summary">{resumen.sin_leer === null ? summaryError ? "Conteo no disponible" : "Consultando contadores…" : resumen.sin_leer ? `${resumen.sin_leer} sin leer` : "Todo al día"}</span>
+          <span className="nc-inbox__summary">{summaryError ? "No pudimos actualizar el conteo" : resumen.sin_leer === null ? "Consultando contadores…" : resumen.sin_leer ? `${resumen.sin_leer} sin leer` : "Todo al día"}</span>
         </div>
 
         <div className="nc-filters">

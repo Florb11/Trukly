@@ -1,3 +1,5 @@
+import DashboardAction from "./DashboardAction";
+import FormMessage from "./FormMessage";
 import { useState, useEffect } from "react";
 import { fetchConToken } from "../utils/fetchConToken";
 import "./NuevoReporteModal.css";
@@ -94,7 +96,7 @@ function NuevoReporteModal({ onCreated, onClose }) {
         <form className="reporte-modal__form" onSubmit={guardarReporte}>
           {cargandoViaje && <span role="status">Buscando tu viaje en curso…</span>}
           {!cargandoViaje && !viajeActivo && !errorNuevo && (
-            <span role="status">Necesitás un viaje en curso con un camión asignado para reportar una falla.</span>
+            <FormMessage variant="warning" announce={false}>Necesitás un viaje en curso con un camión asignado para reportar una falla.</FormMessage>
           )}
           {viajeActivo && (
             <>
@@ -123,25 +125,25 @@ function NuevoReporteModal({ onCreated, onClose }) {
             </>
           )}
 
-          {errorNuevo && <p className="reporte-modal__error" role="alert">{errorNuevo}</p>}
+          {errorNuevo && <FormMessage variant="error">{errorNuevo}</FormMessage>}
 
           <div className="reporte-modal__actions">
-            <button
+            <DashboardAction variant="secondary"
               type="button"
               className="reporte-modal__btn reporte-modal__btn--cancelar"
               onClick={onClose}
               disabled={guardando}
             >
               Cancelar
-            </button>
+            </DashboardAction>
             {viajeActivo && (
-              <button
+              <DashboardAction variant="primary"
                 type="submit"
                 className="reporte-modal__btn reporte-modal__btn--guardar"
                 disabled={guardando}
               >
                 {guardando ? "Enviando…" : "Enviar reporte"}
-              </button>
+              </DashboardAction>
             )}
           </div>
         </form>

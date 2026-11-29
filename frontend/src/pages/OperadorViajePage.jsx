@@ -1,3 +1,7 @@
+import DashboardAction from "../components/DashboardAction";
+import MetricCard from "../components/MetricCard";
+import StatusBadge from "../components/StatusBadge";
+import FormMessage from "../components/FormMessage";
 import { regresoReal } from "../utils/regresoReal";
 import CargasViajeModal from "../components/CargasViajeModal";
 import { hoyOperativo } from "../utils/fechaOperativa";
@@ -343,45 +347,29 @@ function OperadorViajesPage() {
         </div>
 
         <div className="op-viajes-header__right">
-          <button
+          <DashboardAction variant="primary"
             type="button"
             className="op-viajes-btn-crear"
             onClick={abrirCrear}
           >
             <FaPlus /> Nuevo viaje
-          </button>
+          </DashboardAction>
           <div className="dashboard-heading-icon" aria-hidden="true"><FaRoute /></div>
         </div>
       </div>
 
       <div className="op-viajes-stats">
-        <article className="op-viajes-stat op-viajes-stat--info">
-          <span>Total</span>
-          <strong>{stats.total}</strong>
-          <div className="op-viajes-stat__icon" aria-hidden="true"><FaRoute /></div>
-        </article>
+        <MetricCard label="Total" value={stats.total} icon={<FaRoute />} tone="violet" />
 
-        <article className="op-viajes-stat op-viajes-stat--active">
-          <span>En curso / aceptados</span>
-          <strong>{stats.activos}</strong>
-          <div className="op-viajes-stat__icon" aria-hidden="true"><FaCheckCircle /></div>
-        </article>
+        <MetricCard label="En curso / aceptados" value={stats.activos} icon={<FaCheckCircle />} tone="cyan" />
 
-        <article className="op-viajes-stat op-viajes-stat--pending">
-          <span>Pendientes</span>
-          <strong>{stats.pendientes}</strong>
-          <div className="op-viajes-stat__icon" aria-hidden="true"><FaClock /></div>
-        </article>
+        <MetricCard label="Pendientes" value={stats.pendientes} icon={<FaClock />} tone="amber" />
 
-        <article className="op-viajes-stat op-viajes-stat--cancelled">
-          <span>Cancelados</span>
-          <strong>{stats.cancelados}</strong>
-          <div className="op-viajes-stat__icon" aria-hidden="true"><FaTimesCircle /></div>
-        </article>
+        <MetricCard label="Cancelados" value={stats.cancelados} icon={<FaTimesCircle />} tone="rose" />
       </div>
 
       {mensajeOk && (
-        <p className="admin-message admin-message--ok">{mensajeOk}</p>
+        <FormMessage variant="success">{mensajeOk}</FormMessage>
       )}
 
       <article className="operator-table-card">
@@ -430,19 +418,19 @@ function OperadorViajesPage() {
         {viajesFiltrados.length === 0 ? (
           <p className="admin-message">No se encontraron viajes.</p>
         ) : (
-          <div className="operator-table-wrap">
-            <table className="operator-table op-viajes-table">
+          <div tabIndex={0} role="region" aria-label="Desplazar tabla: Viajes de la operación" className="operator-table-wrap trukly-table-scroll">
+            <table aria-label="Viajes de la operación" className="operator-table op-viajes-table trukly-data-table">
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>Origen</th>
-                  <th>Destino</th>
-                  <th>Creado por</th>
-                  <th>Salida</th>
-                  <th>Llegada estimada</th><th>Regreso real (QR)</th>
-                  <th>Recorrido</th>
-                  <th>Estado</th>
-                  <th>Acciones</th>
+                  <th scope="col">#</th>
+                  <th scope="col">Origen</th>
+                  <th scope="col">Destino</th>
+                  <th scope="col">Creado por</th>
+                  <th scope="col">Salida</th>
+                  <th scope="col">Llegada estimada</th><th scope="col">Regreso real (QR)</th>
+                  <th scope="col">Recorrido</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Acciones</th>
                 </tr>
               </thead>
 
@@ -455,51 +443,44 @@ function OperadorViajesPage() {
 
                   return (
                     <tr key={viaje.id_viaje}>
-                      <td data-label="#" className="operator-table__id">{viaje.id_viaje}</td>
+                      <td data-label="#" className="operator-table__id trukly-cell--id">{viaje.id_viaje}</td>
                       <td data-label="Origen">{viaje.origen}</td>
                       <td data-label="Destino">{viaje.destino}</td>
                       <td data-label="Creado por">{viaje.operador_nombre || "Sin datos del creador"}</td>
-                      <td data-label="Salida">{formatearFecha(viaje.fecha_salida)}</td>
-                      <td data-label="Llegada estimada">{formatearFecha(viaje.fecha_llegada)}</td><td data-label="Regreso real (QR)">{regresoReal(viaje)}</td>
+                      <td className="trukly-cell--date" data-label="Salida">{formatearFecha(viaje.fecha_salida)}</td>
+                      <td className="trukly-cell--date" data-label="Llegada estimada">{formatearFecha(viaje.fecha_llegada)}</td><td className="trukly-cell--date" data-label="Regreso real (QR)">{regresoReal(viaje)}</td>
                       <td data-label="Recorrido">{viaje.recorrido} km</td>
                       <td data-label="Estado">
-                        <span
-                          className={`chofer-badge chofer-badge--${estadoLower?.replace(
-                            " ",
-                            "-",
-                          )}`}
-                        >
-                          {viaje.estado}
-                        </span>
+                        <StatusBadge state={viaje.estado} />
                       </td>
-                      <td data-label="Acciones" className="op-viajes-table__acciones">
-                        <button
+                      <td data-label="Acciones" className="op-viajes-table__acciones trukly-cell--actions">
+                        <DashboardAction variant="secondary" compact
                           type="button"
                           className="op-viajes-btn-ver"
                           onClick={() => setViajeDetalle(viaje)}
                         >
                           <FaEye /> Ver
-                        </button>
+                        </DashboardAction>
 
-                        <button type="button" className="op-viajes-btn-editar" onClick={() => setViajeCargas(viaje)}>Cargas</button>
+                        <DashboardAction variant="secondary" compact type="button" className="op-viajes-btn-editar" onClick={() => setViajeCargas(viaje)}>Cargas</DashboardAction>
 
                         {puedeEditarse && (
                           <>
-                            <button
+                            <DashboardAction variant="secondary" compact
                               type="button"
                               className="op-viajes-btn-editar"
                               onClick={() => setViajeEditar(viaje)}
                             >
                               Editar
-                            </button>
+                            </DashboardAction>
 
-                            {["pendiente", "aceptado"].includes((viaje.estado || "").trim().toLowerCase()) && <button
+                            {["pendiente", "aceptado"].includes((viaje.estado || "").trim().toLowerCase()) && <DashboardAction variant="danger" compact
                               type="button"
                               className="op-viajes-btn-cancelar"
                               onClick={() => setViajeCancelar(viaje)}
                             >
                               Cancelar
-                            </button>}
+                            </DashboardAction>}
                           </>
                         )}
                       </td>

@@ -1,3 +1,4 @@
+import DashboardAction from "../DashboardAction";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
@@ -87,7 +88,7 @@ function NotificationCenter({ theme = "light" }) {
       {open && createPortal(
         <section className="nc-theme nc-popover" data-theme={theme} ref={panelRef} id={panelId} style={position} role="dialog" aria-label="Centro de notificaciones">
           <div className="nc-popover__heading">
-            <div className="nc-popover__title"><span className="nc-popover__bell" aria-hidden="true"><FiBell /></span><div><h2>Notificaciones</h2><p aria-live="polite">{resumen.sin_leer === null ? summaryError ? "Conteo no disponible" : "Consultando contadores…" : resumen.sin_leer ? `${resumen.sin_leer} ${resumen.sin_leer === 1 ? "aviso sin leer" : "avisos sin leer"}` : "Estás al día con tus avisos"}</p></div></div>
+            <div className="nc-popover__title"><span className="nc-popover__bell" aria-hidden="true"><FiBell /></span><div><h2>Notificaciones</h2><p aria-live="polite">{summaryError ? "No pudimos actualizar el conteo" : resumen.sin_leer === null ? "Consultando contadores…" : resumen.sin_leer ? `${resumen.sin_leer} ${resumen.sin_leer === 1 ? "aviso sin leer" : "avisos sin leer"}` : "Estás al día con tus avisos"}</p></div></div>
             <button type="button" ref={closeRef} className="nc-icon-button" aria-label="Cerrar notificaciones" onClick={() => { setOpen(false); triggerRef.current?.focus(); }}><FiX /></button>
           </div>
           <div className="nc-popover__toolbar">
@@ -95,9 +96,9 @@ function NotificationCenter({ theme = "light" }) {
               <button type="button" ref={estado === "todas" ? filterRef : undefined} aria-pressed={estado === "todas"} onClick={() => setEstado("todas")}>Todas</button>
               <button type="button" ref={estado === "sin_leer" ? filterRef : undefined} aria-pressed={estado === "sin_leer"} onClick={() => setEstado("sin_leer")}>Sin leer</button>
             </div>
-            <button type="button" className="nc-bulk-read" disabled={!resumen.sin_leer || marcandoTodas || ocupados.size > 0} onClick={leerTodas}><FiCheckSquare aria-hidden="true" />{marcandoTodas ? "Marcando…" : "Marcar todas como leídas"}</button>
+            <DashboardAction variant="primary" compact type="button" className="nc-bulk-read" disabled={!resumen.sin_leer || marcandoTodas || ocupados.size > 0} onClick={leerTodas}><FiCheckSquare aria-hidden="true" />{marcandoTodas ? "Marcando…" : "Marcar todas como leídas"}</DashboardAction>
           </div>
-          {(feedback.text || error || summaryError) && <div className="nc-popover__feedback"><FormMessage variant={error || summaryError || feedback.error ? "error" : "success"}>{error || summaryError || feedback.text}{(error || summaryError) && <button type="button" className="nc-retry" onClick={actualizar} disabled={cargando}>Volver a intentar</button>}</FormMessage></div>}
+          {(feedback.text || error) && <div className="nc-popover__feedback"><FormMessage variant={error || feedback.error ? "error" : "success"}>{error || feedback.text}{error && <DashboardAction variant="secondary" compact type="button" className="nc-retry" onClick={actualizar} disabled={cargando}>Volver a intentar</DashboardAction>}</FormMessage></div>}
           {ultimaEliminada && <div className="nc-popover__feedback"><NotificationUndo key={ultimaEliminada.id} onRestored={() => filterRef.current?.focus()} /></div>}
           <div className="nc-popover__list" aria-busy={cargando}>
             {cargando && !datos ? <NotificationLoading />

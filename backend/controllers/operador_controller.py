@@ -552,7 +552,7 @@ class OperadorController:
     def obtener_estadisticas():
         operador = g.operador_actual
 
-        mes = request.args.get("mes", date.today().strftime("%Y-%m"))
+        mes = request.args.get("mes", hoy_operativo().strftime("%Y-%m"))
         try:
             if len(mes) != 7:
                 raise ValueError

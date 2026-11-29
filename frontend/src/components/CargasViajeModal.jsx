@@ -1,3 +1,5 @@
+import DashboardAction from "./DashboardAction";
+import FormMessage from "./FormMessage";
 import { useEffect, useRef, useState } from "react";
 import { fetchConToken } from "../utils/fetchConToken";
 import "./CargasViajeModal.css";
@@ -68,7 +70,7 @@ export default function CargasViajeModal({ viaje, onClose }) {
   return <div className="cargas-modal-backdrop"><section ref={modal} className="cargas-modal" role="dialog" aria-modal="true" aria-labelledby="cargas-titulo">
     <header><div><span>GESTIÓN DE CARGAS</span><h2 id="cargas-titulo" ref={titulo} tabIndex={-1}>Cargas del viaje #{viaje.id_viaje}</h2><p>{viaje.origen} → {viaje.destino}</p></div><button type="button" aria-label="Cerrar cargas" disabled={guardando} onClick={onClose}>×</button></header>
     <div className="cargas-modal__body">
-      {error && <p className="cargas-modal__error" role="alert">{error}</p>}{mensaje && <p className="cargas-modal__ok" role="status">{mensaje}</p>}
+      {error && <FormMessage variant="error">{error}</FormMessage>}{mensaje && <FormMessage variant="success">{mensaje}</FormMessage>}
       {!datos && !error && <p role="status">Cargando cargas...</p>}
       {datos && <>
         <p className="cargas-modal__camion">{datos.camion} · {datos.estado_viaje}</p>
@@ -77,7 +79,7 @@ export default function CargasViajeModal({ viaje, onClose }) {
         <h3>Cargas registradas <span>({datos.cargas.length})</span></h3>
         {!datos.cargas.length ? <p className="cargas-modal__nota">Todavía no hay cargas. Agregá cada mercadería con su peso total en kg.</p> : <div className="cargas-modal__lista">{datos.cargas.map((carga) => <article key={carga.id_carga}>
           <div><strong>{carga.descripcion}</strong><p>{carga.tipo} · {carga.bultos ? `${carga.bultos} bultos` : "Sin bultos informados"}{carga.remito ? ` · Remito: ${carga.remito}` : ""}</p></div><strong>{kg(carga.peso)}</strong>
-          {datos.editable && <div className="cargas-modal__acciones"><button type="button" disabled={guardando} onClick={() => { setEditando(carga.id_carga); setForm({ descripcion: carga.descripcion, tipo: carga.tipo, peso: String(carga.peso), bultos: carga.bultos == null ? "" : String(carga.bultos), remito: carga.remito || "" }); setError(""); setMensaje(""); }}>Editar</button><button type="button" disabled={guardando} onClick={() => { if (window.confirm(`¿Quitar la carga «${carga.descripcion}»?`)) enviar("DELETE", carga.id_carga); }}>Quitar</button></div>}
+          {datos.editable && <div className="cargas-modal__acciones"><DashboardAction variant="secondary" type="button" disabled={guardando} onClick={() => { setEditando(carga.id_carga); setForm({ descripcion: carga.descripcion, tipo: carga.tipo, peso: String(carga.peso), bultos: carga.bultos == null ? "" : String(carga.bultos), remito: carga.remito || "" }); setError(""); setMensaje(""); }}>Editar</DashboardAction><DashboardAction variant="danger" type="button" disabled={guardando} onClick={() => { if (window.confirm(`¿Quitar la carga «${carga.descripcion}»?`)) enviar("DELETE", carga.id_carga); }}>Quitar</DashboardAction></div>}
         </article>)}</div>}
         {datos.editable && <form onSubmit={guardar}><h3>{editando == null ? "Agregar carga" : "Editar carga"}</h3><fieldset disabled={guardando}>
           <label>Descripción<input name="descripcion" value={form.descripcion} onChange={cambiar} maxLength={255} required placeholder="Ej.: Bolsas de cemento" /></label>
@@ -86,10 +88,10 @@ export default function CargasViajeModal({ viaje, onClose }) {
           <label>Cantidad de bultos (opcional)<input name="bultos" type="number" min="1" max="2147483647" step="1" value={form.bultos} onChange={cambiar} /></label>
           <label>Remito (opcional)<input name="remito" value={form.remito} onChange={cambiar} maxLength={80} placeholder="Ej.: REM-000123" /></label>
         </fieldset>
-        <p className={excede ? "cargas-modal__error" : "cargas-modal__nota"} aria-live="polite">Con esta carga: {kg(totalPrevisto)} / {kg(datos.capacidad_kg)}{excede ? " · Supera la capacidad disponible" : ` · Quedan ${kg(datos.capacidad_kg - totalPrevisto)}`}</p>
-        <div className="cargas-modal__pie-form">{editando != null && <button type="button" disabled={guardando} onClick={limpiar}>Cancelar edición</button>}<button type="submit" className="cargas-modal__principal" disabled={guardando || excede}>{guardando ? "Guardando..." : editando == null ? "Agregar carga" : "Guardar cambios"}</button></div>
+        <FormMessage variant={excede ? "warning" : "info"} announce={false}>Con esta carga: {kg(totalPrevisto)} / {kg(datos.capacidad_kg)}{excede ? " · Supera la capacidad disponible" : ` · Quedan ${kg(datos.capacidad_kg - totalPrevisto)}`}</FormMessage>
+        <div className="cargas-modal__pie-form">{editando != null && <DashboardAction variant="secondary" type="button" disabled={guardando} onClick={limpiar}>Cancelar edición</DashboardAction>}<DashboardAction variant="primary" type="submit" className="cargas-modal__principal" disabled={guardando || excede}>{guardando ? "Guardando..." : editando == null ? "Agregar carga" : "Guardar cambios"}</DashboardAction></div>
         </form>}
       </>}
-    </div><footer><button type="button" disabled={guardando} onClick={onClose}>Cerrar</button></footer>
+    </div><footer><DashboardAction variant="secondary" type="button" disabled={guardando} onClick={onClose}>Cerrar</DashboardAction></footer>
   </section></div>;
 }

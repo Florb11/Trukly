@@ -1,3 +1,6 @@
+import DashboardAction from "../components/DashboardAction";
+import StatusBadge from "../components/StatusBadge";
+import FormMessage from "../components/FormMessage";
 import ConfirmarEstadoUsuarioModal from "../components/ConfirmarEstadoUsuarioModal";
 import { useCallback, useEffect, useState } from "react";
 import { FaUsers } from "react-icons/fa";
@@ -294,12 +297,6 @@ function AdminUsuariosPage() {
         return () => window.clearTimeout(tarea);
     }, []);
 
-    const getBadgeClass = (estado) => {
-        if (estado === "activo") return "estado-badge estado-badge--activo";
-        if (estado === "inactivo") return "estado-badge estado-badge--inactivo";
-        return "estado-badge estado-badge--pendiente";
-    };
-
     const getDetalle = (usuario) => {
         if (usuario.rol === "chofer") return `Licencia: ${usuario.licencia || "-"}`;
         if (usuario.rol === "mecanico") return `Especialidad: ${usuario.especialidad || "-"}`;
@@ -310,46 +307,46 @@ function AdminUsuariosPage() {
 
     const renderAcciones = (usuario) => (
         <div className="acciones-group">
-            <button
+            <DashboardAction variant="secondary" compact
                 type="button"
                 className="btn-accion btn-accion--detalle"
                 onClick={() => abrirDetalleUsuario(usuario)}
             >
                 Ver detalle
-            </button>
+            </DashboardAction>
 
             {(usuario.estado === "pendiente" || usuario.estado === "inactivo") && (
-                <button
+                <DashboardAction variant="primary" compact
                     type="button"
                     className="btn-accion btn-accion--activar"
                     onClick={() => setConfirmacionEstado({ usuario, estado: "activo" })}
                 >
                     Activar
-                </button>
+                </DashboardAction>
             )}
 
             {usuario.estado === "activo" && (
-                <button
+                <DashboardAction variant="danger" compact
                     type="button"
                     className="btn-accion btn-accion--desactivar"
                     onClick={() => setConfirmacionEstado({ usuario, estado: "inactivo" })}
                 >
                     Desactivar
-                </button>
+                </DashboardAction>
             )}
 
-            <button
+            <DashboardAction variant="secondary" compact
                 type="button"
                 className="btn-accion btn-accion--editar"
                 onClick={() => abrirEditarUsuario(usuario)}
             >
                 Editar
-            </button>
+            </DashboardAction>
 
             {!usuario.google_autorizado && (
-                <button type="button" className="btn-accion btn-accion--detalle" onClick={() => enviarAcceso(usuario)}>
+                <DashboardAction variant="secondary" compact type="button" className="btn-accion btn-accion--detalle" onClick={() => enviarAcceso(usuario)}>
                     Enviar acceso
-                </button>
+                </DashboardAction>
             )}
         </div>
     );
@@ -384,13 +381,13 @@ function AdminUsuariosPage() {
                 </div>
 
                 <div className="dashboard-heading-actions">
-                    <button
+                    <DashboardAction variant="primary"
                         type="button"
                         className="btn-nuevo-usuario"
                         onClick={abrirNuevoUsuario}
                     >
                         + Nuevo usuario
-                    </button>
+                    </DashboardAction>
                     <div className="dashboard-heading-icon" aria-hidden="true">
                         <FaUsers />
                     </div>
@@ -446,9 +443,9 @@ function AdminUsuariosPage() {
                 </div>
 
                 {mensajeUsuarios && (
-                    <p className="usuarios-feedback usuarios-feedback--ok">
-                        ✓ {mensajeUsuarios}
-                    </p>
+                    <FormMessage variant="success">
+                        {mensajeUsuarios}
+                    </FormMessage>
                 )}
 
                 {cargandoUsuarios ? (
@@ -456,9 +453,9 @@ function AdminUsuariosPage() {
                         Cargando usuarios...
                     </p>
                 ) : errorUsuarios ? (
-                    <p className="usuarios-feedback usuarios-feedback--error">
+                    <FormMessage variant="error">
                         {errorUsuarios}
-                    </p>
+                    </FormMessage>
                 ) : usuarios.length === 0 ? (
                     <p className="usuarios-feedback usuarios-feedback--loading">
                         No hay usuarios registrados.
@@ -469,19 +466,19 @@ function AdminUsuariosPage() {
                     </p>
                 ) : (
                     <>
-                        <div className="usuarios-table-wrap">
-                            <table className="usuarios-table">
+                        <div tabIndex={0} role="region" aria-label="Desplazar tabla: Usuarios" className="usuarios-table-wrap trukly-table-scroll">
+                            <table aria-label="Usuarios" className="usuarios-table trukly-data-table">
                                 <thead>
                                     <tr>
-                                        <th>ID</th>
-                                        <th>Usuario</th>
-                                        <th>Email</th>
-                                        <th>Nombre</th>
-                                        <th>Apellido</th>
-                                        <th>Rol</th>
-                                        <th>Estado</th>
-                                        <th>Detalle</th>
-                                        <th>Acciones</th>
+                                        <th scope="col">ID</th>
+                                        <th scope="col">Usuario</th>
+                                        <th scope="col">Email</th>
+                                        <th scope="col">Nombre</th>
+                                        <th scope="col">Apellido</th>
+                                        <th scope="col">Rol</th>
+                                        <th scope="col">Estado</th>
+                                        <th scope="col">Detalle</th>
+                                        <th scope="col">Acciones</th>
                                     </tr>
                                 </thead>
 
@@ -495,12 +492,10 @@ function AdminUsuariosPage() {
                                             <td>{usuario.apellido}</td>
                                             <td>{usuario.rol}</td>
                                             <td>
-                                                <span className={getBadgeClass(usuario.estado)}>
-                                                    {usuario.estado}
-                                                </span>
+                                                <StatusBadge state={usuario.estado} />
                                             </td>
                                             <td>{getDetalle(usuario)}</td>
-                                            <td className="usuarios-table__acciones">
+                                            <td className="usuarios-table__acciones trukly-cell--actions">
                                                 {renderAcciones(usuario)}
                                             </td>
                                         </tr>
@@ -522,9 +517,7 @@ function AdminUsuariosPage() {
                                             </p>
                                         </div>
 
-                                        <span className={getBadgeClass(usuario.estado)}>
-                                            {usuario.estado}
-                                        </span>
+                                        <StatusBadge state={usuario.estado} />
                                     </div>
 
                                     <div className="usuario-card-mobile__body">

@@ -2,10 +2,11 @@ from utils.texto_personal import texto_personal
 from html import unescape
 """Tiempo entre controles; no representa tiempo efectivo de conducción.
 
-Los registros existentes son DATETIME sin zona: se conserva el reloj del servidor
-que usa el registro QR. No se reinterpretan fechas históricas como UTC.
+Los controles se almacenan en UTC y se publican con zona explícita.
+Los meses corresponden al calendario operativo de Argentina.
 """
 from datetime import datetime
+from utils.fecha_operativa import ahora_utc, hoy_operativo, iso_utc, limite_operativo_utc
 
 
 def limites_mes(mes):
@@ -18,7 +19,7 @@ def limites_mes(mes):
         fin = datetime(inicio.year + 1, 1, 1) if inicio.month == 12 else datetime(inicio.year, inicio.month + 1, 1)
     except ValueError as error:
         raise ValueError("El mes debe tener el formato AAAA-MM y estar dentro de rango") from error
-    return inicio, fin
+    return limite_operativo_utc(inicio.date()), limite_operativo_utc(fin.date())
 
 
 def formato_duracion(segundos):
@@ -37,7 +38,7 @@ def tipos_control(registros):
 
 
 def tiempo_viaje(viaje, ahora=None):
-    ahora = ahora or datetime.now()
+    ahora = ahora or ahora_utc()
     registros = list(viaje.registros_horarios)
     tipo_inicio, tipo_fin = tipos_control(registros)
     inicios = [r.fecha_hora for r in registros if r.tipo_registro.strip().lower() == tipo_inicio]
@@ -62,8 +63,8 @@ def tiempo_viaje(viaje, ahora=None):
             estado = "inconsistente"
     return {
         "estado": estado,
-        "inicio": inicio.isoformat() if inicio else None,
-        "regreso": fin.isoformat() if fin else None,
+        "inicio": iso_utc(inicio),
+        "regreso": iso_utc(fin),
         "segundos_confirmados": segundos,
         "duracion": formato_duracion(segundos),
         "segundos_en_curso": transcurridos,
@@ -73,14 +74,14 @@ def tiempo_viaje(viaje, ahora=None):
 
 def resumen_horas(viajes, mes, ahora=None):
     inicio_mes, fin_mes = limites_mes(mes)
-    ahora = ahora or datetime.now()
+    ahora = ahora or ahora_utc()
     intervalos = []
     historial = []
     conteos = {"confirmado": 0, "en_curso": 0, "sin_registro": 0, "incompleto": 0, "inconsistente": 0, "aceptado": 0}
     for viaje in viajes:
         tiempo = tiempo_viaje(viaje, ahora)
-        inicio = datetime.fromisoformat(tiempo["inicio"]) if tiempo["inicio"] else None
-        fin = datetime.fromisoformat(tiempo["regreso"]) if tiempo["regreso"] else None
+        inicio = datetime.fromisoformat(tiempo["inicio"]).replace(tzinfo=None) if tiempo["inicio"] else None
+        fin = datetime.fromisoformat(tiempo["regreso"]).replace(tzinfo=None) if tiempo["regreso"] else None
         segundos_mes = None
         if tiempo["estado"] == "confirmado":
             desde, hasta = max(inicio, inicio_mes), min(fin, fin_mes)
@@ -118,7 +119,7 @@ def resumen_horas(viajes, mes, ahora=None):
 
 def horas_chofer(id_chofer, mes=None):
     from models.viaje_model import ViajeModel
-    mes = mes or datetime.now().strftime("%Y-%m")
+    mes = mes or hoy_operativo().strftime("%Y-%m")
     limites_mes(mes)
     viajes = ViajeModel.query.filter_by(Chofer_Usuario_idUsuario=id_chofer).all()
     return resumen_horas(viajes, mes)

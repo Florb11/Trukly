@@ -1,5 +1,7 @@
+import DashboardAction from "../components/DashboardAction";
+import StatusBadge from "../components/StatusBadge";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FiArrowRight, FiCamera, FiCheckCircle, FiClock, FiEdit2, FiFileText, FiLock, FiMail, FiSave, FiShield, FiUser, FiX } from "react-icons/fi";
+import { FiArrowRight, FiCamera, FiClock, FiEdit2, FiFileText, FiLock, FiMail, FiSave, FiShield, FiUser, FiX } from "react-icons/fi";
 import FotoPerfil from "../components/FotoPerfil";
 import FormInput from "../components/FormInput";
 import FormMessage from "../components/FormMessage";
@@ -160,25 +162,25 @@ function PerfilPage({ solicitar = solicitarPerfil, subirImagen = enviarFoto }) {
   };
   const invalidar = (event) => showFormValidation(event, (texto) => setAviso({ tipo: "error", texto }));
   const accionesFormulario = (seccion) => <div className="profile-form__footer"><span>Los cambios se aplican a tu cuenta.</span><div>
-    <button type="button" className="profile-button profile-button--secondary" disabled={!!guardando || subiendoFoto} onClick={() => {
+    <DashboardAction variant="secondary" type="button" className="profile-button profile-button--secondary" disabled={!!guardando || subiendoFoto} onClick={() => {
       if (seccion === "datos") { setFormDatos(personal(perfil)); setEditandoDatos(false); }
       else { setFormLicencia(licencia(perfil)); setEditandoLicencia(false); }
       setAviso({ tipo: "", texto: "" });
       tabsRef.current[seccion]?.focus();
-    }}><FiX aria-hidden="true" />Cancelar</button>
-    <button type="submit" className="profile-button profile-button--primary" disabled={!!guardando || subiendoFoto}><FiSave aria-hidden="true" />{guardando === seccion ? "Guardando…" : "Guardar cambios"}</button>
+    }}><FiX aria-hidden="true" />Cancelar</DashboardAction>
+    <DashboardAction variant="primary" type="submit" className="profile-button profile-button--primary" disabled={!!guardando || subiendoFoto}><FiSave aria-hidden="true" />{guardando === seccion ? "Guardando…" : "Guardar cambios"}</DashboardAction>
   </div></div>;
 
   if (cargando) return <section className="profile-page"><div className="profile-loading" role="status"><span /><div /><p>Cargando tu perfil…</p></div></section>;
-  if (!perfil) return <section className="profile-page"><div className="profile-empty"><FiUser aria-hidden="true" /><h1>No pudimos cargar tu perfil</h1><FormMessage variant="error">{aviso.texto || "Volvé a intentarlo en unos instantes."}</FormMessage><button type="button" className="profile-button profile-button--primary" onClick={cargarPerfil}>Volver a intentar</button></div></section>;
+  if (!perfil) return <section className="profile-page"><div className="profile-empty"><FiUser aria-hidden="true" /><h1>No pudimos cargar tu perfil</h1><FormMessage variant="error">{aviso.texto || "Volvé a intentarlo en unos instantes."}</FormMessage><DashboardAction variant="secondary" type="button" className="profile-button profile-button--primary" onClick={cargarPerfil}>Volver a intentar</DashboardAction></div></section>;
 
   return <section className="profile-page" aria-label="Mi perfil">
     <div className="profile-shell">
       <header className="profile-cover"><span className="profile-cover__eyebrow">Tu cuenta · Trukly</span><h1>Mi perfil</h1><p>Tu información, tus accesos y todo listo para seguir en movimiento.</p><FiShield className="profile-cover__decoration" aria-hidden="true" /></header>
       <div className="profile-identity">
         <div className="profile-avatar"><FotoPerfil src={perfil.foto_perfil ? new URL(perfil.foto_perfil, API).href : null} alt={`Foto de ${perfil.nombre}`} /></div>
-        <div className="profile-identity__info"><h2>{perfil.nombre} {perfil.apellido}</h2><p>{roles[perfil.rol] || perfil.rol}<span aria-hidden="true">·</span>@{perfil.username}</p><span className={`profile-account-state${perfil.estado !== "activo" ? " profile-account-state--pending" : ""}`}><FiCheckCircle aria-hidden="true" />{perfil.estado === "activo" ? "Cuenta activa" : perfil.estado === "pendiente" ? "Cuenta pendiente" : "Cuenta inactiva"}</span></div>
-        <button type="button" className="profile-button profile-button--secondary profile-photo-button" onClick={() => fotoRef.current?.click()} disabled={subiendoFoto || !!guardando}><FiCamera aria-hidden="true" />{subiendoFoto ? "Subiendo…" : "Cambiar foto"}</button>
+        <div className="profile-identity__info"><h2>{perfil.nombre} {perfil.apellido}</h2><p>{roles[perfil.rol] || perfil.rol}<span aria-hidden="true">·</span>@{perfil.username}</p><StatusBadge state={perfil.estado}>{perfil.estado === "activo" ? "Cuenta activa" : perfil.estado === "pendiente" ? "Cuenta pendiente" : "Cuenta inactiva"}</StatusBadge></div>
+        <DashboardAction variant="secondary" type="button" className="profile-button profile-button--secondary profile-photo-button" onClick={() => fotoRef.current?.click()} disabled={subiendoFoto || !!guardando}><FiCamera aria-hidden="true" />{subiendoFoto ? "Subiendo…" : "Cambiar foto"}</DashboardAction>
         <input ref={fotoRef} type="file" accept="image/png,image/jpeg,image/webp" aria-label="Elegir foto de perfil" onChange={subirFoto} hidden />
       </div>
       <div className="profile-tabs" role="tablist" aria-label="Secciones de tu perfil">{tabs.map((item, index) => { const Icon = item.icono; return <button type="button" key={item.id} id={`profile-tab-${item.id}`} role="tab" ref={(element) => { tabsRef.current[item.id] = element; }} aria-selected={tab === item.id} aria-controls={`profile-panel-${item.id}`} tabIndex={tab === item.id ? 0 : -1} onClick={() => cambiarTab(item.id)} onKeyDown={(event) => navegarTabs(event, index)}><Icon aria-hidden="true" />{item.nombre}{item.id === "licencia" && incompleto && <span className="profile-tab-dot" aria-label="Datos pendientes" />}</button>; })}</div>
@@ -189,7 +191,7 @@ function PerfilPage({ solicitar = solicitarPerfil, subirImagen = enviarFoto }) {
 
     <div className="profile-panel" role="tabpanel" id={`profile-panel-${tab}`} aria-labelledby={`profile-tab-${tab}`} tabIndex={0}>
       {tab === "datos" && <>
-        <header className="profile-section-heading"><div><span className="profile-section-icon"><FiUser aria-hidden="true" /></span><div><h2>Información personal</h2><p>Los datos que te identifican dentro de tu equipo.</p></div></div>{!editandoDatos && <button type="button" className="profile-button profile-button--secondary" onClick={() => setEditandoDatos(true)}><FiEdit2 aria-hidden="true" />Editar datos</button>}</header>
+        <header className="profile-section-heading"><div><span className="profile-section-icon"><FiUser aria-hidden="true" /></span><div><h2>Información personal</h2><p>Los datos que te identifican dentro de tu equipo.</p></div></div>{!editandoDatos && <DashboardAction variant="secondary" type="button" className="profile-button profile-button--secondary" onClick={() => setEditandoDatos(true)}><FiEdit2 aria-hidden="true" />Editar datos</DashboardAction>}</header>
         {editandoDatos ? <form ref={formRef} className="profile-form" aria-label="Editar datos personales" aria-busy={guardando === "datos"} onSubmit={(event) => guardar(event, "datos")} onInvalid={invalidar}>
           <fieldset disabled={!!guardando}><div className="profile-form__grid">{[["nombre", "Nombre", "given-name"], ["apellido", "Apellido", "family-name"]].map(([name, label, autocomplete]) => <label key={name}><span>{label}</span><FormInput name={name} value={formDatos[name]} onChange={(event) => setFormDatos({ ...formDatos, [name]: event.target.value })} autoComplete={autocomplete} maxLength={100} pattern="[\p{L} ]+" title="Solo letras y espacios, incluidas tildes y ñ. Sin números ni símbolos." required /></label>)}</div>
             {!perfil.firebase_uid && <label><span>Correo electrónico</span><FormInput type="email" name="email" value={formDatos.email} maxLength={150} onChange={(event) => setFormDatos({ ...formDatos, email: event.target.value })} autoComplete="email" required /></label>}
@@ -200,7 +202,7 @@ function PerfilPage({ solicitar = solicitarPerfil, subirImagen = enviarFoto }) {
       </>}
 
       {tab === "licencia" && esChofer && <>
-        <header className="profile-section-heading"><div><span className="profile-section-icon"><FiFileText aria-hidden="true" /></span><div><h2>Datos de conducción</h2><p>Tu licencia y la información que acompaña cada viaje.</p></div></div>{!editandoLicencia && <button type="button" className="profile-button profile-button--secondary" onClick={() => setEditandoLicencia(true)}><FiEdit2 aria-hidden="true" />{incompleto ? "Completar datos" : "Editar licencia"}</button>}</header>
+        <header className="profile-section-heading"><div><span className="profile-section-icon"><FiFileText aria-hidden="true" /></span><div><h2>Datos de conducción</h2><p>Tu licencia y la información que acompaña cada viaje.</p></div></div>{!editandoLicencia && <DashboardAction variant="secondary" type="button" className="profile-button profile-button--secondary" onClick={() => setEditandoLicencia(true)}><FiEdit2 aria-hidden="true" />{incompleto ? "Completar datos" : "Editar licencia"}</DashboardAction>}</header>
         {editandoLicencia ? <form ref={formRef} className="profile-form" aria-label="Editar licencia" aria-busy={guardando === "licencia"} onSubmit={(event) => guardar(event, "licencia")} onInvalid={invalidar}>
           <fieldset disabled={!!guardando}><div className="profile-form__grid"><label><span>Número de licencia</span><FormInput name="licencia" value={formLicencia.licencia} onChange={(event) => setFormLicencia({ ...formLicencia, licencia: event.target.value })} maxLength={50} pattern={"[A-Za-z0-9 \\-]+"} title="La licencia solo puede contener letras, números, espacios o guiones." required /></label><label><span>Vencimiento de licencia</span><FormInput type="date" name="vencimientoLicencia" value={formLicencia.vencimientoLicencia} onChange={(event) => setFormLicencia({ ...formLicencia, vencimientoLicencia: event.target.value })} required /></label></div><label><span>Legajo</span><FormInput name="legajo" value={formLicencia.legajo} onChange={(event) => setFormLicencia({ ...formLicencia, legajo: event.target.value })} maxLength={50} required /></label></fieldset>
           {accionesFormulario("licencia")}

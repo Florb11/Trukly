@@ -1,3 +1,5 @@
+import DashboardAction from "./DashboardAction";
+import FormMessage from "./FormMessage";
 import { useState } from "react";
 import "./CancelarViajeModal.css";
 import { fetchConToken } from "../utils/fetchConToken";
@@ -37,15 +39,15 @@ function CancelarViajeModal({ viaje, onClose, onActualizado }) {
             <p className="cancelar-modal__kicker">Cancelar operación</p>
             <h2>Viaje #{viaje.id_viaje}</h2>
           </div>
-          <button className="cancelar-modal__close" onClick={onClose}>×</button>
+          <button aria-label="Cerrar" className="cancelar-modal__close" onClick={onClose}>×</button>
         </div>
 
         <div className="cancelar-modal__body">
-          <p className="cancelar-modal__aviso">
+          <FormMessage variant="warning" announce={false}>
             Esta acción no se puede deshacer. El viaje quedará cancelado.
-          </p>
+          </FormMessage>
 
-          {error && <p className="cancelar-modal__error">⚠ {error}</p>}
+          {error && <FormMessage variant="error">{error}</FormMessage>}
 
           <div className="cancelar-modal__field">
             <label>Motivo de cancelación</label>
@@ -60,8 +62,8 @@ function CancelarViajeModal({ viaje, onClose, onActualizado }) {
         </div>
 
         <div className="cancelar-modal__footer">
-          <button className="cancelar-modal__btn cancelar-modal__btn--volver" onClick={onClose}>Volver</button>
-          <button className="cancelar-modal__btn cancelar-modal__btn--confirmar" onClick={confirmar}>Confirmar cancelación</button>
+          <DashboardAction variant="secondary" className="cancelar-modal__btn cancelar-modal__btn--volver" onClick={onClose}>Volver</DashboardAction>
+          <DashboardAction variant="danger" className="cancelar-modal__btn cancelar-modal__btn--confirmar" onClick={confirmar}>Confirmar cancelación</DashboardAction>
         </div>
       </div>
     </div>

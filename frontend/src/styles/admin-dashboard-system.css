@@ -709,8 +709,8 @@
   .admin-viajes-detail-grid span,
   .admin-viajes-observaciones span,
   .admin-viajes-field span,
-  .detalle-camion-item span,
-  .detalle-reporte-item span,
+  .detalle-camion-item span:not(.status-badge),
+  .detalle-reporte-item span:not(.status-badge),
   .estadisticas-camion-card span:not(.estadisticas-camion-card__position)
 ) {
   color: var(--admin-muted) !important;

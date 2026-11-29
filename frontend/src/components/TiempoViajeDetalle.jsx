@@ -1,3 +1,5 @@
+import { relojOperativo } from "../utils/fechaOperativa";
+import StatusBadge from "./StatusBadge";
 import "./TiempoViajeDetalle.css";
 
 const ESTADOS = {
@@ -10,7 +12,7 @@ const ESTADOS = {
 };
 
 function ControlHorario({ etiqueta, valor }) {
-  const [fecha, hora] = (valor || "").split("T");
+  const [fecha, hora] = relojOperativo(valor).split("T");
   return <div><dt>{etiqueta}</dt><dd>{valor ? <><time dateTime={valor}>{fecha.split("-").reverse().join("/")}</time><small>{hora?.slice(0, 8)}</small></> : "Sin registro"}</dd></div>;
 }
 
@@ -19,9 +21,9 @@ export default function TiempoViajeDetalle({ tiempo }) {
   const info = ESTADOS[estado] || { etiqueta: "Sin confirmar", nota: "No se pudo confirmar la duración del viaje." };
   const enCurso = estado === "en_curso";
   return <section className="tiempo-viaje" aria-label="Horas en viaje">
-    <header className="tiempo-viaje__cabecera"><h3>Horas en viaje</h3><span className={`tiempo-viaje__estado tiempo-viaje__estado--${estado}`}>{info.etiqueta}</span></header>
+    <header className="tiempo-viaje__cabecera"><h3>Horas en viaje</h3><StatusBadge state={estado}>{info.etiqueta}</StatusBadge></header>
     <div className="tiempo-viaje__duracion"><span>{enCurso ? "Tiempo transcurrido" : "Duración confirmada"}</span><strong>{enCurso ? tiempo?.transcurrido || "Sin registro" : tiempo?.duracion || "Sin duración confirmada"}</strong></div>
     <dl className="tiempo-viaje__controles"><ControlHorario etiqueta="Inicio del viaje" valor={tiempo?.inicio} /><ControlHorario etiqueta="Regreso del viaje" valor={tiempo?.regreso} /></dl>
-    <p className="tiempo-viaje__nota">{info.nota}</p>
+    <p className="tiempo-viaje__nota">{info.nota} Horarios de Argentina (UTC−3).</p>
   </section>;
 }

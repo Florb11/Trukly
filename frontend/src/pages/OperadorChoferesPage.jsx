@@ -1,3 +1,5 @@
+import StatusBadge from "../components/StatusBadge";
+import FormMessage from "../components/FormMessage";
 import { useState, useMemo, useEffect } from "react";
 import { FaSearch, FaUsers } from "react-icons/fa";
 import { fetchConToken } from "../utils/fetchConToken";
@@ -10,21 +12,27 @@ function OperadorChoferesPage() {
   const [busqueda, setBusqueda] = useState("");
   const [filtroEstado, setFiltroEstado] = useState("todos");
 
-  useEffect(() => {
-    cargarChoferes();
-  }, []);
+  const [errorCarga, setErrorCarga] = useState("");
+  const [cargando, setCargando] = useState(true);
 
-  const cargarChoferes = async () => {
-    try {
-      const resultado = await fetchConToken(`${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/operador/choferes`, { method: "GET" });
-      if (!resultado) return;
-      const { respuesta, data } = resultado;
-      if (!respuesta.ok) throw new Error(data.mensaje || "Error al obtener choferes");
-      setChoferes(Array.isArray(data) ? data : []);
-    } catch (error) {
-      console.error("Error cargando choferes:", error);
-    }
-  };
+  useEffect(() => {
+    const controller = new AbortController();
+    const cargar = async () => {
+      try {
+        const resultado = await fetchConToken(`${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/operador/choferes`, { method: "GET", signal: controller.signal });
+        if (!resultado || controller.signal.aborted) return;
+        const { respuesta, data } = resultado;
+        if (!respuesta.ok) throw new Error(data.mensaje || "No se pudieron cargar los choferes.");
+        setChoferes(Array.isArray(data) ? data : []);
+      } catch (error) {
+        if (!controller.signal.aborted) setErrorCarga(error.name === "TypeError" ? "No pudimos conectar con el servidor. Volvé a intentarlo." : error.message);
+      } finally {
+        if (!controller.signal.aborted) setCargando(false);
+      }
+    };
+    cargar();
+    return () => controller.abort();
+  }, []);
 
   const choferesFiltrados = useMemo(() => {
     return choferes.filter((c) => {
@@ -39,12 +47,6 @@ function OperadorChoferesPage() {
       return coincideTexto && coincideEstado;
     });
   }, [choferes, busqueda, filtroEstado]);
-
-  const getBadgeClass = (estado) => {
-    if (estado === "activo") return "chofer-estado-badge chofer-estado-badge--activo";
-    if (estado === "inactivo") return "chofer-estado-badge chofer-estado-badge--inactivo";
-    return "chofer-estado-badge chofer-estado-badge--pendiente";
-  };
 
   return (
     <section className="op-choferes-page">
@@ -87,35 +89,33 @@ function OperadorChoferesPage() {
           </div>
         </div>
 
-        {choferesFiltrados.length === 0 ? (
+        {errorCarga ? <FormMessage variant="error">{errorCarga}</FormMessage> : cargando ? <p role="status">Cargando choferes…</p> : choferesFiltrados.length === 0 ? (
           <p className="admin-message">No se encontraron choferes.</p>
         ) : (
-          <div className="operator-table-wrap">
-            <table className="operator-table">
+          <div tabIndex={0} role="region" aria-label="Desplazar tabla: Choferes" className="operator-table-wrap trukly-table-scroll">
+            <table aria-label="Choferes" className="operator-table trukly-data-table">
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>Nombre</th>
-                  <th>Apellido</th>
-                  <th>Legajo</th>
-                  <th>Licencia</th>
-                  <th>Venc. Licencia</th>
-                  <th>Estado</th>
+                  <th scope="col">#</th>
+                  <th scope="col">Nombre</th>
+                  <th scope="col">Apellido</th>
+                  <th scope="col">Legajo</th>
+                  <th scope="col">Licencia</th>
+                  <th scope="col">Venc. Licencia</th>
+                  <th scope="col">Estado</th>
                 </tr>
               </thead>
               <tbody>
                 {choferesFiltrados.map((chofer) => (
                   <tr key={chofer.id_usuario}>
-                    <td className="operator-table__id">{chofer.id_usuario}</td>
+                    <td className="operator-table__id trukly-cell--id">{chofer.id_usuario}</td>
                     <td>{chofer.nombre}</td>
                     <td>{chofer.apellido}</td>
                     <td>{chofer.legajo}</td>
                     <td>{chofer.licencia}</td>
                     <td>{chofer.vencimientoLicencia}</td>
                     <td>
-                      <span className={getBadgeClass(chofer.estado)}>
-                        {chofer.estado}
-                      </span>
+                      <StatusBadge state={chofer.estado} />
                     </td>
                   </tr>
                 ))}

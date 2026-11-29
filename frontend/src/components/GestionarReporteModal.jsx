@@ -1,3 +1,6 @@
+import DashboardAction from "./DashboardAction";
+import StatusBadge from "./StatusBadge";
+import FormMessage from "./FormMessage";
 import { useState, useEffect } from "react";
 import "./GestionarReporteModal.css";
 import { fetchConToken } from "../utils/fetchConToken";
@@ -74,9 +77,9 @@ function GestionarReporteModal({ reporte, onClose, onActualizado }) {
           <div>
             <span>Gestionar reporte</span>
             <h2>Reporte #{reporte.id_reporte}</h2>
-            <p>Estado actual: {reporte.estado}</p>
+            <p>Estado actual: <StatusBadge state={reporte.estado} /></p>
           </div>
-          <button type="button" className="gestionar-close" onClick={onClose}>×</button>
+          <button aria-label="Cerrar" type="button" className="gestionar-close" onClick={onClose}>×</button>
         </div>
 
         <div className="gestionar-tabs">
@@ -97,7 +100,7 @@ function GestionarReporteModal({ reporte, onClose, onActualizado }) {
         </div>
 
         <div className="gestionar-body">
-          {error && <p className="gestionar-error">⚠ {error}</p>}
+          {error && <FormMessage variant="error">{error}</FormMessage>}
 
           {tab === "estado" && (
             <div className="gestionar-field">
@@ -128,14 +131,14 @@ function GestionarReporteModal({ reporte, onClose, onActualizado }) {
         </div>
 
         <div className="gestionar-footer">
-          <button type="button" className="gestionar-btn gestionar-btn--cancelar" onClick={onClose}>Cancelar</button>
-          <button
+          <DashboardAction variant="secondary" type="button" className="gestionar-btn gestionar-btn--cancelar" onClick={onClose}>Cancelar</DashboardAction>
+          <DashboardAction variant="primary"
             type="button"
             className="gestionar-btn gestionar-btn--guardar"
             onClick={tab === "estado" ? guardarEstado : asignarMecanico}
           >
             {tab === "estado" ? "Guardar estado" : "Asignar mecánico"}
-          </button>
+          </DashboardAction>
         </div>
       </div>
     </div>

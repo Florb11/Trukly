@@ -30,13 +30,30 @@ function legacyServer(failReadId) {
   return { api: createNotificationsApi(request, "https://test.invalid"), calls };
 }
 
-test("servidor publicado anterior: resumen 404 no deja contadores en cero", async () => {
-  const { api } = legacyServer();
+test("servidor publicado anterior: se detecta sin consultar rutas que no existen", async () => {
+  const { api, calls } = legacyServer();
   const [summary, page] = await Promise.all([api.getSummary(), api.list(defaults)]);
   assert.deepEqual(summary.resumen, { total: 23, sin_leer: 15, leidas: 8 });
   assert.equal(page.notificaciones.length, 10);
   assert.equal(page.paginacion.total, 23);
   assert.equal(summary.ultima_notificacion.id_notificacion, 2);
+  assert.ok(calls.every((call) => call.path === "/api/notificaciones"));
+});
+
+test("un servidor cuyo preflight rechaza las rutas nuevas carga lista y contadores", async () => {
+  const calls = [];
+  const api = createNotificationsApi(async (input) => {
+    const url = new URL(input, "https://test.invalid");
+    calls.push(url.pathname);
+    // Así se manifiesta en fetch un OPTIONS 404: no hay respuesta HTTP disponible.
+    if (url.pathname !== "/api/notificaciones") throw new TypeError("Failed to fetch");
+    return response({ notificaciones: history });
+  }, "https://test.invalid", { retryDelays: [] });
+  const [summary, page] = await Promise.all([api.getSummary(), api.list(defaults)]);
+  assert.deepEqual(summary.resumen, { total: 23, sin_leer: 15, leidas: 8 });
+  assert.equal(page.paginacion.total, 23);
+  assert.equal(calls.length, 2);
+  assert.ok(calls.every((path) => path === "/api/notificaciones"));
 });
 
 test("sin paginación en la respuesta, se filtra todo el historial antes de paginar", async () => {
@@ -76,11 +93,23 @@ test("búsqueda literal y páginas fuera de rango no inventan resultados", async
   assert.equal(empty.paginacion.total, 0);
 });
 
+test("el filtro mensual del servidor anterior usa el día argentino al cambiar el mes UTC", async () => {
+  const api = createNotificationsApi(async () => response({ notificaciones: [
+    { id_notificacion: 1, titulo: "Noviembre", fecha_iso: "2026-12-01T02:59:00", leida: false },
+    { id_notificacion: 2, titulo: "Diciembre", fecha_iso: "2026-12-01T03:00:00Z", leida: false },
+  ] }), "https://test.invalid");
+  const noviembre = await api.list({ ...defaults, mes: "2026-11" });
+  const diciembre = await api.list({ ...defaults, mes: "2026-12" });
+  assert.deepEqual(noviembre.notificaciones.map((item) => item.id_notificacion), [1]);
+  assert.deepEqual(diciembre.notificaciones.map((item) => item.id_notificacion), [2]);
+});
+
 test("leer todas funciona con las rutas anteriores sin eliminar el historial", async () => {
   const { api, calls } = legacyServer();
   assert.deepEqual(await api.markAllRead(), { actualizadas: 15 });
   assert.deepEqual((await api.getSummary()).resumen, { total: 23, sin_leer: 0, leidas: 23 });
   assert.equal(calls.filter((call) => call.method === "PUT" && call.path.endsWith("/leida")).length, 15);
+  assert.ok(calls.every((call) => !call.path.endsWith("/leidas")));
   assert.deepEqual(await api.markAllRead(), { actualizadas: 0 });
 });
 
@@ -94,7 +123,8 @@ test("un fallo parcial al leer avisos se informa y permite reconsultar el estado
 
 test("errores del resumen no se convierten en un historial vacío", async () => {
   for (const result of [response({ mensaje: "Error del servidor" }, 500), response({}), response({ resumen: { total: 0 } })]) {
-    const api = createNotificationsApi(async () => result, "");
+    const api = createNotificationsApi(async (url) => url.includes("?")
+      ? response({ notificaciones: [], paginacion: { total: 0 } }) : result, "");
     await assert.rejects(api.getSummary());
   }
   const invalidHistory = createNotificationsApi(async (url) => url.endsWith("/resumen") ? response({}, 404) : response({}), "");
@@ -114,9 +144,10 @@ test("el servidor nuevo conserva la paginación y los conteos del backend", asyn
   const signal = new AbortController().signal;
   assert.equal(await api.getSummary({ signal }), summary);
   assert.equal(await api.list({ ...defaults, pagina: 3, por_pagina: 5, estado: "sin_leer" }, { signal }), page);
-  assert.ok(calls[1].url.includes("estado=sin_leer"));
+  assert.ok(calls[0].url.includes("por_pagina=1"));
+  assert.ok(calls[2].url.includes("estado=sin_leer"));
   assert.deepEqual(await api.markAllRead(), { actualizadas: 120 });
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, 4);
 });
 
 const quickRetry = { retryDelays: [0, 0], timeoutMs: 1000 };
@@ -126,7 +157,7 @@ test("un corte de red inicial se recupera antes de devolver un error a la interf
   let calls = 0;
   const api = createNotificationsApi(async () => {
     if (++calls < 3) throw new TypeError("Failed to fetch");
-    return response(emptySummary);
+    return response({ notificaciones: [] });
   }, "", quickRetry);
   const pending = api.getSummary();
   assert.equal(api.isReading, true);
@@ -170,7 +201,7 @@ test("salir de la pantalla cancela los reintentos pendientes", async () => {
 test("una consulta que no responde vence y se puede recuperar sin quedar cargando", async () => {
   let calls = 0;
   const api = createNotificationsApi(async (url, { signal }) => {
-    if (++calls === 2) return response(emptySummary);
+    if (++calls === 2) return response({ notificaciones: [] });
     return new Promise((resolve, reject) => signal.addEventListener("abort", () => reject(new DOMException("Timeout", "AbortError")), { once: true }));
   }, "", { retryDelays: [0], timeoutMs: 10 });
   assert.deepEqual(await api.getSummary(), emptySummary);
@@ -179,7 +210,7 @@ test("una consulta que no responde vence y se puede recuperar sin quedar cargand
 
 test("se reintentan respuestas temporales del servidor, pero no rechazos de permisos", async () => {
   let calls = 0;
-  const unavailable = createNotificationsApi(async () => ++calls === 1 ? response({}, 503) : response(emptySummary), "", quickRetry);
+  const unavailable = createNotificationsApi(async () => ++calls === 1 ? response({}, 503) : response({ notificaciones: [] }), "", quickRetry);
   assert.deepEqual(await unavailable.getSummary(), emptySummary);
   assert.equal(calls, 2);
   calls = 0;

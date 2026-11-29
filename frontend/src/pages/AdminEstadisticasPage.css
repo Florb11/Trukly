@@ -482,7 +482,7 @@
   }
 
   .estadisticas-ranking__values,
-  .estadisticas-history-item > .estadisticas-badge {
+  .estadisticas-history-item > .status-badge {
     grid-column: 2;
     text-align: left;
     justify-self: start;

@@ -116,7 +116,7 @@ class PerfilValidacionTest(unittest.TestCase):
         for hora, esperado in [(0,True),(2,True),(3,False)]:
             with self.subTest(hora_utc=hora):
                 instante = datetime(2026,11,6,hora,30,tzinfo=timezone.utc)
-                with patch('utils.fecha_operativa.datetime') as reloj:
+                with patch('utils.fecha_operativa.datetime', wraps=datetime) as reloj:
                     reloj.now.return_value = instante
                     datos = {"nombre":"Nombre nuevo","licencia":"LIC12345","legajo":"C1","vencimientoLicencia":"2026-11-05"}
                     r = self.put(datos)

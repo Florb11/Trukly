@@ -1,3 +1,6 @@
+import DashboardAction from "./DashboardAction";
+import StatusBadge from "./StatusBadge";
+import FormMessage from "./FormMessage";
 import { regresoReal } from "../utils/regresoReal";
 import TiempoViajeDetalle from "./TiempoViajeDetalle";
 import CargasViajeDetalle from "./CargasViajeDetalle";
@@ -50,7 +53,7 @@ function DetalleViajeModal({ viaje: viajeInicial, onClose }) {
             <h2>Viaje #{viaje.id_viaje}</h2>
           </div>
 
-          <button className="detalle-modal-close" onClick={onClose}>
+          <button aria-label="Cerrar" className="detalle-modal-close" onClick={onClose}>
             ×
           </button>
         </div>
@@ -77,7 +80,7 @@ function DetalleViajeModal({ viaje: viajeInicial, onClose }) {
 
               <div>
                 <span>Estado</span>
-                <p>{viaje.estado}</p>
+                <StatusBadge state={viaje.estado} />
               </div>
 
               <div>
@@ -99,7 +102,7 @@ function DetalleViajeModal({ viaje: viajeInicial, onClose }) {
           <div className="detalle-section"><h3>Regreso real (QR)</h3><p>{regresoReal(viaje)}</p></div>
           <div className="detalle-section">
             <h3>Asignaciones Logísticas</h3>
-            {errorAsignaciones && <p role="alert" className="detalle-empty">{errorAsignaciones}</p>}
+            {errorAsignaciones && <FormMessage variant="error">{errorAsignaciones}</FormMessage>}
 
             <div className="detalle-grid">
               <div>
@@ -139,9 +142,9 @@ function DetalleViajeModal({ viaje: viajeInicial, onClose }) {
         </div>
 
         <div className="detalle-modal-footer">
-          <button className="detalle-btn-cerrar" onClick={onClose}>
+          <DashboardAction variant="secondary" className="detalle-btn-cerrar" onClick={onClose}>
             Cerrar
-          </button>
+          </DashboardAction>
         </div>
       </div>
     </div>

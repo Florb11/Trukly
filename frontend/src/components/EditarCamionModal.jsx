@@ -1,3 +1,5 @@
+import DashboardAction from "./DashboardAction";
+import FormMessage from "./FormMessage";
 import "./EditarCamionModal.css";
 
 function EditarCamionModal({
@@ -24,7 +26,7 @@ function EditarCamionModal({
                         </p>
                     </div>
 
-                    <button
+                    <button aria-label="Cerrar"
                         type="button"
                         className="editar-camion-close"
                         onClick={onClose}
@@ -35,7 +37,7 @@ function EditarCamionModal({
 
                 <form className="editar-camion-form" onSubmit={onSubmit}>
                     {errorEditar && (
-                        <p className="editar-camion-error" role="alert">{errorEditar}</p>
+                        <FormMessage variant="error">{errorEditar}</FormMessage>
                     )}
 
                     <div className="editar-camion-grid">
@@ -114,20 +116,20 @@ function EditarCamionModal({
                     </div>
 
                     <div className="editar-camion-footer">
-                        <button
+                        <DashboardAction variant="secondary"
                             type="button"
                             className="editar-camion-btn editar-camion-btn--cancelar"
                             onClick={onClose}
                         >
                             Cancelar
-                        </button>
+                        </DashboardAction>
 
-                        <button
+                        <DashboardAction variant="secondary"
                             type="submit"
                             className="editar-camion-btn editar-camion-btn--guardar"
                         >
                             Guardar cambios
-                        </button>
+                        </DashboardAction>
                     </div>
                 </form>
             </div>

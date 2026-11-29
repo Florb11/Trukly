@@ -1,4 +1,4 @@
-from datetime import datetime
+from utils.fecha_operativa import ahora_utc, en_utc
 
 from db_instance import db
 from models.notificacion_model import NotificacionModel
@@ -24,7 +24,7 @@ class NotificacionService:
             "titulo": titulo,
             "mensaje": mensaje,
             "leida": False,
-            "fecha_hora": fecha_hora or datetime.now(),
+            "fecha_hora": en_utc(fecha_hora).replace(tzinfo=None) if fecha_hora else ahora_utc(),
             "tipo": tipo,
         })
 

@@ -1,3 +1,5 @@
+import DashboardAction from "./DashboardAction";
+import FormMessage from "./FormMessage";
 import "./NuevoCamionModal.css";
 
 function NuevoCamionModal({ formNuevo, errorNuevo, onChange, onSubmit, onClose }) {
@@ -11,7 +13,7 @@ function NuevoCamionModal({ formNuevo, errorNuevo, onChange, onSubmit, onClose }
                         <p>Completá los datos principales del vehículo.</p>
                     </div>
 
-                    <button
+                    <button aria-label="Cerrar"
                         type="button"
                         className="nuevo-camion-close"
                         onClick={onClose}
@@ -22,7 +24,7 @@ function NuevoCamionModal({ formNuevo, errorNuevo, onChange, onSubmit, onClose }
 
                 <form className="nuevo-camion-form" onSubmit={onSubmit}>
                     {errorNuevo && (
-                        <p className="nuevo-camion-error" role="alert">{errorNuevo}</p>
+                        <FormMessage variant="error">{errorNuevo}</FormMessage>
                     )}
 
                     <div className="nuevo-camion-grid">
@@ -106,20 +108,20 @@ function NuevoCamionModal({ formNuevo, errorNuevo, onChange, onSubmit, onClose }
                     </div>
 
                     <div className="nuevo-camion-footer">
-                        <button
+                        <DashboardAction variant="secondary"
                             type="button"
                             className="nuevo-camion-btn nuevo-camion-btn--cancelar"
                             onClick={onClose}
                         >
                             Cancelar
-                        </button>
+                        </DashboardAction>
 
-                        <button
+                        <DashboardAction variant="primary"
                             type="submit"
                             className="nuevo-camion-btn nuevo-camion-btn--guardar"
                         >
                             Guardar camión
-                        </button>
+                        </DashboardAction>
                     </div>
                 </form>
             </div>

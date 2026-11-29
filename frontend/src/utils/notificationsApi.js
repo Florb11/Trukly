@@ -1,3 +1,4 @@
+import { hoyOperativo } from "./fechaOperativa.js";
 import { notificationDate } from "./notifications.js";
 import { notificationError, readNotifications } from "./notificationRequests.js";
 
@@ -28,7 +29,7 @@ function historyPage(items, params) {
   const search = (params.buscar || "").trim().toLocaleLowerCase("es-AR");
   let filtered = items.filter((item) => {
     const date = notificationDate(item);
-    const month = date ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}` : "";
+    const month = date ? hoyOperativo(date).slice(0, 7) : "";
     return (params.estado !== "sin_leer" || !item.leida)
       && (params.estado !== "leidas" || item.leida)
       && (!search || `${item.titulo || ""} ${item.mensaje || ""}`.toLocaleLowerCase("es-AR").includes(search))
@@ -47,7 +48,7 @@ function historyPage(items, params) {
 // Mantiene operativo el centro si el frontend se publica antes que el backend.
 export function createNotificationsApi(request, apiBase, retryOptions) {
   const base = `${apiBase}/api/notificaciones`;
-  let legacy = false;
+  let legacy = null;
   let pendingReads = 0;
   const read = async (url, options) => {
     pendingReads++;
@@ -66,10 +67,24 @@ export function createNotificationsApi(request, apiBase, retryOptions) {
     return data ? readHistory(data) : null;
   };
 
+  const detectVersion = async (options) => {
+    // La ruta base existe en ambas versiones. Una ruta nueva puede fallar en el
+    // preflight CORS y el navegador nunca entrega su 404 al código de compatibilidad.
+    const data = checkResult(await read(`${base}?pagina=1&por_pagina=1`, options), "No se pudieron cargar tus notificaciones.");
+    if (!data) return null;
+    legacy = !data.paginacion;
+    return { data, legacy };
+  };
+
   return {
     get isReading() { return pendingReads > 0; },
 
     async getSummary(options) {
+      if (legacy === null) {
+        const version = await detectVersion(options);
+        if (!version) return null;
+        if (version.legacy) return historySummary(readHistory(version.data));
+      }
       if (!legacy) {
         const result = await read(`${base}/resumen`, options);
         if (!result) return null;
@@ -94,7 +109,7 @@ export function createNotificationsApi(request, apiBase, retryOptions) {
       }
       const data = checkResult(await read(`${base}?${new URLSearchParams(params)}`, options), "No se pudieron cargar tus notificaciones.");
       if (!data) return null;
-      if (data.paginacion) return data;
+      if (data.paginacion) { legacy = false; return data; }
       legacy = true;
       return historyPage(readHistory(data), params);
     },
@@ -112,12 +127,18 @@ export function createNotificationsApi(request, apiBase, retryOptions) {
     },
 
     async markAllRead() {
+      let items;
+      if (legacy === null) {
+        const version = await detectVersion();
+        if (!version) return null;
+        if (version.legacy) items = readHistory(version.data);
+      }
       if (!legacy) {
         const result = await write(`${base}/leidas`, { method: "PUT" });
         if (!result || result.respuesta.status !== 404) return checkResult(result, "No se pudieron marcar tus avisos como leídos.");
         legacy = true;
       }
-      const items = await getHistory();
+      items ??= await getHistory();
       if (!items) return null;
       const unread = items.filter((item) => !item.leida);
       for (let index = 0; index < unread.length; index += 4) {

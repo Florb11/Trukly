@@ -1,3 +1,5 @@
+import StatusBadge from "./StatusBadge";
+import FormMessage from "./FormMessage";
 import {
   FaCheckCircle,
   FaClock,
@@ -72,9 +74,9 @@ function MecanicoMantenimientoModal({
             Cargando información...
           </p>
         ) : error ? (
-          <p className="mecanico-mantenimiento-modal__message mecanico-mantenimiento-modal__message--error">
+          <FormMessage variant="error">
             {error}
-          </p>
+          </FormMessage>
         ) : (
           <>
             <section className="mecanico-mantenimiento-modal__truck">
@@ -138,9 +140,7 @@ function MecanicoMantenimientoModal({
                         <div className="mecanico-mantenimiento-modal__report-top">
                           <strong>Reporte #{reporte.id_reporte}</strong>
 
-                          <span className="mecanico-mantenimiento-modal__badge mecanico-mantenimiento-modal__badge--pending">
-                            {reporte.estado}
-                          </span>
+                          <StatusBadge state={reporte.estado} />
                         </div>
 
                         <p>{reporte.descripcion}</p>
@@ -181,9 +181,7 @@ function MecanicoMantenimientoModal({
                         <div className="mecanico-mantenimiento-modal__report-top">
                           <strong>Reporte #{reporte.id_reporte}</strong>
 
-                          <span className="mecanico-mantenimiento-modal__badge mecanico-mantenimiento-modal__badge--resolved">
-                            Resuelto
-                          </span>
+                          <StatusBadge state="resuelto" />
                         </div>
 
                         <p>{reporte.descripcion}</p>

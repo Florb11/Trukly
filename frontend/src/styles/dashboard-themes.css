@@ -1203,7 +1203,7 @@
   .detalle-modal, .gestionar-modal, .det-rep-modal,
   .mecanico-modal, .mecanico-mantenimiento-modal,
   .admin-viajes-modal
-) :is(h2, h3, label, p, span, strong):not([class*="badge"]):not([class*="estado"]):not([class*="error"]):not([class*="aviso"]) {
+) :is(h2, h3, label, p, span, strong):not([class*="badge"]):not([class*="estado"]):not([class*="error"]):not([class*="aviso"]):not(.form-message *) {
   color: var(--ui-text) !important;
 }
 

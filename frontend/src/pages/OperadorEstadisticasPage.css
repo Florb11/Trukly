@@ -343,5 +343,5 @@
   .op-stats-heading__icon { display: none; }
   .op-stats-summary, .op-stats-grid { grid-template-columns: 1fr; }
   .op-stats-ranking__item, .op-stats-history__item { grid-template-columns: auto minmax(0, 1fr); }
-  .op-stats-ranking__value, .op-stats-history__item > .op-badge { grid-column: 2; text-align: left; }
+  .op-stats-ranking__value, .op-stats-history__item > .status-badge { grid-column: 2; text-align: left; }
 }

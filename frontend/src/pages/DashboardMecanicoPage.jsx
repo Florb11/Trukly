@@ -1,4 +1,13 @@
-import { useEffect, useState } from "react";
+import DashboardAction from "../components/DashboardAction";
+import ReportActivity from "../components/analytics/ReportActivity";
+import BentoPanel from "../components/analytics/BentoPanel";
+import DashboardBarChart from "../components/dashboard/DashboardBarChart";
+import { buildWeeklyActivityFromItems } from "../utils/activityChart";
+import AnalyticsLoading from "../components/analytics/AnalyticsLoading";
+import DistributionPanel from "../components/analytics/DistributionPanel";
+import MetricCard from "../components/MetricCard";
+import FormMessage from "../components/FormMessage";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaTools, FaClipboardList, FaCheckCircle, FaExclamationTriangle } from "react-icons/fa";
 import { useAuth } from "../context/AuthContext";
@@ -6,18 +15,18 @@ import NotificationPromptCard from "../components/NotificationPromptCard";
 import { fetchConToken } from "../utils/fetchConToken";
 import "./DashboardMecanicoPage.css";
 
-function DashboardMecanicoPage() {
+function DashboardMecanicoPage({ request = fetchConToken }) {
   const { usuario } = useAuth();
   const [reportes, setReportes] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
-  const cargarReportes = async () => {
+  const cargarReportes = useCallback(async () => {
     try {
       setCargando(true);
       setError("");
 
-      const resultado = await fetchConToken(
+      const resultado = await request(
         `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/mecanico/reportes`,
         {
           method: "GET",
@@ -40,12 +49,12 @@ function DashboardMecanicoPage() {
     } finally {
       setCargando(false);
     }
-  };
+  }, [request]);
 
   useEffect(() => {
     const tarea = window.setTimeout(cargarReportes, 0);
     return () => window.clearTimeout(tarea);
-  }, []);
+  }, [cargarReportes]);
 
   const reportesAsignados = reportes.length;
 
@@ -63,22 +72,18 @@ function DashboardMecanicoPage() {
 
   const nombreMecanico = usuario?.nombre || usuario?.username || "mecanico";
 
-  const getEstadoClass = (estado) => {
-    const estadoNormalizado = estado?.toString().trim().replaceAll(" ", "-");
-
-    return `mecanico-estado mecanico-estado--${estadoNormalizado}`;
-  };
-
   if (cargando) {
     return (
-      <section className="mecanico-dashboard">
-        <p className="mecanico-message">Cargando dashboard...</p>
+      <section className="mecanico-dashboard analytics-page">
+        <AnalyticsLoading />
       </section>
     );
   }
 
+  if (error) return <section className="mecanico-dashboard analytics-page"><h1>Mantenimiento</h1><FormMessage variant="error">{error}</FormMessage><DashboardAction variant="secondary" type="button" className="analytics-retry" onClick={cargarReportes}>Volver a intentar</DashboardAction></section>;
+
   return (
-    <section className="mecanico-dashboard">
+    <section className="mecanico-dashboard analytics-page">
       <div className="mecanico-dashboard__header">
         <div>
           <span>Panel de mecánico</span>
@@ -98,43 +103,23 @@ function DashboardMecanicoPage() {
       </div>
 
       {error && (
-        <p className="mecanico-message mecanico-message--error">
+        <FormMessage variant="error">
           {error}
-        </p>
+        </FormMessage>
       )}
 
       <div className="mecanico-dashboard__cards">
-        <article className="mecanico-card mecanico-card--asignados">
-          <div className="mecanico-card__icon">
-            <FaClipboardList />
-          </div>
+        <MetricCard label="Reportes asignados" value={reportesAsignados} detail="Total de fallas asignadas a tu usuario." icon={<FaClipboardList />} tone="violet" />
 
-          <span>Reportes asignados</span>
-          <strong>{reportesAsignados}</strong>
-          <p>Total de fallas asignadas a tu usuario.</p>
-        </article>
+        <MetricCard label="Pendientes" value={reportesPendientes} detail="Reportes que todavía necesitan revisión." icon={<FaExclamationTriangle />} tone="amber" />
 
-        <article className="mecanico-card mecanico-card--pendientes">
-          <div className="mecanico-card__icon">
-            <FaExclamationTriangle />
-          </div>
-
-          <span>Pendientes</span>
-          <strong>{reportesPendientes}</strong>
-          <p>Reportes que todavía necesitan revisión.</p>
-        </article>
-
-        <article className="mecanico-card mecanico-card--resueltos">
-          <div className="mecanico-card__icon">
-            <FaCheckCircle />
-          </div>
-
-          <span>Resueltos</span>
-          <strong>{reportesResueltos}</strong>
-          <p>Reparaciones finalizadas correctamente.</p>
-        </article>
+        <MetricCard label="Resueltos" value={reportesResueltos} detail="Reparaciones finalizadas correctamente." icon={<FaCheckCircle />} tone="slate" />
       </div>
 
+      <div className="analytics-bento analytics-bento--equal">
+        <DistributionPanel title="Estado de mis reportes" subtitle="Todos los reportes asignados" totalLabel="reportes" items={[{label:"Resueltos",value:reportesResueltos,tone:"teal"},{label:"Pendientes",value:reportes.filter(r=>r.estado==="pendiente").length,tone:"amber"},{label:"En revisión",value:reportes.filter(r=>r.estado==="en revision").length,tone:"blue"},{label:"Cancelados",value:reportes.filter(r=>r.estado==="cancelado").length,tone:"rose"}]} />
+        <BentoPanel title="Actividad de reportes" subtitle="Reportes creados en los últimos 7 días"><DashboardBarChart data={buildWeeklyActivityFromItems(reportes, reporte => reporte.fecha_hora)} /></BentoPanel>
+      </div>
       <NotificationPromptCard
         to="/dashboardMechanic/notificaciones"
         tone="mechanic"
@@ -148,36 +133,12 @@ function DashboardMecanicoPage() {
               <h2>Últimos reportes abiertos</h2>
             </div>
 
-            <Link to="/dashboardMechanic/reportes" className="mecanico-panel__link">
+            <DashboardAction variant="secondary" as={Link} to="/dashboardMechanic/reportes" className="mecanico-panel__link">
               Ver todos
-            </Link>
+            </DashboardAction>
           </div>
 
-          {ultimosReportesAbiertos.length === 0 ? (
-            <p className="mecanico-empty">
-              No tenés reportes abiertos por ahora.
-            </p>
-          ) : (
-            <div className="mecanico-reportes-list">
-              {ultimosReportesAbiertos.map((reporte) => (
-                <div key={reporte.id_reporte} className="mecanico-reporte-item">
-                  <div>
-                    <strong>Reporte #{reporte.id_reporte}</strong>
-                    <p>{reporte.descripcion}</p>
-
-                    <span>
-                      Camión:{" "}
-                      {reporte.camion_nombre || reporte.camion?.matricula || "Sin datos"}
-                    </span>
-                  </div>
-
-                  <span className={getEstadoClass(reporte.estado)}>
-                    {reporte.estado}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
+          <ReportActivity reports={ultimosReportesAbiertos} />
         </article>
 
         <article className="mecanico-panel mecanico-panel--info">
@@ -188,9 +149,9 @@ function DashboardMecanicoPage() {
             falla y resolverla con una nota de reparación.
           </p>
 
-          <Link to="/dashboardMechanic/reportes" className="mecanico-main-action">
+          <DashboardAction variant="primary" as={Link} to="/dashboardMechanic/reportes" className="mecanico-main-action">
             Ir a reportes
-          </Link>
+          </DashboardAction>
         </article>
       </div>
     </section>

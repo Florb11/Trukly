@@ -1,3 +1,5 @@
+import DashboardAction from "./DashboardAction";
+import FormMessage from "./FormMessage";
 import { hoyOperativo } from "../utils/fechaOperativa";
 import { lazy, Suspense } from "react";
 import "./CrearViajeModal.css";
@@ -43,7 +45,7 @@ function CrearViajeModal({
 
         <form className="viaje-modal__form" onSubmit={onSubmit}>
           {!geoapifyConfigurado && (
-            <p className="viaje-modal__error">Falta configurar VITE_GEOAPIFY_API_KEY para buscar ubicaciones.</p>
+            <FormMessage variant="error">Falta configurar VITE_GEOAPIFY_API_KEY para buscar ubicaciones.</FormMessage>
           )}
           <div className="viaje-modal__row">
             <GeoapifyPlaceField
@@ -69,8 +71,8 @@ function CrearViajeModal({
               <div className="viaje-modal__route-top">
                 <span>Mapa de la ruta</span>
                 <div className="viaje-modal__map-mode" role="group" aria-label="Punto a ajustar en el mapa">
-                  <button type="button" className={puntoMapa === "origen" ? "is-active" : ""} onClick={() => onPuntoMapaChange("origen")}>Origen</button>
-                  <button type="button" className={puntoMapa === "destino" ? "is-active" : ""} onClick={() => onPuntoMapaChange("destino")}>Destino</button>
+                  <DashboardAction variant="primary" type="button" className={puntoMapa === "origen" ? "is-active" : ""} onClick={() => onPuntoMapaChange("origen")}>Origen</DashboardAction>
+                  <DashboardAction variant="primary" type="button" className={puntoMapa === "destino" ? "is-active" : ""} onClick={() => onPuntoMapaChange("destino")}>Destino</DashboardAction>
                 </div>
               </div>
               <Suspense fallback={<div className="viaje-modal__map" />}>
@@ -78,7 +80,7 @@ function CrearViajeModal({
               </Suspense>
               {cargandoLugarMapa && <p className="viaje-modal__route-status">Buscando ubicación...</p>}
               {cargandoRuta && <p className="viaje-modal__route-status">Calculando ruta...</p>}
-              {errorRuta && <p className="viaje-modal__route-status viaje-modal__route-status--error">{errorRuta}</p>}
+              {errorRuta && <FormMessage variant="error">{errorRuta}</FormMessage>}
             </div>
           )}
 
@@ -177,24 +179,24 @@ function CrearViajeModal({
             />
           </div>
 
-          {(error || errorRecursos) && <p className="viaje-modal__error">{error || errorRecursos}</p>}
+          {(error || errorRecursos) && <FormMessage variant="error">{error || errorRecursos}</FormMessage>}
 
           <div className="viaje-modal__actions">
-            <button
+            <DashboardAction variant="secondary"
               type="button"
               className="viaje-modal__btn viaje-modal__btn--cancelar"
               onClick={onClose}
             >
               Cancelar
-            </button>
+            </DashboardAction>
 
-            <button
+            <DashboardAction variant="primary"
               type="submit"
               className="viaje-modal__btn viaje-modal__btn--guardar"
               disabled={guardando || cargandoRuta || cargandoLugarMapa || cargandoRecursos || Boolean(errorRecursos) || !geoapifyConfigurado || !ruta || !choferes.length || !camiones.length}
             >
               {guardando ? "Creando..." : "Crear viaje"}
-            </button>
+            </DashboardAction>
           </div>
         </form>
       </div>

@@ -1,4 +1,9 @@
-import { regresoReal } from "../utils/regresoReal";
+import AnalyticsLoading from "../components/analytics/AnalyticsLoading";
+import BentoPanel from "../components/analytics/BentoPanel";
+import DistributionPanel from "../components/analytics/DistributionPanel";
+import TripActivity from "../components/analytics/TripActivity";
+import MetricCard from "../components/MetricCard";
+import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
 import {
   FaClipboardList,
@@ -12,7 +17,7 @@ import "./DashboardTruckerPage.css";
 import { fetchConToken } from "../utils/fetchConToken";
 import { buildWeeklyActivityFromItems } from "../utils/activityChart";
 
-function DashboardTruckerPage({ title = "Panel del chofer" }) {
+function DashboardTruckerPage({ title = "Panel del chofer", request = fetchConToken }) {
   const { usuario } = useAuth();
   const [viajes, setViajes] = useState([]);
   const [cargandoViajes, setCargandoViajes] = useState(true);
@@ -20,7 +25,7 @@ function DashboardTruckerPage({ title = "Panel del chofer" }) {
 
   useEffect(() => {
     const controlador = new AbortController();
-    fetchConToken(
+    request(
       `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/choferes/mis-viajes`,
       { method: "GET", signal: controlador.signal },
     ).then((resultado) => {
@@ -36,7 +41,7 @@ function DashboardTruckerPage({ title = "Panel del chofer" }) {
       if (!controlador.signal.aborted) setCargandoViajes(false);
     });
     return () => controlador.abort();
-  }, []);
+  }, [request]);
 
   const totalViajes = viajes.length;
   const viajesActivos = viajes.filter(
@@ -55,8 +60,6 @@ function DashboardTruckerPage({ title = "Panel del chofer" }) {
     (v) => v.estado?.toLowerCase() === "cancelado",
   ).length;
 
-  const pct = (n) =>
-    totalViajes === 0 ? 0 : Math.round((n / totalViajes) * 100);
 
   const getChoferStats = () => [
     {
@@ -64,7 +67,7 @@ function DashboardTruckerPage({ title = "Panel del chofer" }) {
       value: totalViajes,
       detail: `${viajesPendientes + viajesAceptados} pendientes por iniciar`,
       icon: <FaTruck />,
-      tone: "danger",
+      tone: "violet",
     },
     {
       label: "En curso",
@@ -78,21 +81,21 @@ function DashboardTruckerPage({ title = "Panel del chofer" }) {
       value: viajesPendientes,
       detail: "Esperando aceptación",
       icon: <FaClock />,
-      tone: "warning",
+      tone: "amber",
     },
     {
       label: "Aceptados",
       value: viajesAceptados,
       detail: "Pendientes de salida",
       icon: <FaCheckCircle />,
-      tone: "info",
+      tone: "teal",
     },
     {
       label: "Finalizados",
       value: viajesFinalizados,
       detail: `${viajesCancelados} cancelados`,
       icon: <FaCheckCircle />,
-      tone: "dark",
+      tone: "slate",
     },
   ];
 
@@ -106,7 +109,7 @@ function DashboardTruckerPage({ title = "Panel del chofer" }) {
     .slice(0, 5);
 
   return (
-    <section className="admin-dashboard admin-dashboard--chofer">
+    <section className="admin-dashboard admin-dashboard--chofer analytics-page">
       <div className="admin-dashboard__heading">
         <div>
           <span>Dashboard</span>
@@ -119,128 +122,24 @@ function DashboardTruckerPage({ title = "Panel del chofer" }) {
       </div>
 
       {cargandoViajes ? (
-        <p className="admin-message">Cargando tu información...</p>
+        <AnalyticsLoading />
       ) : errorViajes ? (
-        <p className="admin-message admin-message--error">{errorViajes}</p>
+        <FormMessage variant="error">{errorViajes}</FormMessage>
       ) : (
         <>
           <div className="admin-small-boxes">
             {getChoferStats().map((stat) => (
-              <article
-                className={`admin-small-box admin-small-box--${stat.tone}`}
-                key={stat.label}
-              >
-                <strong>{stat.value}</strong>
-                <span>{stat.label}</span>
-                <p>{stat.detail}</p>
-                <div className="admin-small-box__icon">{stat.icon}</div>
-              </article>
+              <MetricCard key={stat.label} label={stat.label} value={stat.value} detail={stat.detail} icon={stat.icon} tone={stat.tone} />
             ))}
           </div>
 
-          <div className="admin-dashboard__grid">
-            <article className="admin-card admin-card--chart">
-              <div className="admin-card__header">
-                <h2>Actividad de viajes</h2>
-                <span>Últimos 7 días</span>
-              </div>
-              <DashboardBarChart data={actividadViajes} />
-            </article>
+          <div className="analytics-bento">
+            <BentoPanel title="Actividad de viajes" subtitle="Salidas de los últimos 7 días"><DashboardBarChart data={actividadViajes} /></BentoPanel>
 
-            <article className="admin-card">
-              <div className="admin-card__header">
-                <h2>Estado de mis viajes</h2>
-                <span>Métricas personales</span>
-              </div>
-              <div className="admin-progress-list">
-                <div>
-                  <span>Finalizados</span>
-                  <strong>{pct(viajesFinalizados)}%</strong>
-                  <div>
-                    <i style={{ width: `${pct(viajesFinalizados)}%` }} />
-                  </div>
-                </div>
-                <div>
-                  <span>En curso</span>
-                  <strong>{pct(viajesActivos)}%</strong>
-                  <div>
-                    <i style={{ width: `${pct(viajesActivos)}%` }} />
-                  </div>
-                </div>
-                <div>
-                  <span>Aceptados · Pendientes de salida</span>
-                  <strong>{pct(viajesAceptados)}%</strong>
-                  <div>
-                    <i style={{ width: `${pct(viajesAceptados)}%` }} />
-                  </div>
-                </div>
-                <div>
-                  <span>Pendientes de aceptación</span>
-                  <strong>{pct(viajesPendientes)}%</strong>
-                  <div>
-                    <i style={{ width: `${pct(viajesPendientes)}%` }} />
-                  </div>
-                </div>
-                <div>
-                  <span>Cancelados</span>
-                  <strong>{pct(viajesCancelados)}%</strong>
-                  <div>
-                    <i style={{ width: `${pct(viajesCancelados)}%` }} />
-                  </div>
-                </div>
-              </div>
-            </article>
+            <DistributionPanel title="Estado de mis viajes" subtitle="Tu actividad general" totalLabel="viajes" items={[{label:"Finalizados",value:viajesFinalizados,tone:"teal"},{label:"En curso",value:viajesActivos,tone:"blue"},{label:"Aceptados",value:viajesAceptados,tone:"violet"},{label:"Pendientes",value:viajesPendientes,tone:"amber"},{label:"Cancelados",value:viajesCancelados,tone:"rose"}]} />
           </div>
 
-          <article className="admin-card">
-            <div className="admin-card__header">
-              <h2>Últimos viajes asignados</h2>
-              <span>Historial reciente</span>
-            </div>
-
-            {ultimosViajes.length === 0 ? (
-              <p className="admin-message">No tenés viajes asignados.</p>
-            ) : (
-              <div className="admin-table-wrap">
-                <table className="admin-table">
-                  <thead>
-                    <tr>
-                      <th>Origen</th>
-                      <th>Destino</th>
-                      <th>Fecha salida</th>
-                      <th>Llegada estimada</th><th>Regreso real (QR)</th>
-                      <th>Estado</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ultimosViajes.map((viaje) => (
-                      <tr key={viaje.id_viaje}>
-                        <td>{viaje.origen}</td>
-                        <td>{viaje.destino}</td>
-                        <td>{viaje.fecha_salida}</td>
-                        <td>{viaje.fecha_llegada || "Sin estimación"}</td><td>{regresoReal(viaje)}</td>
-                        <td>
-                          <span
-                            className={`admin-badge admin-badge--${
-                              viaje.estado === "finalizado"
-                                ? "ok"
-                                : viaje.estado === "en curso"
-                                  ? "info"
-                                  : viaje.estado === "cancelado"
-                                    ? "danger"
-                                    : "warn"
-                            }`}
-                          >
-                            {viaje.estado}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </article>
+          <BentoPanel title="Últimos viajes asignados" subtitle="Historial reciente"><TripActivity trips={ultimosViajes} /></BentoPanel>
         </>
       )}
     </section>

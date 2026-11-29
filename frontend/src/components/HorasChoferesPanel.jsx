@@ -1,3 +1,5 @@
+import StatusBadge from "./StatusBadge";
+import FormMessage from "./FormMessage";
 import { useState } from "react";
 import { FaClock, FaSearch, FaUser, FaChevronDown } from "react-icons/fa";
 
@@ -31,11 +33,11 @@ export default function HorasChoferesPanel({ choferes, nombreMes }) {
         const incidencias = chofer.viajes_sin_registro + chofer.viajes_incompletos + chofer.viajes_inconsistentes;
         return <article className="estadisticas-chofer" key={chofer.id_usuario}>
           <div className="estadisticas-chofer__cabecera"><div className="estadisticas-chofer__identidad"><span className="estadisticas-chofer__avatar"><FaUser aria-hidden="true" /></span><div><h3>{chofer.nombre} {chofer.apellido}</h3><p>{conActividad(chofer) ? `${chofer.viajes_confirmados} viajes confirmados` : "Sin actividad en este mes"}</p></div></div>
-            {chofer.viajes_en_curso > 0 && <span className="estadisticas-badge estadisticas-badge--curso">{chofer.viajes_en_curso} en curso</span>}
+            {chofer.viajes_en_curso > 0 && <StatusBadge state="en curso">{chofer.viajes_en_curso} en curso</StatusBadge>}
           </div>
           <dl className="estadisticas-chofer__metricas"><div><dt>Horas confirmadas</dt><dd>{chofer.duracion}</dd></div><div><dt>Promedio por viaje</dt><dd>{chofer.promedio || "Sin datos"}</dd></div></dl>
-          {incidencias > 0 && <p className="estadisticas-chofer__aviso">Sin registro: {chofer.viajes_sin_registro} · Incompletos: {chofer.viajes_incompletos} · A revisar: {chofer.viajes_inconsistentes}. No suman al total.</p>}
-          {chofer.segundos_superpuestos > 0 && <p className="estadisticas-chofer__aviso">Hay horarios superpuestos; ese tiempo se cuenta una sola vez.</p>}
+          {incidencias > 0 && <FormMessage variant="warning" announce={false}>Sin registro: {chofer.viajes_sin_registro} · Incompletos: {chofer.viajes_incompletos} · A revisar: {chofer.viajes_inconsistentes}. No suman al total.</FormMessage>}
+          {chofer.segundos_superpuestos > 0 && <FormMessage variant="warning" announce={false}>Hay horarios superpuestos; ese tiempo se cuenta una sola vez.</FormMessage>}
           {conActividad(chofer) && <details className="estadisticas-horas-detalle">
             <summary>Ver viajes y controles <FaChevronDown aria-hidden="true" /></summary>
             <div className="estadisticas-horas-detalle__contenido"><p>Las horas del mes se suman con segundos; el resumen se muestra en horas y minutos.</p>

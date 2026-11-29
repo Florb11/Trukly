@@ -1,3 +1,5 @@
+import DashboardAction from "./DashboardAction";
+import StatusBadge from "./StatusBadge";
 import "./DetalleUsuarioModal.css";
 
 function DetalleUsuarioModal({ usuario, onClose }) {
@@ -14,7 +16,7 @@ function DetalleUsuarioModal({ usuario, onClose }) {
             </h2>
           </div>
 
-          <button className="detalle-modal-close" onClick={onClose}>
+          <button aria-label="Cerrar" className="detalle-modal-close" onClick={onClose}>
             ×
           </button>
         </div>
@@ -51,7 +53,7 @@ function DetalleUsuarioModal({ usuario, onClose }) {
 
               <div>
                 <span>Estado</span>
-                <p>{usuario.estado}</p>
+                <StatusBadge state={usuario.estado} />
               </div>
             </div>
           </div>
@@ -109,9 +111,9 @@ function DetalleUsuarioModal({ usuario, onClose }) {
         </div>
 
         <div className="detalle-modal-footer">
-          <button className="detalle-btn-cerrar" onClick={onClose}>
+          <DashboardAction variant="secondary" className="detalle-btn-cerrar" onClick={onClose}>
             Cerrar
-          </button>
+          </DashboardAction>
         </div>
       </div>
     </div>

@@ -1,3 +1,6 @@
+import DashboardAction from "../components/DashboardAction";
+import StatusBadge from "../components/StatusBadge";
+import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
 import { FaCheckCircle, FaClipboardList } from "react-icons/fa";
 import { fetchConToken } from "../utils/fetchConToken";
@@ -64,12 +67,6 @@ function MecanicoReportesPage() {
   const cerrarModalResolver = () => {
     setReporteSeleccionado(null);
     setNotaReparacion("");
-  };
-
-  const getEstadoClass = (estado) => {
-    const estadoNormalizado = estado?.toString().trim().replaceAll(" ", "-");
-
-    return `mecanico-badge mecanico-badge--${estadoNormalizado}`;
   };
 
   const estadosDisponibles = [
@@ -184,9 +181,9 @@ function MecanicoReportesPage() {
         </div>
       </div>
 
-      {mensaje && <p className="mecanico-message mecanico-message--ok">{mensaje}</p>}
+      {mensaje && <FormMessage variant="success">{mensaje}</FormMessage>}
 
-      {error && <p className="mecanico-message mecanico-message--error">{error}</p>}
+      {error && <FormMessage variant="error">{error}</FormMessage>}
 
       <div className="mecanico-reportes-card">
         {reportes.length === 0 ? (
@@ -240,17 +237,17 @@ function MecanicoReportesPage() {
                 No hay reportes que coincidan con los filtros.
               </p>
             ) : (
-              <div className="mecanico-reportes-table-wrap">
-            <table className="mecanico-reportes-table">
+              <div tabIndex={0} role="region" aria-label="Desplazar tabla: Reportes asignados" className="mecanico-reportes-table-wrap trukly-table-scroll">
+            <table aria-label="Reportes asignados" className="mecanico-reportes-table trukly-data-table">
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Fecha</th>
-                  <th>Camión</th>
-                  <th>Descripción</th>
-                  <th>Estado</th>
-                  <th>Nota reparación</th>
-                  <th>Acción</th>
+                  <th scope="col">ID</th>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Camión</th>
+                  <th scope="col">Descripción</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Nota reparación</th>
+                  <th scope="col">Acción</th>
                 </tr>
               </thead>
 
@@ -258,13 +255,11 @@ function MecanicoReportesPage() {
                 {reportesFiltrados.map((reporte) => (
                   <tr key={reporte.id_reporte}>
                     <td>#{reporte.id_reporte}</td>
-                    <td>{reporte.fecha_hora}</td>
+                    <td className="trukly-cell--date">{reporte.fecha_hora}</td>
                     <td>{reporte.camion_nombre || CAMION_SIN_DATOS}</td>
-                    <td>{reporte.descripcion}</td>
+                    <td className="trukly-cell--description">{reporte.descripcion}</td>
                     <td>
-                      <span className={getEstadoClass(reporte.estado)}>
-                        {reporte.estado}
-                      </span>
+                      <StatusBadge state={reporte.estado} />
                     </td>
                     <td>
                       {reporte.nota_reparacion ? (
@@ -275,20 +270,18 @@ function MecanicoReportesPage() {
                         <span className="mecanico-muted">-</span>
                       )}
                     </td>
-                    <td>
+                    <td className="trukly-cell--actions">
                       {["pendiente", "en revision"].includes(reporte.estado) ? (
-                        <button
+                        <DashboardAction variant="primary" compact
                           type="button"
                           className="mecanico-action-btn"
                           onClick={() => abrirModalResolver(reporte)}
                         >
                           <FaCheckCircle />
                           Resolver
-                        </button>
+                        </DashboardAction>
                       ) : (
-                        <span className={reporte.estado === "cancelado" ? "mecanico-cancelado" : "mecanico-resuelto"}>
-                          {reporte.estado === "cancelado" ? "Cancelado" : "Finalizado"}
-                        </span>
+                        <StatusBadge state={reporte.estado} />
                       )}
                     </td>
                   </tr>

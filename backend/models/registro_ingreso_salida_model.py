@@ -1,3 +1,4 @@
+from utils.fecha_operativa import iso_utc
 from db_instance import db
 from html import unescape
 
@@ -24,7 +25,7 @@ class RegistroIngresoSalidaModel(db.Model):
     def to_dict(self):
         return {
             "id_registro": self.id_registro,
-            "fecha_hora": self.fecha_hora,
+            "fecha_hora": iso_utc(self.fecha_hora),
             "tipo_registro": self.tipo_registro,
             "observacion": self.observacion_texto,
             "Viaje_id_viaje": self.Viaje_id_viaje

@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from utils.fecha_operativa import ahora_utc, iso_utc
 from html import unescape
 from db_instance import db
 from utils.texto_personal import texto_personal
@@ -12,7 +12,7 @@ class ViajeCambioModel(db.Model):
     id_usuario = db.Column(db.Integer, db.ForeignKey("Usuario.id_usuario"), nullable=False)
     actor_nombre = db.Column(db.String(201), nullable=False)
     accion = db.Column(db.String(45), nullable=False)
-    fecha_hora = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
+    fecha_hora = db.Column(db.DateTime, nullable=False, default=ahora_utc)
     datos = db.Column(db.JSON, nullable=False)
 
     def to_dict(self):
@@ -21,5 +21,5 @@ class ViajeCambioModel(db.Model):
             datos["motivo"] = unescape(datos["motivo"])
         return {"id_cambio": self.id_cambio, "id_viaje": self.id_viaje,
                 "id_usuario": self.id_usuario, "actor_nombre": texto_personal(self.actor_nombre),
-                "accion": self.accion, "fecha_hora": self.fecha_hora.isoformat() + "Z",
+                "accion": self.accion, "fecha_hora": iso_utc(self.fecha_hora),
                 "datos": datos}

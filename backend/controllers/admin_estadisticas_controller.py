@@ -1,3 +1,4 @@
+from utils.fecha_operativa import hoy_operativo
 from utils.texto_personal import texto_personal
 from services.horas_viaje_service import horas_por_chofer
 from datetime import date, datetime
@@ -415,7 +416,7 @@ class AdminEstadisticasController:
     @staticmethod
     @admin_required
     def obtener_estadisticas():
-        mes = request.args.get("mes", date.today().strftime("%Y-%m"))
+        mes = request.args.get("mes", hoy_operativo().strftime("%Y-%m"))
         try:
             inicio, fin = AdminEstadisticasController._limites_mes(mes)
         except ValueError as error:
