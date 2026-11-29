@@ -424,3 +424,62 @@
     width: 100%;
   }
 }
+
+/* Current admin trip dialogs: neutral backdrop, blue accent and scrollable body. */
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal-backdrop {
+  background:rgba(0,0,0,.46)!important;backdrop-filter:none!important;
+  z-index:80;padding:18px;display:grid;place-items:center;
+}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal {
+  --trip-accent:#087fba;--trip-soft:#e4f4fc;--trip-hover:#cdeaf9;
+  --ui-accent:var(--trip-accent);--ui-accent-soft:var(--trip-soft);
+  display:flex;flex-direction:column;width:min(780px,100%);min-width:0;
+  max-height:calc(100dvh - 36px)!important;overflow:hidden!important;
+  color:var(--ui-text)!important;background:var(--ui-surface)!important;
+  border:1px solid var(--ui-border)!important;border-top:4px solid var(--trip-accent)!important;
+  border-radius:18px!important;box-shadow:0 24px 70px #00000035!important;
+}
+.app-shell.app-shell--dashboard[data-theme="dark"] .admin-viajes-modal {--trip-accent:#8edbff;--trip-soft:#19384b;--trip-hover:#234b62}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal__header {
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:22px 24px;flex-shrink:0;border-bottom:1px solid var(--ui-border)!important;
+  background:var(--ui-soft)!important;color:var(--ui-text)!important;
+}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal__header > div {min-width:0}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal__header .admin-viajes-modal__kicker {display:block;color:var(--trip-accent)!important;font-size:10px;font-weight:750!important;letter-spacing:.08em;text-transform:uppercase;margin-bottom:7px}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal__header h2 {font-size:25px;line-height:1.3;letter-spacing:-.5px;font-weight:750!important;color:var(--ui-text)!important;margin:0;overflow-wrap:anywhere}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal__header .admin-viajes-modal__close {
+  display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;min-width:38px;padding:0;
+  border:1px solid transparent!important;border-radius:10px;background:var(--trip-soft)!important;
+  color:var(--trip-accent)!important;box-shadow:none!important;cursor:pointer;
+}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal__close svg {width:18px;height:18px;stroke-width:1.8;color:inherit!important}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal__header .admin-viajes-modal__close:hover:not(:disabled) {background:var(--trip-hover)!important;color:var(--trip-accent)!important;border-color:transparent!important}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal__close:focus-visible {outline:2px solid var(--trip-accent);outline-offset:3px}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal__close:disabled {opacity:.45;cursor:wait}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal__body {min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ui-border) transparent;background:var(--ui-surface)!important;color:var(--ui-text)!important}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-detail-grid {padding:24px;gap:12px}
+.app-shell.app-shell--dashboard[data-theme] :is(.admin-viajes-detail-grid > div,.admin-viajes-observaciones) {min-width:0;padding:15px;border:1px solid var(--ui-border)!important;border-radius:12px;background:var(--ui-soft)!important;color:var(--ui-text)!important}
+.app-shell.app-shell--dashboard[data-theme] :is(.admin-viajes-detail-grid span,.admin-viajes-observaciones > span,.admin-viajes-field > span) {color:var(--ui-muted)!important;font-size:11px;font-weight:500;line-height:1.5;margin-bottom:7px}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-detail-grid span svg {color:var(--trip-accent)}
+.app-shell.app-shell--dashboard[data-theme] :is(.admin-viajes-detail-grid strong,.admin-viajes-observaciones p) {display:block;color:var(--ui-text)!important;font-size:14px;line-height:1.7;font-weight:600;overflow-wrap:anywhere}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-observaciones p {font-weight:400;white-space:pre-wrap}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-tiempo {padding:0 24px 24px}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-cargas {padding:0 24px 24px}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-observaciones {margin:0 24px 24px}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal__body > .form-message {margin:20px 24px}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-field {margin:20px 24px 24px}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-field textarea {color:var(--ui-text)!important;background:var(--ui-soft)!important;border:1px solid var(--ui-border)!important;border-radius:12px;line-height:1.65}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-field textarea:focus {border-color:var(--trip-accent)!important;box-shadow:0 0 0 3px var(--trip-soft)!important}
+.app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal__footer {display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;padding:16px 24px;flex-shrink:0;border-top:1px solid var(--ui-border)!important;background:var(--ui-soft)!important;color:var(--ui-text)!important}
+@media(max-width:760px){
+  .app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal-backdrop{padding:12px}
+  .app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal{max-height:calc(100dvh - 24px)!important;border-radius:15px!important}
+  .app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal__header{padding:18px}
+  .app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal__header h2{font-size:22px}
+  .app-shell.app-shell--dashboard[data-theme] .admin-viajes-detail-grid{padding:18px;gap:10px}
+  .app-shell.app-shell--dashboard[data-theme] :is(.admin-viajes-tiempo,.admin-viajes-cargas){padding:0 18px 18px}
+  .app-shell.app-shell--dashboard[data-theme] .admin-viajes-observaciones{margin:0 18px 18px}
+  .app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal__footer{flex-direction:row;padding:14px 18px}
+  .app-shell.app-shell--dashboard[data-theme] .admin-viajes-modal__footer .dashboard-action{flex:1}
+}
