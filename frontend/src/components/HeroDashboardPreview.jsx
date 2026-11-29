@@ -44,7 +44,6 @@ function HeroDashboardPreview() {
         <div className="hero-demo-windowbar">
           <div className="hero-demo-windowdots" aria-hidden="true"><i /><i /><i /></div>
           <span>trukly / tu operación</span>
-          <span className="hero-demo-example">Vista de ejemplo</span>
         </div>
         <div className="hero-demo-app">
           <div className="hero-demo-sidebar" aria-hidden="true">
@@ -53,7 +52,8 @@ function HeroDashboardPreview() {
             <span><FiTruck /></span><span><FiUsers /></span><span><FiTool /></span>
             <span className="hero-demo-sidebar-bottom"><FiActivity /></span>
           </div>
-          <div className="hero-demo-main">
+          <div className="hero-demo-workspace">
+            <div className="hero-demo-main">
             <header className="hero-demo-header">
               <div><span>Tu flota, en una sola vista</span><h2>Panel de operaciones</h2></div>
               <div className="hero-demo-profile" aria-hidden="true"><FiBell /><span>TL</span></div>
@@ -111,12 +111,13 @@ function HeroDashboardPreview() {
                 </div>
               )}
             </div>
+            </div>
+            <div className="hero-demo-notification" key={`notification-${sceneIndex}`}>
+              <span className="hero-demo-notification-icon"><NotificationIcon /></span>
+              <div><strong>{scene.title}</strong><span>{scene.description}</span></div>
+              <FiCheckCircle className="hero-demo-notification-check" aria-hidden="true" />
+            </div>
           </div>
-        </div>
-        <div className="hero-demo-notification" key={`notification-${sceneIndex}`}>
-          <span className="hero-demo-notification-icon"><NotificationIcon /></span>
-          <div><strong>{scene.title}</strong><span>{scene.description}</span></div>
-          <FiCheckCircle className="hero-demo-notification-check" aria-hidden="true" />
         </div>
       </div>
       <div className="hero-demo-controls">

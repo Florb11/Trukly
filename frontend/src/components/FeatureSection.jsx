@@ -5,6 +5,7 @@ import {
   FaWrench,
 } from "react-icons/fa";
 import "./FeatureSection.css";
+import "./LandingUI.css";
 import viajesImg from "../assets/viajes-trukly.png";
 import fallasImg from "../assets/fallas-trukly.png";
 
@@ -35,7 +36,7 @@ function FeatureSection() {
   return (
     <section id="funcionalidades" className="feature-section">
       <div className="feature-intro">
-        <span>Funcionalidades</span>
+        <span className="landing-section-label">Funcionalidades</span>
         <h2>Todo lo importante de la operación, ordenado por flujo de trabajo.</h2>
         <p>
           Trukly conecta la planificación logística con el estado real de la
@@ -44,8 +45,9 @@ function FeatureSection() {
       </div>
 
       <div className="feature-grid">
-        {highlights.map((item) => (
+        {highlights.map((item, index) => (
           <article className="feature-card" key={item.title}>
+            <span className="feature-card-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             <div className="feature-card-icon">{item.icon}</div>
             <h3>{item.title}</h3>
             <p>{item.text}</p>
@@ -55,7 +57,7 @@ function FeatureSection() {
 
       <div className="feature-block">
         <div className="feature-text">
-          <span>Viajes</span>
+          <span className="landing-section-label">Viajes</span>
           <h2>Gestioná viajes asignados con una vista más clara.</h2>
           <p>
             Los operadores organizan recorridos, asignan choferes y camiones,
@@ -71,7 +73,7 @@ function FeatureSection() {
 
       <div className="feature-block reverse">
         <div className="feature-text">
-          <span>Reportes de falla</span>
+          <span className="landing-section-label">Reportes de falla</span>
           <h2>Registrá fallas y seguí su estado hasta la reparación.</h2>
           <p>
             Los choferes reportan problemas del camión y los mecánicos pueden

@@ -1,5 +1,6 @@
 import { FaHardHat, FaHeadset, FaShieldAlt, FaTruck } from "react-icons/fa";
 import "./BannerSection.css";
+import "./LandingUI.css";
 
 const roles = [
   {
@@ -28,7 +29,7 @@ function BannerSection() {
   return (
     <section id="roles" className="banner-section">
       <div className="banner-copy">
-        <span>Roles del sistema</span>
+        <span className="landing-section-label landing-section-label--light">Roles del sistema</span>
         <h2>Una plataforma pensada para cada parte de la operación.</h2>
         <p>
           Cada usuario entra con una vista enfocada en su trabajo, evitando ruido
