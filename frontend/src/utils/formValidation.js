@@ -1,6 +1,7 @@
 export function showFormValidation(event, onError) {
   event.preventDefault();
-  const field = event.currentTarget.querySelector(":invalid");
+  // Un fieldset también coincide con :invalid si alguno de sus campos falla.
+  const field = event.currentTarget.querySelector("input:invalid, select:invalid, textarea:invalid");
   if (!field || event.target !== field) return;
 
   const label = field.labels?.[0]?.querySelector("span")?.textContent?.trim() || "campo";

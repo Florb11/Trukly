@@ -1,155 +1,48 @@
-.metodos-acceso {
-  padding: 1.25rem;
-  color: var(--ui-text, #192338);
-  background: var(--ui-surface, #fff);
-  border: 1px solid var(--ui-border, #e3e9f2);
-  border-radius: 12px;
+.metodos-acceso { color: var(--ui-text, #192338); }
+.metodos-acceso .profile-section-heading { margin-bottom: 22px; }
+.metodos-acceso > .form-message { margin-bottom: 18px; }
+.metodos-acceso h3 { margin: 0 0 6px; color: var(--ui-text); font-size: 14px; font-weight: 750; }
+.metodos-acceso p { color: var(--ui-muted, #657186); line-height: 1.7; overflow-wrap: anywhere; }
+.metodos-acceso__lista { display: grid; gap: 14px; }
+.metodos-acceso__metodo { display: flex; align-items: center; gap: 16px; min-width: 0; padding: 22px; border: 1px solid var(--ui-border, #e3e9f2); border-radius: 16px; background: var(--ui-surface, #fff); }
+.metodos-acceso__icono { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 13px; color: var(--profile-accent-text, #075985); background: var(--profile-accent-soft, #e7f5fd); font-size: 20px; }
+.metodos-acceso__icono--google { border: 1px solid #e5e7eb; background: #fff; }
+.metodos-acceso__icono--google img { width: 22px; height: 22px; object-fit: contain; }
+.metodos-acceso__informacion { flex: 1; min-width: 0; }
+.metodos-acceso__informacion p { margin: 0 0 6px; color: var(--ui-muted); font-size: 12px; }
+.metodos-acceso__informacion small { color: var(--ui-muted); font-size: 11px; }
+.metodos-acceso__estado { display: inline-flex; align-items: center; gap: 4px; color: var(--ui-muted); font-size: 11px; font-weight: 600; }
+.metodos-acceso__estado--activo { color: var(--ui-success-text, #047857); }
+.metodos-acceso__estado > svg { width: 12px; height: 12px; }
+.metodos-acceso__opciones { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: 8px; max-width: 275px; }
+.metodos-acceso__opciones .google-signin-button { font-size: 12px; min-height: 39px; padding: 9px 16px; }
+.metodos-acceso button:not(.google-signin-button):not(.form-password-toggle) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 39px; padding: 10px 16px; border: 1px solid var(--ui-border, #e3e9f2); border-radius: 999px; color: var(--ui-text, #192338); background: var(--ui-surface, #fff); font: inherit; font-size: 12px; font-weight: 700; line-height: 1.4; cursor: pointer; }
+.metodos-acceso button:not(.google-signin-button):not(.form-password-toggle):hover { border-color: #0b79b0; background: var(--ui-soft); }
+.metodos-acceso .metodos-acceso__principal { color: #fff !important; background: #0b79b0 !important; border-color: #0b79b0 !important; }
+.metodos-acceso .metodos-acceso__principal:hover { background: #08618e !important; }
+.metodos-acceso button:disabled { opacity: .6; cursor: wait; }
+.metodos-acceso__detalle { margin-top: 20px; padding: 22px; border: 1px solid var(--ui-border); border-radius: 16px; background: var(--ui-surface); }
+.metodos-acceso__detalle > h3 { margin-bottom: 20px; font-size: 17px; }
+.metodos-acceso__detalle > p { font-size: 12px; margin: 12px 0 20px; }
+.metodos-acceso__detalle form { margin-top: 20px; }
+.metodos-acceso fieldset { display: grid; gap: 18px; max-width: 560px; min-width: 0; margin: 0 0 22px; padding: 0; border: 0; }
+.metodos-acceso fieldset:empty { display: none; }
+.metodos-acceso label { display: block; min-width: 0; color: var(--ui-text); }
+.metodos-acceso label > span:first-child { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 650; }
+.metodos-acceso__acciones { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.metodos-acceso__acciones .google-signin-button { width: auto; min-width: 220px; }
+.metodos-acceso .form-message p { color: inherit; }
+@media (max-width: 800px) {
+  .metodos-acceso__metodo { align-items: flex-start; flex-wrap: wrap; padding: 18px; gap: 13px; }
+  .metodos-acceso__informacion { flex-basis: calc(100% - 60px); }
+  .metodos-acceso__opciones { max-width: 100%; margin-left: 55px; }
 }
-
-.metodos-acceso h2 {
-  font-size: 1.125rem;
-  margin: 0 0 .75rem;
-}
-
-.metodos-acceso h3 {
-  font-size: 1rem;
-  margin: 0 0 .75rem;
-}
-
-.metodos-acceso p {
-  margin: 0 0 .75rem;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.metodos-acceso fieldset {
-  min-width: 0;
-  border: 0;
-  padding: 0;
-  margin: 0 0 1rem;
-  display: grid;
-  gap: .75rem;
-}
-
-.metodos-acceso fieldset:empty {
-  display: none;
-}
-
-.metodos-acceso label {
-  display: grid;
-  gap: .375rem;
-  color: var(--ui-text, #192338);
-}
-
-.metodos-acceso input {
-  box-sizing: border-box;
-  width: 100%;
-  padding: .625rem .75rem;
-  border: 1px solid var(--ui-border, #cbd5e1);
-  border-radius: 6px;
-  color: var(--ui-text, #192338);
-  background: var(--ui-soft, #f7f9fc);
-  font: inherit;
-}
-
-.metodos-acceso__acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .5rem;
-}
-
-.metodos-acceso__detalle {
-  padding: 1rem 0;
-}
-
-.metodos-acceso button {
-  min-height: 44px;
-  color: var(--ui-text, #192338);
-  background: var(--ui-soft, #f7f9fc);
-  border: 1px solid var(--ui-border, #cbd5e1);
-  border-radius: 6px;
-  padding: .5rem .75rem;
-  font: inherit;
-  cursor: pointer;
-}
-
-.metodos-acceso .metodos-acceso__principal {
-  color: #fff;
-  background: #2563eb;
-  border-color: #2563eb;
-}
-
-.metodos-acceso__google-fila {
-  flex-basis: 100%;
-  min-width: 0;
-  margin-bottom: .25rem;
-}
-
-.metodos-acceso .metodos-acceso__google {
-  --google-color: var(--ui-accent, #2563eb);
-  --google-borde: var(--google-color);
-  --google-fondo: var(--ui-surface, #fff);
-  --google-hover: var(--ui-accent-soft, #eef0ff);
-  display: inline-flex;
-  align-items: center;
-  gap: .625rem;
-  max-width: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 22px .625rem .625rem 22px;
-  background: transparent;
-  color: var(--google-color);
-  font-weight: 600;
-}
-
-.metodos-acceso .metodos-acceso__google--destacado {
-  --google-color: #fff;
-  --google-borde: var(--action-info, #2563eb);
-  --google-fondo: var(--google-borde);
-  --google-hover: var(--action-info-hover, #1d4ed8);
-}
-
-.metodos-acceso__google > span {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  border: 1px solid var(--google-borde);
-  background: var(--google-fondo);
-}
-
-.metodos-acceso__google-icono {
-  flex: 0 0 44px;
-  border-radius: 50%;
-  font-size: 1.125rem;
-}
-
-.metodos-acceso__google-texto {
-  width: 12.5rem;
-  min-width: 0;
-  padding: .5rem .875rem;
-  border-radius: .625rem;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-.metodos-acceso__google:not(:disabled):hover > span {
-  background: var(--google-hover);
-}
-
-.metodos-acceso__google:focus-visible {
-  outline: 2px solid var(--ui-accent, #2563eb);
-  outline-offset: 3px;
-}
-
-.metodos-acceso button:disabled {
-  opacity: .65;
-  cursor: wait;
-}
-
-.metodos-acceso .metodos-acceso__error {
-  color: var(--ui-danger-text, #b91c1c);
-}
-
-.metodos-acceso .metodos-acceso__ok {
-  font-weight: 600;
+@media (max-width: 480px) {
+  .metodos-acceso__metodo { padding: 16px; }
+  .metodos-acceso__icono { flex-basis: 36px; width: 36px; height: 36px; border-radius: 11px; font-size: 17px; }
+  .metodos-acceso__opciones { margin-left: 0; width: 100%; }
+  .metodos-acceso__opciones > button { width: 100%; }
+  .metodos-acceso__detalle { padding: 18px 14px; }
+  .metodos-acceso__acciones { align-items: stretch; flex-direction: column; }
+  .metodos-acceso__acciones > button { width: 100%; }
 }

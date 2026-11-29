@@ -3,6 +3,10 @@ import { reload, verifyBeforeUpdateEmail } from "firebase/auth";
 import { auth } from "../firebase";
 import { confirmarPassword, mensajeAcceso } from "../utils/firebasePerfil";
 import { enviarCambioCorreo } from "../utils/correoVerificado";
+import FormInput from "./FormInput";
+import PasswordInput from "./PasswordInput";
+import FormMessage from "./FormMessage";
+import { showFormValidation } from "../utils/formValidation";
 
 export default function CambiarCorreoFirebase({ perfil, pedir, onActualizado }) {
   const clavePendiente = "trukly_correo_pendiente:" + perfil.firebase_uid;
@@ -71,8 +75,8 @@ export default function CambiarCorreoFirebase({ perfil, pedir, onActualizado }) 
   return (
     <div className="metodos-acceso__detalle">
       <h3>Cambiar correo de acceso</h3>
-      {error && <p className="metodos-acceso__error" role="alert">{error}</p>}
-      {mensaje && <p role="status">{mensaje}</p>}
+      {error && <FormMessage variant="error">{error}</FormMessage>}
+      {mensaje && <FormMessage variant="success">{mensaje}</FormMessage>}
       {pendiente ? (
         <>
           <p>Abrí el enlace del correo nuevo para confirmar el cambio.</p>
@@ -92,16 +96,16 @@ export default function CambiarCorreoFirebase({ perfil, pedir, onActualizado }) 
           </div>
         </>
       ) : (
-        <form onSubmit={enviar} autoComplete="off">
+        <form onSubmit={enviar} autoComplete="off" onInvalid={(event) => showFormValidation(event, setError)}>
           <fieldset disabled={ocupado}>
             <label>
-              Nuevo correo
-              <input type="email" name="nuevo_correo_acceso" value={nuevo}
+              <span>Nuevo correo</span>
+              <FormInput type="email" name="nuevo_correo_acceso" value={nuevo}
                 onChange={(event) => setNuevo(event.target.value)} autoComplete="off" required maxLength={150} />
             </label>
             <label>
-              Contraseña actual
-              <input type="password" name="confirmacion_cambio_correo" value={password}
+              <span>Contraseña actual</span>
+              <PasswordInput id="perfil-correo-password" aria-label="Contraseña actual" name="confirmacion_cambio_correo" value={password}
                 onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required />
             </label>
           </fieldset>
