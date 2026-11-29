@@ -252,8 +252,8 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
                   </div>
 
                   <div className="estadisticas-ranking__details">
-                    <span>{chofer.viajes_finalizados} finalizados</span>
-                    <span>{chofer.viajes_cancelados} cancelados</span>
+                    <StatusBadge state="finalizado">{chofer.viajes_finalizados} finalizados</StatusBadge>
+                    <StatusBadge state="cancelado">{chofer.viajes_cancelados} cancelados</StatusBadge>
                   </div>
                 </div>
               ))}
@@ -297,8 +297,8 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
                   </div>
 
                   <div className="estadisticas-ranking__details">
-                    <span>{operador.viajes_finalizados} finalizados</span>
-                    <span>{operador.viajes_cancelados} cancelados</span>
+                    <StatusBadge state="finalizado">{operador.viajes_finalizados} finalizados</StatusBadge>
+                    <StatusBadge state="cancelado">{operador.viajes_cancelados} cancelados</StatusBadge>
                   </div>
                 </div>
               ))}
@@ -344,7 +344,7 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
                   </div>
 
                   <div className="estadisticas-ranking__details">
-                    <span>{chofer.reportes_resueltos} resueltos</span>
+                    <StatusBadge state="resuelto">{chofer.reportes_resueltos} resueltos</StatusBadge>
                   </div>
                 </div>
               ))}
@@ -388,8 +388,8 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
                   </div>
 
                   <div className="estadisticas-ranking__details">
-                    <span>{mecanico.total_resueltos} resueltos</span>
-                    <span>{mecanico.en_revision} en revisión</span>
+                    <StatusBadge state="resuelto">{mecanico.total_resueltos} resueltos</StatusBadge>
+                    <StatusBadge state="en revision">{mecanico.en_revision} en revisión</StatusBadge>
                   </div>
                 </div>
               ))}
