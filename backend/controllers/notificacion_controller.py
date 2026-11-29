@@ -1,4 +1,5 @@
 import re
+from datetime import datetime
 
 from utils.texto_personal import texto_personal
 from services.admin_notificacion_service import AdminNotificacionService
@@ -193,7 +194,7 @@ class NotificacionController:
 
         notificacion_model = NotificacionModel.query.get(id_notificacion)
 
-        if notificacion_model is None:
+        if notificacion_model is None or notificacion_model.eliminada_en is not None:
             return jsonify({
                 "mensaje": "Notificacion no encontrada"
             }), 404
@@ -233,4 +234,36 @@ class NotificacionController:
         return jsonify({
             "mensaje": "Notificacion marcada como leida",
             "notificacion": NotificacionController.convertir_notificaciones([notificacion_model])[0]
+        }), 200
+
+    @staticmethod
+    @usuario_required
+    def eliminar(id_notificacion):
+        return NotificacionController.cambiar_visibilidad(id_notificacion, eliminar=True)
+
+    @staticmethod
+    @usuario_required
+    def restaurar(id_notificacion):
+        return NotificacionController.cambiar_visibilidad(id_notificacion, eliminar=False)
+
+    @staticmethod
+    def cambiar_visibilidad(id_notificacion, eliminar):
+        aviso = NotificacionModel.query.filter_by(
+            id_notificacion=id_notificacion, Usuario_idUsuario=g.usuario_actual.id_usuario
+        ).first()
+        if aviso is None:
+            return jsonify({"mensaje": "Notificación no encontrada."}), 404
+        try:
+            if eliminar and aviso.eliminada_en is None:
+                aviso.eliminada_en = datetime.now()
+            elif not eliminar:
+                aviso.eliminada_en = None
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            logger.exception("No se pudo cambiar la visibilidad de una notificación")
+            return jsonify({"mensaje": "No se pudo actualizar la notificación. Volvé a intentarlo."}), 500
+        return jsonify({
+            "mensaje": "Notificación eliminada." if eliminar else "Notificación restaurada.",
+            "resumen": resumen_usuario(g.usuario_actual.id_usuario),
         }), 200

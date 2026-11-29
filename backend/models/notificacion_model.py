@@ -17,6 +17,7 @@ class NotificacionModel(db.Model):
     leida = db.Column(db.Boolean, default=False)
     fecha_hora = db.Column(db.DateTime, nullable=False)
     tipo = db.Column(db.String(45), nullable=True)
+    eliminada_en = db.Column(db.DateTime, nullable=True)
 
     def to_dict(self):
         return {

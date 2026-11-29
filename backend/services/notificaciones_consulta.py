@@ -8,7 +8,7 @@ from models.notificacion_model import NotificacionModel
 
 
 def consulta_usuario(id_usuario):
-    return NotificacionModel.query.filter_by(Usuario_idUsuario=id_usuario)
+    return NotificacionModel.query.filter_by(Usuario_idUsuario=id_usuario, eliminada_en=None)
 
 
 def sin_leer():

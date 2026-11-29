@@ -115,7 +115,92 @@ test("el servidor nuevo conserva la paginación y los conteos del backend", asyn
   assert.equal(await api.getSummary({ signal }), summary);
   assert.equal(await api.list({ ...defaults, pagina: 3, por_pagina: 5, estado: "sin_leer" }, { signal }), page);
   assert.ok(calls[1].url.includes("estado=sin_leer"));
-  assert.equal(calls[1].options.signal, signal);
   assert.deepEqual(await api.markAllRead(), { actualizadas: 120 });
   assert.equal(calls.length, 3);
+});
+
+const quickRetry = { retryDelays: [0, 0], timeoutMs: 1000 };
+const emptySummary = { resumen: { total: 0, sin_leer: 0, leidas: 0 }, ultima_notificacion: null };
+
+test("un corte de red inicial se recupera antes de devolver un error a la interfaz", async () => {
+  let calls = 0;
+  const api = createNotificationsApi(async () => {
+    if (++calls < 3) throw new TypeError("Failed to fetch");
+    return response(emptySummary);
+  }, "", quickRetry);
+  const pending = api.getSummary();
+  assert.equal(api.isReading, true);
+  assert.deepEqual(await pending, emptySummary);
+  assert.equal(api.isReading, false);
+  assert.equal(calls, 3);
+});
+
+test("la lista también se recupera de un fallo transitorio sin perder sus filtros", async () => {
+  const urls = [];
+  const api = createNotificationsApi(async (url) => {
+    urls.push(url);
+    if (urls.length === 1) throw new TypeError("Failed to fetch");
+    return response({ notificaciones: history });
+  }, "", quickRetry);
+  const page = await api.list({ ...defaults, estado: "leidas" });
+  assert.equal(page.paginacion.total, 8);
+  assert.equal(urls.length, 2);
+  assert.equal(urls[0], urls[1]);
+});
+
+test("el fallo persistente tiene reintentos acotados y un mensaje comprensible", async () => {
+  let calls = 0;
+  const api = createNotificationsApi(async () => { calls++; throw new TypeError("Failed to fetch"); }, "", quickRetry);
+  await assert.rejects(api.getSummary(), (error) => /No pudimos conectar/.test(error.message) && !error.message.includes("Failed to fetch"));
+  assert.equal(calls, 3);
+});
+
+test("salir de la pantalla cancela los reintentos pendientes", async () => {
+  let calls = 0, started;
+  const firstRequest = new Promise((resolve) => { started = resolve; });
+  const controller = new AbortController();
+  const api = createNotificationsApi(async () => { calls++; started(); throw new TypeError("Failed to fetch"); }, "", { retryDelays: [500] });
+  const pending = api.getSummary({ signal: controller.signal });
+  await firstRequest;
+  controller.abort();
+  await assert.rejects(pending, { name: "AbortError" });
+  assert.equal(calls, 1);
+});
+
+test("una consulta que no responde vence y se puede recuperar sin quedar cargando", async () => {
+  let calls = 0;
+  const api = createNotificationsApi(async (url, { signal }) => {
+    if (++calls === 2) return response(emptySummary);
+    return new Promise((resolve, reject) => signal.addEventListener("abort", () => reject(new DOMException("Timeout", "AbortError")), { once: true }));
+  }, "", { retryDelays: [0], timeoutMs: 10 });
+  assert.deepEqual(await api.getSummary(), emptySummary);
+  assert.equal(calls, 2);
+});
+
+test("se reintentan respuestas temporales del servidor, pero no rechazos de permisos", async () => {
+  let calls = 0;
+  const unavailable = createNotificationsApi(async () => ++calls === 1 ? response({}, 503) : response(emptySummary), "", quickRetry);
+  assert.deepEqual(await unavailable.getSummary(), emptySummary);
+  assert.equal(calls, 2);
+  calls = 0;
+  const forbidden = createNotificationsApi(async () => { calls++; return response({ mensaje: "Sin permiso" }, 403); }, "", quickRetry);
+  await assert.rejects(forbidden.getSummary(), /Sin permiso/);
+  assert.equal(calls, 1);
+});
+
+test("eliminar y deshacer usan el servidor y nunca reintentan una escritura automáticamente", async () => {
+  const calls = [];
+  const api = createNotificationsApi(async (url, options) => { calls.push({ url, method: options.method }); return response({ mensaje: "Actualizada" }); }, "https://test.invalid", quickRetry);
+  await api.remove(42);
+  await api.restore(42);
+  assert.deepEqual(calls, [
+    { url: "https://test.invalid/api/notificaciones/42", method: "DELETE" },
+    { url: "https://test.invalid/api/notificaciones/42/restaurar", method: "PUT" },
+  ]);
+  let attempts = 0;
+  const failedWrite = createNotificationsApi(async () => { attempts++; throw new TypeError("Failed to fetch"); }, "", quickRetry);
+  await assert.rejects(failedWrite.remove(42), /No pudimos conectar/);
+  assert.equal(attempts, 1);
+  const oldServer = createNotificationsApi(async () => response({}, 404), "", quickRetry);
+  await assert.rejects(oldServer.remove(42), /No se pudo eliminar/);
 });

@@ -28,3 +28,13 @@ def ruta_marcar_todas_como_leidas():
 @notificacion_routes.route("/api/notificaciones/<int:id_notificacion>/leida", methods=["PUT"])
 def ruta_marcar_como_leida(id_notificacion):
     return NotificacionController.marcar_como_leida(id_notificacion)
+
+
+@notificacion_routes.route("/api/notificaciones/<int:id_notificacion>", methods=["DELETE"])
+def ruta_eliminar_notificacion(id_notificacion):
+    return NotificacionController.eliminar(id_notificacion)
+
+
+@notificacion_routes.route("/api/notificaciones/<int:id_notificacion>/restaurar", methods=["PUT"])
+def ruta_restaurar_notificacion(id_notificacion):
+    return NotificacionController.restaurar(id_notificacion)

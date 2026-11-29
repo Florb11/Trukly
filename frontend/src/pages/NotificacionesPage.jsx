@@ -4,6 +4,8 @@ import { useNotifications } from "../context/NotificationsContext";
 import useNotificationsList from "../hooks/useNotificationsList";
 import { notificationDay } from "../utils/notifications";
 import NotificationRow from "../components/notifications/NotificationRow";
+import NotificationUndo from "../components/notifications/NotificationUndo";
+import NotificationLoading from "../components/notifications/NotificationLoading";
 import FormMessage from "../components/FormMessage";
 import "../components/notifications/NotificationCenter.css";
 import "./NotificacionesPage.css";
@@ -15,7 +17,7 @@ function NotificacionesPage() {
   const [feedback, setFeedback] = useState({ text: "", error: false });
   const activeFilterRef = useRef(null);
   const listRef = useRef(null);
-  const { resumen, error: summaryError, ocupados, marcandoTodas, actualizar, marcarComoLeida, marcarTodasComoLeidas } = useNotifications();
+  const { resumen, error: summaryError, ocupados, marcandoTodas, actualizar, marcarComoLeida, marcarTodasComoLeidas, eliminarNotificacion, ultimaEliminada } = useNotifications();
   const { datos, cargando, error } = useNotificationsList(filters);
   useEffect(() => { listRef.current?.scrollTo({ top: 0 }); }, [filters]);
   const pagination = datos?.paginacion || { pagina: 1, por_pagina: filters.por_pagina, total: 0, total_paginas: 1 };
@@ -47,6 +49,12 @@ function NotificacionesPage() {
       activeFilterRef.current?.focus();
     } catch (failure) { setFeedback({ text: failure.message, error: true }); }
   };
+  const remove = async (item) => {
+    setFeedback({ text: "", error: false });
+    try {
+      if (await eliminarNotificacion(item)) activeFilterRef.current?.focus();
+    } catch (failure) { setFeedback({ text: failure.message, error: true }); }
+  };
 
   const tabs = [
     { value: "todas", label: "Todas", count: resumen.total },
@@ -61,7 +69,7 @@ function NotificacionesPage() {
     <section className="nc-theme nc-page" aria-labelledby="notifications-title">
       <header className="nc-page__heading">
         <div className="nc-page__title"><span className="nc-page__heading-icon" aria-hidden="true"><FiBell /></span>
-          <div><span className="nc-eyebrow">Tu actividad</span><h1 id="notifications-title">Notificaciones</h1><p>Viajes, reportes y novedades de tu operación, en un solo lugar.</p></div>
+          <div><span className="nc-eyebrow">Tu centro de actividad</span><h1 id="notifications-title">Notificaciones</h1><p>Viajes, reportes y novedades de tu operación, en un solo lugar.</p></div>
         </div>
         <div className="nc-page__actions">
           <button type="button" className="nc-icon-button" onClick={actualizar} disabled={cargando} aria-label="Actualizar notificaciones" title="Actualizar notificaciones"><FiRefreshCw /></button>
@@ -69,7 +77,8 @@ function NotificacionesPage() {
         </div>
       </header>
 
-      {(error || summaryError || feedback.text) && <FormMessage variant={error || summaryError || feedback.error ? "error" : "success"}>{error || summaryError || feedback.text}</FormMessage>}
+      {(error || summaryError || feedback.text) && <FormMessage variant={error || summaryError || feedback.error ? "error" : "success"}>{error || summaryError || feedback.text}{(error || summaryError) && <button type="button" className="nc-retry" onClick={actualizar} disabled={cargando}>Volver a intentar</button>}</FormMessage>}
+      {ultimaEliminada && <NotificationUndo key={ultimaEliminada.id} onRestored={() => activeFilterRef.current?.focus()} />}
 
       <div className="nc-inbox">
         <div className="nc-inbox__tabs">
@@ -89,8 +98,9 @@ function NotificacionesPage() {
         </div>
 
         <div className="nc-inbox__scroll" ref={listRef} tabIndex="0" role="region" aria-label="Lista de notificaciones" aria-busy={cargando}>
-          {cargando && !datos ? <p className="nc-loading" role="status">Cargando tus notificaciones…</p>
-            : groups.length ? <ul className="nc-list">{groups.map(([day, items]) => <Fragment key={day}><li className="nc-date-divider">{day}</li>{items.map((item) => <NotificationRow key={item.id_notificacion} item={item} onRead={read} busy={marcandoTodas || ocupados.has(item.id_notificacion)} />)}</Fragment>)}</ul>
+          {cargando && datos && <div className="nc-updating" role="status">Actualizando avisos…</div>}
+          {cargando && !datos ? <NotificationLoading />
+            : groups.length ? <ul className="nc-list">{groups.map(([day, items]) => <Fragment key={day}><li className="nc-date-divider">{day}</li>{items.map((item) => <NotificationRow key={item.id_notificacion} item={item} onRead={read} onDelete={remove} busy={marcandoTodas || ocupados.has(item.id_notificacion)} />)}</Fragment>)}</ul>
               : <div className="nc-empty"><FiInbox aria-hidden="true" /><h2>{error ? "No pudimos cargar tus avisos" : hasFilters ? "No encontramos coincidencias" : "Estás al día"}</h2><p>{error ? "Probá actualizar para volver a intentarlo." : hasFilters ? "Cambiá la búsqueda o los filtros para ver otros avisos." : "Las novedades de tu operación aparecerán aquí."}</p>{hasFilters && !error && <button type="button" className="nc-text-button" onClick={() => setFilters(initialFilters)}>Ver todos los avisos</button>}</div>}
         </div>
 
@@ -101,7 +111,7 @@ function NotificacionesPage() {
           <nav aria-label="Páginas de notificaciones"><button type="button" className="nc-icon-button" aria-label="Página anterior" disabled={cargando || pagination.pagina <= 1} onClick={() => setFilters((previous) => ({ ...previous, pagina: pagination.pagina - 1 }))}><FiChevronLeft /></button><span>Página {pagination.pagina} de {pagination.total_paginas}</span><button type="button" className="nc-icon-button" aria-label="Página siguiente" disabled={cargando || pagination.pagina >= pagination.total_paginas} onClick={() => setFilters((previous) => ({ ...previous, pagina: pagination.pagina + 1 }))}><FiChevronRight /></button></nav>
         </footer>
       </div>
-      <p className="nc-history-note">Tu historial se conserva. Podés consultar avisos anteriores cambiando de página o filtrando por mes.</p>
+      <p className="nc-history-note">Marcá los avisos que ya leíste y eliminá los que no necesitás. Podés deshacer la última eliminación.</p>
     </section>
   );
 }

@@ -38,6 +38,8 @@
 .contact-form label { display: block; min-width: 0; }
 .contact-form label > span:first-child { display: block; color: #284a62; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
 .contact-form .contact-submit { width: 100%; margin-top: 7px; }
+.contact-submit.landing-pill-button { background-color: #0b79b0; border-color: #0b79b0; color: #fff; box-shadow: 0 8px 18px #0b79b026; }
+.contact-submit.landing-pill-button:hover, .contact-submit.landing-pill-button:focus-visible { background-color: #08618e; border-color: #08618e; color: #fff; box-shadow: 0 15px 24px #0b79b03d; }
 
 @media (max-width: 900px) {
   .contact-section { grid-template-columns: 1fr; gap: 36px; }
