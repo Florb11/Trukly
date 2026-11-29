@@ -166,7 +166,7 @@ function MecanicoReportesPage() {
 
   return (
     <section className="mecanico-reportes-page">
-      <div className="mecanico-reportes-header">
+      <div className="mecanico-reportes-header trukly-page-heading">
         <div>
           <span>Reportes</span>
           <h1>Reportes asignados</h1>

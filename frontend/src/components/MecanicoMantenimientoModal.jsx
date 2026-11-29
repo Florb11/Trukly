@@ -1,3 +1,6 @@
+import MetricCard from "./MetricCard";
+import MaintenanceCount from "./MaintenanceCount";
+import { useEffect, useRef } from "react";
 import StatusBadge from "./StatusBadge";
 import FormMessage from "./FormMessage";
 import {
@@ -17,6 +20,30 @@ function MecanicoMantenimientoModal({
   cargando,
   error,
 }) {
+  const dialogRef = useRef(null);
+  const closeRef = useRef(null);
+  useEffect(() => {
+    if (!abierto) return;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") onCerrar();
+      if (event.key === "Tab") {
+        const controls = [...(dialogRef.current?.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]') || [])];
+        const first = controls[0], last = controls.at(-1);
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
+  }, [abierto, onCerrar]);
   if (!abierto) return null;
 
   const formatearFecha = (fecha) => {
@@ -52,14 +79,15 @@ function MecanicoMantenimientoModal({
       className="mecanico-mantenimiento-modal-overlay"
       onMouseDown={cerrarDesdeFondo}
     >
-      <div className="mecanico-mantenimiento-modal">
+      <div ref={dialogRef} className="mecanico-mantenimiento-modal" role="dialog" aria-modal="true" aria-labelledby="maintenance-dialog-title">
         <div className="mecanico-mantenimiento-modal__header">
           <div>
             <span>Historial de la unidad</span>
-            <h2>Mantenimiento del camión</h2>
+            <h2 id="maintenance-dialog-title">Mantenimiento del camión</h2>
           </div>
 
           <button
+            ref={closeRef}
             type="button"
             className="mecanico-mantenimiento-modal__close"
             onClick={onCerrar}
@@ -69,10 +97,11 @@ function MecanicoMantenimientoModal({
           </button>
         </div>
 
+        <div tabIndex={0} className="mecanico-mantenimiento-modal__body" aria-busy={cargando}>
         {cargando ? (
-          <p className="mecanico-mantenimiento-modal__message">
-            Cargando información...
-          </p>
+          <FormMessage variant="info" title="Cargando mantenimiento">
+            Estamos consultando los reportes y las reparaciones de esta unidad.
+          </FormMessage>
         ) : error ? (
           <FormMessage variant="error">
             {error}
@@ -92,27 +121,12 @@ function MecanicoMantenimientoModal({
                 </p>
               </div>
 
-              <strong className="mecanico-mantenimiento-modal__status">
-                {camion?.estado || "Sin estado"}
-              </strong>
+              <StatusBadge state={camion?.estado} />
             </section>
 
             <div className="mecanico-mantenimiento-modal__summary">
-              <article>
-                <FaClock />
-                <div>
-                  <strong>{reportesPendientes.length}</strong>
-                  <span>Reportes pendientes</span>
-                </div>
-              </article>
-
-              <article>
-                <FaCheckCircle />
-                <div>
-                  <strong>{reparacionesRealizadas.length}</strong>
-                  <span>Reparaciones realizadas</span>
-                </div>
-              </article>
+              <MetricCard label="Reportes pendientes" value={reportesPendientes.length} icon={<FaClock />} tone={reportesPendientes.length ? "amber" : "slate"} />
+              <MetricCard label="Reparaciones realizadas" value={reparacionesRealizadas.length} icon={<FaCheckCircle />} tone={reparacionesRealizadas.length ? "teal" : "slate"} />
             </div>
 
             <div className="mecanico-mantenimiento-modal__sections">
@@ -123,7 +137,7 @@ function MecanicoMantenimientoModal({
                     <h3>Reparaciones pendientes</h3>
                   </div>
 
-                  <span>{reportesPendientes.length}</span>
+                  <MaintenanceCount value={reportesPendientes.length} kind="pending" />
                 </div>
 
                 <div className="mecanico-mantenimiento-modal__list">
@@ -164,7 +178,7 @@ function MecanicoMantenimientoModal({
                     <h3>Historial de reparaciones</h3>
                   </div>
 
-                  <span>{reparacionesRealizadas.length}</span>
+                  <MaintenanceCount value={reparacionesRealizadas.length} kind="resolved" />
                 </div>
 
                 <div className="mecanico-mantenimiento-modal__list">
@@ -209,6 +223,7 @@ function MecanicoMantenimientoModal({
             </div>
           </>
         )}
+        </div>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import MaintenanceCount from "../components/MaintenanceCount";
 import DashboardAction from "../components/DashboardAction";
 import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
@@ -127,7 +128,7 @@ function MecanicoMantenimientoPage() {
 
   return (
     <section className="mecanico-mantenimiento-page">
-      <div className="mecanico-mantenimiento-header">
+      <div className="mecanico-mantenimiento-header trukly-page-heading">
         <div>
           <span>Control de unidades</span>
 
@@ -219,15 +220,11 @@ function MecanicoMantenimientoPage() {
                     </td>
 
                     <td data-label="Pendientes">
-                      <span className="mecanico-mantenimiento-count mecanico-mantenimiento-count--pending">
-                        {item.cantidad_reportes_pendientes || 0}
-                      </span>
+                      <MaintenanceCount value={item.cantidad_reportes_pendientes} kind="pending" />
                     </td>
 
                     <td data-label="Reparaciones realizadas">
-                      <span className="mecanico-mantenimiento-count mecanico-mantenimiento-count--resolved">
-                        {item.cantidad_reparaciones_realizadas || 0}
-                      </span>
+                      <MaintenanceCount value={item.cantidad_reparaciones_realizadas} kind="resolved" />
                     </td>
 
                     <td className="trukly-cell--actions" data-label="Acción">

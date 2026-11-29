@@ -93,7 +93,7 @@ function ChoferReportesPage() {
 
   return (
     <section className="reportes-page">
-      <div className="reportes-page__heading">
+      <div className="reportes-page__heading trukly-page-heading">
         <div className="reportes-page__heading-text">
           <span>Chofer</span>
           <h1>Mis reportes de falla</h1>
@@ -154,13 +154,13 @@ function ChoferReportesPage() {
         )}
 
         {reportes.length === 0 ? (
-          <p className="reportes-feedback reportes-feedback--loading">
+          <FormMessage variant="info" title="Sin reportes" announce={false}>
             No tenés reportes registrados.
-          </p>
+          </FormMessage>
         ) : reportesFiltrados.length === 0 ? (
-          <p className="reportes-feedback reportes-feedback--loading">
+          <FormMessage variant="info" title="Sin coincidencias" announce={false}>
             No se encontraron reportes con esos filtros.
-          </p>
+          </FormMessage>
         ) : (
           <>
             <div tabIndex={0} role="region" aria-label="Desplazar tabla: Mis reportes de falla" className="reportes-table-wrap trukly-table-scroll">

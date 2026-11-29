@@ -205,7 +205,7 @@ function AdminViajesPage() {
 
   return (
     <section className="admin-viajes-page">
-      <div className="admin-viajes-header">
+      <div className="admin-viajes-header trukly-page-heading">
         <div>
           <span>Supervisión</span>
           <h1>Viajes</h1>

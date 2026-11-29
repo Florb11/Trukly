@@ -123,7 +123,7 @@ function DashboardOperatorPage({ title = "Panel de operador logístico", request
 
   return (
     <section className="operator-page analytics-page">
-      <div className="operator-page__header">
+      <div className="operator-page__header trukly-page-heading">
         <div>
           <span>Operador logístico</span>
           <p className="dashboard-welcome">Bienvenido, {usuario?.nombre || usuario?.username || "operador"}</p>

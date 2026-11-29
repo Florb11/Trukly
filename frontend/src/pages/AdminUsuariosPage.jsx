@@ -373,7 +373,7 @@ function AdminUsuariosPage() {
 
     return (
         <section className="usuarios-page">
-            <div className="usuarios-page__heading">
+            <div className="usuarios-page__heading trukly-page-heading">
                 <div className="usuarios-page__heading-text">
                     <span>Administración</span>
                     <h1>Gestión de usuarios</h1>

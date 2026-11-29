@@ -127,7 +127,7 @@ function OperadorEstadisticasPage({ request = fetchConToken }) {
 
   return (
     <section className="op-stats-page analytics-page">
-      <div className="op-stats-heading">
+      <div className="op-stats-heading trukly-page-heading">
         <div>
           <span>Operador logístico</span>
           <h1>Estadísticas e historiales</h1>

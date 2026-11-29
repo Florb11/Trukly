@@ -326,7 +326,7 @@ function AdminCamionesPage() {
 
     return (
         <section className="camiones-page">
-            <div className="camiones-page__heading">
+            <div className="camiones-page__heading trukly-page-heading">
                 <div className="camiones-page__heading-text">
                     <span>Administración</span>
                     <h1>Gestión de camiones</h1>

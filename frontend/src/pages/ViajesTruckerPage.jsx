@@ -73,7 +73,7 @@ function ViajesTruckerPage({ title = "Panel del chofer" }) {
 
   return (
     <section className="chofer-page">
-      <div className="chofer-page__header">
+      <div className="chofer-page__header trukly-page-heading">
         <div>
           <span>Dashboard</span>
           <h1>{title}</h1>

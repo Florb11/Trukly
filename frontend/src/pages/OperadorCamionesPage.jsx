@@ -49,7 +49,7 @@ function OperadorCamionesPage() {
 
   return (
     <section className="op-camiones-page">
-      <div className="op-camiones-header">
+      <div className="op-camiones-header trukly-page-heading">
         <div>
           <span>Operador logístico</span>
           <h1>Camiones</h1>

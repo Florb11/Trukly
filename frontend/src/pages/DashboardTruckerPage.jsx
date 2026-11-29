@@ -110,7 +110,7 @@ function DashboardTruckerPage({ title = "Panel del chofer", request = fetchConTo
 
   return (
     <section className="admin-dashboard admin-dashboard--chofer analytics-page">
-      <div className="admin-dashboard__heading">
+      <div className="admin-dashboard__heading trukly-page-heading">
         <div>
           <span>Dashboard</span>
           <p className="dashboard-welcome">Bienvenido, {usuario?.nombre || usuario?.username || "chofer"}</p>

@@ -1,450 +1,69 @@
 .mecanico-mantenimiento-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: rgba(5, 46, 39, 0.58);
-  backdrop-filter: blur(4px);
+  position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;
+  padding:24px;background:rgba(9,24,40,.62);backdrop-filter:blur(3px);
 }
-
-.mecanico-mantenimiento-modal {
-  width: min(920px, 100%);
-  max-height: 90vh;
-  overflow-y: auto;
-  background: #f6f7fb;
-  border-radius: 24px;
-  box-shadow: 0 24px 70px rgba(5, 46, 39, 0.3);
-  --mecanico-dark: #063f36;
-  --mecanico-deep: #052e27;
-  --mecanico-main: #0f766e;
-  --mecanico-soft: #d9fbe8;
-  --mecanico-soft-strong: #baf3d1;
-  --mecanico-border: #b8e8d1;
+.app-shell.app-shell--dashboard[data-theme] .mecanico-mantenimiento-modal {
+  --maintenance-accent:var(--trukly-heading-accent,#087fba);
+  --maintenance-soft:var(--trukly-heading-soft,#e4f4fc);
+  display:flex;flex-direction:column;width:min(920px,100%);max-height:calc(100dvh - 48px);
+  overflow:hidden;color:var(--ui-text);background:var(--ui-surface);border:1px solid var(--ui-border);
+  border-radius:16px;box-shadow:0 18px 60px #09182840;
 }
-
-.mecanico-mantenimiento-modal__header {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 22px 24px;
-  color: #ffffff;
-  background: var(--mecanico-dark);
-  border-bottom: 1px solid rgba(186, 243, 209, 0.26);
-  border-radius: 24px 24px 0 0;
+.app-shell.app-shell--dashboard[data-theme] .mecanico-mantenimiento-modal .mecanico-mantenimiento-modal__header {
+  flex-shrink:0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  padding:22px 24px;border-top:4px solid var(--maintenance-accent);border-bottom:1px solid var(--ui-border);
+  color:var(--ui-text);background:var(--ui-soft);
 }
-
-.mecanico-mantenimiento-modal__header span {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.9px;
-  text-transform: uppercase;
-  color: #9df2c2;
-}
-
-.mecanico-mantenimiento-modal__header h2 {
-  margin: 0;
-  color: #ffffff;
-  font-size: 1.45rem;
-}
-
+.mecanico-mantenimiento-modal__header > div > span {display:block;color:var(--maintenance-accent);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px}
+.mecanico-mantenimiento-modal__header h2 {margin:0;color:var(--ui-text);font-size:24px;font-weight:750;line-height:1.25}
 .mecanico-mantenimiento-modal__close {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  color: var(--mecanico-dark);
-  font-size: 1.15rem;
-  cursor: pointer;
-  background: var(--mecanico-soft-strong);
-  border: none;
-  border-radius: 13px;
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease;
+  flex:0 0 34px;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:10px;
+  color:var(--maintenance-accent);background:var(--maintenance-soft);font-size:16px;cursor:pointer;
+}
+.mecanico-mantenimiento-modal__close:hover {color:var(--maintenance-accent);background:var(--trukly-heading-hover,#cdeaf9)}
+.mecanico-mantenimiento-modal__close:focus-visible {outline:2px solid var(--maintenance-accent);outline-offset:3px}
+.mecanico-mantenimiento-modal__body {min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px}
+.mecanico-mantenimiento-modal__body > .form-message {margin:0}
+.app-shell.app-shell--dashboard[data-theme] .mecanico-mantenimiento-modal__truck {
+  display:flex;align-items:center;gap:16px;margin:0 0 20px;padding:18px;
+  color:var(--ui-text);background:var(--ui-soft);border:1px solid var(--ui-border);border-radius:14px;
+}
+.app-shell.app-shell--dashboard[data-theme] .mecanico-mantenimiento-modal__truck-icon {flex:0 0 48px;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:var(--maintenance-accent);background:var(--maintenance-soft);font-size:23px}
+.mecanico-mantenimiento-modal__truck > div:nth-child(2) {flex:1;min-width:0}
+.mecanico-mantenimiento-modal__truck > div > span {color:var(--ui-muted);font-size:12px}
+.mecanico-mantenimiento-modal__truck h3 {margin:4px 0;color:var(--ui-text);font-size:20px;font-weight:750;overflow-wrap:anywhere}
+.mecanico-mantenimiento-modal__truck p {margin:0;color:var(--ui-muted);font-size:14px}
+.mecanico-mantenimiento-modal__summary {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.mecanico-mantenimiento-modal__sections {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.app-shell.app-shell--dashboard[data-theme] .mecanico-mantenimiento-modal__section {
+  min-width:0;padding:18px;color:var(--ui-text);background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:14px;
+}
+.mecanico-mantenimiento-modal__section-title {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.mecanico-mantenimiento-modal__section-title > div {display:flex;align-items:center;gap:8px;min-width:0}
+.mecanico-mantenimiento-modal__section-title h3 {margin:0;color:var(--ui-text);font-size:15px;font-weight:700;line-height:1.4}
+.mecanico-mantenimiento-modal__section-title > div > svg {flex-shrink:0;color:var(--maintenance-accent)}
+.mecanico-mantenimiento-modal__list {display:flex;flex-direction:column;gap:12px}
+.app-shell.app-shell--dashboard[data-theme] .mecanico-mantenimiento-modal__report {
+  min-width:0;padding:14px;color:var(--ui-text);background:var(--ui-soft);border:1px solid var(--ui-border);border-radius:12px;
+}
+.mecanico-mantenimiento-modal__report-top {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.mecanico-mantenimiento-modal__report-top > strong {color:var(--ui-text);font-size:13px;font-weight:700}
+.mecanico-mantenimiento-modal__report > p {margin:0 0 12px;color:var(--ui-text);font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.app-shell.app-shell--dashboard[data-theme] .mecanico-mantenimiento-modal__repair {padding:12px;margin-bottom:12px;color:var(--ui-text);background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:10px}
+.app-shell.app-shell--dashboard[data-theme] .mecanico-mantenimiento-modal__repair > strong {display:block;margin-bottom:5px;color:var(--maintenance-accent);font-size:12px;font-weight:700}
+.mecanico-mantenimiento-modal__repair p {margin:0;color:var(--ui-text);font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.mecanico-mantenimiento-modal__date {display:flex;align-items:flex-start;gap:6px;color:var(--ui-muted);font-size:11px;line-height:1.6}
+.mecanico-mantenimiento-modal__date svg {flex:0 0 12px;margin-top:3px}
+.mecanico-mantenimiento-modal__empty {margin:0;padding:16px;color:var(--ui-muted);background:var(--ui-soft);border:1px dashed var(--ui-border);border-radius:12px;font-size:13px;line-height:1.65;text-align:center}
+@media(max-width:680px){
+  .mecanico-mantenimiento-modal-overlay {padding:12px}
+  .app-shell.app-shell--dashboard[data-theme] .mecanico-mantenimiento-modal {max-height:calc(100dvh - 24px)}
+  .app-shell.app-shell--dashboard[data-theme] .mecanico-mantenimiento-modal .mecanico-mantenimiento-modal__header {padding:18px 16px}
+  .mecanico-mantenimiento-modal__header h2 {font-size:20px}
+  .mecanico-mantenimiento-modal__body {padding:16px}
+  .mecanico-mantenimiento-modal__summary,.mecanico-mantenimiento-modal__sections {grid-template-columns:1fr}
+  .app-shell.app-shell--dashboard[data-theme] .mecanico-mantenimiento-modal__truck {flex-wrap:wrap;padding:14px;gap:12px}
+  .mecanico-mantenimiento-modal__truck > .status-badge {margin-left:60px}
 }
 
-.mecanico-mantenimiento-modal__close:hover {
-  background: #d9fbe8;
-  transform: rotate(4deg);
-}
-
-.mecanico-mantenimiento-modal__message {
-  margin: 24px;
-  padding: 18px;
-  color: var(--mecanico-deep);
-  font-weight: 600;
-  text-align: center;
-  background: #ffffff;
-  border-radius: 15px;
-}
-
-.mecanico-mantenimiento-modal__message--error {
-  color: #b42318;
-  background: #fff0f0;
-  border: 1px solid #ffc9c9;
-}
-
-.mecanico-mantenimiento-modal__truck {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 24px;
-  padding: 19px;
-  background: #ffffff;
-  border: 1px solid var(--mecanico-border);
-  border-radius: 18px;
-}
-
-.mecanico-mantenimiento-modal__truck-icon {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 54px;
-  height: 54px;
-  color: var(--mecanico-dark);
-  font-size: 1.45rem;
-  background: var(--mecanico-soft);
-  border-radius: 16px;
-}
-
-.mecanico-mantenimiento-modal__truck div:nth-child(2) {
-  flex: 1;
-}
-
-.mecanico-mantenimiento-modal__truck span {
-  color: #64748b;
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.mecanico-mantenimiento-modal__truck h3 {
-  margin: 3px 0;
-  color: var(--mecanico-deep);
-  font-size: 1.3rem;
-}
-
-.mecanico-mantenimiento-modal__truck p {
-  margin: 0;
-  color: #475569;
-}
-
-.mecanico-mantenimiento-modal__status {
-  padding: 7px 12px;
-  color: var(--mecanico-main);
-  font-size: 0.78rem;
-  text-transform: capitalize;
-  background: var(--mecanico-soft);
-  border-radius: 999px;
-}
-
-.mecanico-mantenimiento-modal__summary {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-  margin: 0 24px 24px;
-}
-
-.mecanico-mantenimiento-modal__summary article {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 17px;
-  background: #ffffff;
-  border: 1px solid var(--mecanico-border);
-  border-radius: 17px;
-}
-
-.mecanico-mantenimiento-modal__summary svg {
-  color: var(--mecanico-main);
-  font-size: 1.4rem;
-}
-
-.mecanico-mantenimiento-modal__summary div {
-  display: flex;
-  flex-direction: column;
-}
-
-.mecanico-mantenimiento-modal__summary strong {
-  color: var(--mecanico-deep);
-  font-size: 1.25rem;
-}
-
-.mecanico-mantenimiento-modal__summary span {
-  color: #64748b;
-  font-size: 0.82rem;
-}
-
-.mecanico-mantenimiento-modal__sections {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  padding: 0 24px 24px;
-}
-
-.mecanico-mantenimiento-modal__section {
-  min-width: 0;
-  padding: 18px;
-  background: #ffffff;
-  border: 1px solid var(--mecanico-border);
-  border-radius: 19px;
-}
-
-.mecanico-mantenimiento-modal__section-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 15px;
-}
-
-.mecanico-mantenimiento-modal__section-title div {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--mecanico-main);
-}
-
-.mecanico-mantenimiento-modal__section-title h3 {
-  margin: 0;
-  color: var(--mecanico-deep);
-  font-size: 1rem;
-}
-
-.mecanico-mantenimiento-modal__section-title > span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 30px;
-  height: 30px;
-  padding: 0 9px;
-  color: var(--mecanico-main);
-  font-size: 0.8rem;
-  font-weight: 800;
-  background: var(--mecanico-soft);
-  border-radius: 999px;
-}
-
-.mecanico-mantenimiento-modal__list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.mecanico-mantenimiento-modal__report {
-  padding: 14px;
-  background: #fffaf0;
-  border: 1px solid #f0dda4;
-  border-radius: 15px;
-}
-
-.mecanico-mantenimiento-modal__report--resolved {
-  background: #f1fcf6;
-  border-color: #c8efd9;
-}
-
-.mecanico-mantenimiento-modal__report-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 9px;
-}
-
-.mecanico-mantenimiento-modal__report-top strong {
-  color: var(--mecanico-deep);
-  font-size: 0.88rem;
-}
-
-.mecanico-mantenimiento-modal__badge {
-  padding: 5px 9px;
-  font-size: 0.7rem;
-  font-weight: 800;
-  text-transform: capitalize;
-  border-radius: 999px;
-}
-
-.mecanico-mantenimiento-modal__badge--pending {
-  color: #956500;
-  background: #fff0bc;
-}
-
-.mecanico-mantenimiento-modal__badge--resolved {
-  color: #147a43;
-  background: #dff7ea;
-}
-
-.mecanico-mantenimiento-modal__report > p {
-  margin: 0 0 11px;
-  color: #334155;
-  font-size: 0.88rem;
-  line-height: 1.45;
-}
-
-.mecanico-mantenimiento-modal__repair {
-  padding: 11px;
-  margin-bottom: 11px;
-  background: #ffffff;
-  border-radius: 12px;
-}
-
-.mecanico-mantenimiento-modal__repair strong {
-  display: block;
-  margin-bottom: 5px;
-  color: #147a43;
-  font-size: 0.8rem;
-}
-
-.mecanico-mantenimiento-modal__repair p {
-  margin: 0;
-  color: #446250;
-  font-size: 0.84rem;
-  line-height: 1.4;
-}
-
-.mecanico-mantenimiento-modal__date {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #64748b;
-  font-size: 0.76rem;
-  font-weight: 600;
-}
-
-.mecanico-mantenimiento-modal__empty {
-  margin: 0;
-  padding: 18px;
-  color: #64748b;
-  text-align: center;
-  background: #fbfffd;
-  border: 1px dashed var(--mecanico-border);
-  border-radius: 14px;
-}
-
-.app-shell--mechanic:not([data-theme="dark"]) .mecanico-mantenimiento-modal__header h2 {
-  color: #ffffff !important;
-}
-
-.app-shell--mechanic[data-theme="dark"] .mecanico-mantenimiento-modal {
-  --mecanico-main: var(--ui-accent);
-  --mecanico-deep: var(--ui-text);
-  --mecanico-soft: var(--ui-accent-soft);
-  --mecanico-border: var(--ui-border);
-  color: var(--ui-text);
-  background: var(--ui-surface);
-  border: 1px solid var(--ui-border);
-  border-radius: 8px;
-}
-
-.app-shell--mechanic[data-theme="dark"] .mecanico-mantenimiento-modal__header {
-  color: var(--ui-text);
-  background: var(--ui-soft);
-  border-color: var(--ui-border);
-  border-radius: 8px 8px 0 0;
-}
-
-.app-shell--mechanic[data-theme="dark"] .mecanico-mantenimiento-modal__header span {
-  color: var(--ui-accent) !important;
-}
-
-.app-shell--mechanic[data-theme="dark"] .mecanico-mantenimiento-modal__close {
-  color: var(--ui-text);
-  background: var(--ui-surface);
-  border: 1px solid var(--ui-border);
-  border-radius: 8px;
-}
-
-.app-shell--mechanic[data-theme="dark"] .mecanico-mantenimiento-modal__close:hover {
-  color: var(--ui-accent);
-  background: var(--ui-accent-soft);
-  transform: none;
-}
-
-.app-shell--mechanic[data-theme="dark"] :is(
-  .mecanico-mantenimiento-modal__truck,
-  .mecanico-mantenimiento-modal__summary article,
-  .mecanico-mantenimiento-modal__section,
-  .mecanico-mantenimiento-modal__repair,
-  .mecanico-mantenimiento-modal__message,
-  .mecanico-mantenimiento-modal__empty
-) {
-  color: var(--ui-text);
-  background: var(--ui-soft);
-  border-color: var(--ui-border);
-}
-
-.app-shell--mechanic[data-theme="dark"] .mecanico-mantenimiento-modal__report {
-  background: #3b3225;
-  border-color: #705831;
-}
-
-.app-shell--mechanic[data-theme="dark"] .mecanico-mantenimiento-modal__report--resolved {
-  background: #193a32;
-  border-color: #35675a;
-}
-
-.app-shell--mechanic[data-theme="dark"] .mecanico-mantenimiento-modal__message--error {
-  color: #fca5a5 !important;
-  background: #42272d;
-  border-color: #a45a61;
-}
-
-.app-shell--mechanic[data-theme="dark"] :is(
-  .mecanico-mantenimiento-modal__truck p,
-  .mecanico-mantenimiento-modal__summary span,
-  .mecanico-mantenimiento-modal__report > p,
-  .mecanico-mantenimiento-modal__repair p,
-  .mecanico-mantenimiento-modal__date,
-  .mecanico-mantenimiento-modal__empty
-) {
-  color: var(--ui-muted);
-}
-
-@media (max-width: 760px) {
-  .mecanico-mantenimiento-modal-overlay {
-    align-items: flex-end;
-    padding: 0;
-  }
-
-  .mecanico-mantenimiento-modal {
-    width: 100%;
-    max-height: 94vh;
-    border-radius: 22px 22px 0 0;
-  }
-
-  .mecanico-mantenimiento-modal__header {
-    padding: 19px;
-    border-radius: 22px 22px 0 0;
-  }
-
-  .mecanico-mantenimiento-modal__truck {
-    align-items: flex-start;
-    flex-wrap: wrap;
-    margin: 18px;
-  }
-
-  .mecanico-mantenimiento-modal__status {
-    margin-left: 70px;
-  }
-
-  .mecanico-mantenimiento-modal__summary {
-    grid-template-columns: 1fr;
-    margin: 0 18px 18px;
-  }
-
-  .mecanico-mantenimiento-modal__sections {
-    grid-template-columns: 1fr;
-    padding: 0 18px 18px;
-  }
-}
+.mecanico-mantenimiento-modal__body:focus-visible {outline:2px solid var(--maintenance-accent);outline-offset:-3px}

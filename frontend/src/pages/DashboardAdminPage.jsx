@@ -181,7 +181,7 @@ function DashboardAdminPage({ title = "Panel de administrador", request = fetchC
 
   return (
     <section className="admin-dashboard analytics-page">
-      <div className="admin-dashboard__heading">
+      <div className="admin-dashboard__heading trukly-page-heading">
         <div>
           <span>Administración</span>
           <p className="dashboard-welcome">Bienvenido, {usuario?.nombre || usuario?.username || "administrador"}</p>
