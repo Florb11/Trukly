@@ -58,6 +58,8 @@
 .auth-link-button:hover { color: #0f6c9e; text-decoration: underline; }
 .auth-link-button:focus-visible, .auth-switch a:focus-visible { outline: 2px solid #1683bd; outline-offset: 4px; }
 .auth-submit { width: 100%; margin-top: 5px; }
+.auth-submit.landing-pill-button { background-color: #0b79b0; border-color: #0b79b0; color: #fff; box-shadow: 0 8px 18px #0b79b026; }
+.auth-submit.landing-pill-button:hover, .auth-submit.landing-pill-button:focus-visible { background-color: #08618e; border-color: #08618e; color: #fff; box-shadow: 0 15px 24px #0b79b03d; }
 .auth-reset-form { display: grid; gap: 16px; margin-top: 20px; padding: 18px; border: 1px solid #e0eaf2; border-radius: 12px; background: #f7fafc; }
 .auth-divider { display: flex; align-items: center; gap: 12px; color: #8192a0; font-size: 13px; margin: 22px 0; }
 .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: #e5edf3; }

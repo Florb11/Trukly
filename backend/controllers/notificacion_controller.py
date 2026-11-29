@@ -4,7 +4,8 @@ from utils.texto_personal import texto_personal
 from services.admin_notificacion_service import AdminNotificacionService
 from services.avisos_licencias_service import generar_aviso_licencia
 from services.notificacion_service import mensaje_reporte_asignado
-from flask import g, jsonify
+from flask import g, jsonify, request
+from services.notificaciones_consulta import consulta_usuario, listar_pagina, ordenar, resumen_usuario, sin_leer
 
 from db_instance import db
 from models.camion_model import CamionModel
@@ -81,6 +82,7 @@ class NotificacionController:
         datos = notificacion.to_dict()
         datos["Usuario_idUsuario"] = datos.pop("id_usuario")
         datos["usuario_destino"] = None
+        datos["fecha_iso"] = notificacion_model.fecha_hora.isoformat(timespec="seconds") if notificacion_model.fecha_hora else None
         datos["accion_url"] = AdminNotificacionService.enlace(notificacion_model.tipo) if usuario_model and usuario_model.rol == "admin" else None
 
         if usuario_model is not None:
@@ -134,16 +136,52 @@ class NotificacionController:
             except Exception:
                 # El fallo del recordatorio no debe impedir leer otros avisos.
                 logger.exception("No se pudo revisar el vencimiento de licencia")
-        notificaciones = (
-            NotificacionModel.query
-            .filter_by(Usuario_idUsuario=id_usuario)
-            .order_by(NotificacionModel.fecha_hora.desc())
-            .all()
-        )
+        if "pagina" in request.args or "por_pagina" in request.args:
+            try:
+                notificaciones, paginacion = listar_pagina(id_usuario, request.args)
+            except ValueError as error:
+                return jsonify({"mensaje": str(error)}), 400
+            return jsonify({
+                "notificaciones": NotificacionController.convertir_notificaciones(notificaciones),
+                "paginacion": paginacion,
+            }), 200
+
+        # Conserva la respuesta completa de los clientes que todavía no solicitan páginas.
+        notificaciones = ordenar(consulta_usuario(id_usuario)).all()
 
         return jsonify({
             "notificaciones": NotificacionController.convertir_notificaciones(notificaciones)
         }), 200
+
+    @staticmethod
+    @usuario_required
+    def obtener_resumen():
+        usuario = g.usuario_actual
+        if usuario.rol == Usuario.ROL_CHOFER:
+            try:
+                generar_aviso_licencia(usuario.id_usuario)
+            except Exception:
+                logger.exception("No se pudo revisar el vencimiento de licencia")
+        consulta = consulta_usuario(usuario.id_usuario)
+        ultima = ordenar(consulta.filter(sin_leer())).first() or ordenar(consulta).first()
+        return jsonify({
+            "resumen": resumen_usuario(usuario.id_usuario),
+            "ultima_notificacion": NotificacionController.convertir_notificaciones([ultima])[0] if ultima else None,
+        }), 200
+
+    @staticmethod
+    @usuario_required
+    def marcar_todas_como_leidas():
+        try:
+            cantidad = consulta_usuario(g.usuario_actual.id_usuario).filter(sin_leer()).update(
+                {NotificacionModel.leida: True}, synchronize_session="fetch"
+            )
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            logger.exception("No se pudieron marcar las notificaciones como leídas")
+            return jsonify({"mensaje": "No se pudieron marcar las notificaciones como leídas."}), 500
+        return jsonify({"mensaje": "Tus notificaciones se marcaron como leídas.", "actualizadas": cantidad}), 200
 
     @staticmethod
     @usuario_required

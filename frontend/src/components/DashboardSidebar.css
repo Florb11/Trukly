@@ -142,13 +142,19 @@
   justify-content: center;
   flex: 0 0 auto;
   border-radius: 999px;
-  color: #06111f;
-  background: #facc15;
-  box-shadow: 0 8px 18px rgba(250, 204, 21, 0.28);
+  color: #ffffff;
+  background: #dc2626;
+  box-shadow: none;
   font-size: 11px;
   font-weight: 800;
   line-height: 1;
   padding: 0 6px;
+}
+
+.app-shell--dashboard .sidebar .sidebar__notification-badge {
+  background: #dc2626;
+  color: #fff;
+  box-shadow: none;
 }
 
 .sidebar__item-indicator {

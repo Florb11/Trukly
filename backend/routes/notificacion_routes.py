@@ -15,6 +15,16 @@ def ruta_listar_mis_notificaciones():
     return NotificacionController.listar_mis_notificaciones()
 
 
+@notificacion_routes.route("/api/notificaciones/resumen", methods=["GET"])
+def ruta_resumen_notificaciones():
+    return NotificacionController.obtener_resumen()
+
+
+@notificacion_routes.route("/api/notificaciones/leidas", methods=["PUT"])
+def ruta_marcar_todas_como_leidas():
+    return NotificacionController.marcar_todas_como_leidas()
+
+
 @notificacion_routes.route("/api/notificaciones/<int:id_notificacion>/leida", methods=["PUT"])
 def ruta_marcar_como_leida(id_notificacion):
     return NotificacionController.marcar_como_leida(id_notificacion)
