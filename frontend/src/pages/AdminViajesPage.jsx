@@ -1,3 +1,4 @@
+import AdminViajesDialog from "../components/AdminViajesDialog";
 import DashboardAction from "../components/DashboardAction";
 import MetricCard from "../components/MetricCard";
 import StatusBadge from "../components/StatusBadge";
@@ -309,14 +310,8 @@ function AdminViajesPage() {
         )}
       </article>
 
-      {viajeDetalle && (
-        <div className="admin-viajes-modal-backdrop">
-          <div className="admin-viajes-modal">
-            <div className="admin-viajes-modal__header">
-              <h2>Detalle del viaje #{viajeDetalle.id_viaje}</h2>
-              <DashboardAction action="close" variant="primary" type="button" onClick={cerrarModales}>Cerrar</DashboardAction>
-            </div>
-
+      {viajeDetalle && <AdminViajesDialog id="admin-trip-detail" title={`Viaje #${viajeDetalle.id_viaje}`} kicker="Detalle de operación" onClose={cerrarModales}
+        footer={<DashboardAction action="close" variant="secondary" type="button" onClick={cerrarModales}>Cerrar</DashboardAction>}>
             <div className="admin-viajes-detail-grid">
               <div>
                 <span>
@@ -379,27 +374,9 @@ function AdminViajesPage() {
               <p>{viajeDetalle.observaciones || "Sin observaciones"}</p>
             </div>
 
-            <div className="admin-viajes-modal__footer">
-              <DashboardAction action="close" variant="secondary"
-                type="button"
-                className="admin-viajes-btn admin-viajes-btn--secondary"
-                onClick={cerrarModales}
-              >
-                Cerrar
-              </DashboardAction>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {viajeCancelar && (
-        <div className="admin-viajes-modal-backdrop">
-          <div className="admin-viajes-modal">
-            <div className="admin-viajes-modal__header">
-              <h2>Cancelar viaje #{viajeCancelar.id_viaje}</h2>
-              <DashboardAction action="close" variant="primary" type="button" disabled={guardando} onClick={cerrarModales}>Cerrar</DashboardAction>
-            </div>
-
+      </AdminViajesDialog>}
+      {viajeCancelar && <AdminViajesDialog id="admin-trip-cancel" title={`Cancelar viaje #${viajeCancelar.id_viaje}`} kicker="Cancelar operación" onClose={cerrarModales} busy={guardando} suspended={Boolean(confirmacionCancelacion)}
+        footer={<><DashboardAction action="back" variant="secondary" type="button" onClick={cerrarModales} disabled={guardando}>Volver</DashboardAction><DashboardAction action="cancel" variant="danger" type="button" onClick={prepararCancelacion} disabled={guardando}>{guardando ? "Cancelando..." : "Continuar"}</DashboardAction></>}>
             <FormMessage variant="warning" announce={false}>
               Esta acción cambiará el estado del viaje a cancelado. Ingresá el
               motivo para dejarlo registrado en observaciones.
@@ -419,28 +396,7 @@ function AdminViajesPage() {
               />
             </label>
 
-            <div className="admin-viajes-modal__footer">
-              <DashboardAction action="back" variant="secondary"
-                type="button"
-                className="admin-viajes-btn admin-viajes-btn--secondary"
-                onClick={cerrarModales}
-                disabled={guardando}
-              >
-                Volver
-              </DashboardAction>
-
-              <DashboardAction action="cancel" variant="danger"
-                type="button"
-                className="admin-viajes-btn admin-viajes-btn--cancel"
-                onClick={prepararCancelacion}
-                disabled={guardando}
-              >
-                {guardando ? "Cancelando..." : "Continuar"}
-              </DashboardAction>
-            </div>
-          </div>
-        </div>
-      )}
+      </AdminViajesDialog>}
       {confirmacionCancelacion && <ConfirmarAccionModal
         titulo={`Cancelar viaje #${confirmacionCancelacion.viaje.id_viaje}`}
         textoConfirmar="Sí, cancelar viaje"
