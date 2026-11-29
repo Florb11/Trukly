@@ -1,0 +1,79 @@
+.landing-section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  color: #087bb6;
+  font-size: clamp(1.2rem, 1.8vw, 1.6rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.landing-section-label::before {
+  content: "";
+  flex: 0 0 24px;
+  height: 3px;
+  border-radius: 3px;
+  background: currentColor;
+}
+
+.landing-section-label--light { color: #8edfff; }
+
+/* Button interaction adapted from cssbuttons-io on Uiverse (MIT).
+   Full attribution and license: frontend/THIRD_PARTY_NOTICES.md. */
+.landing-pill-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 17px 27px;
+  border: 1px solid transparent;
+  border-radius: 45px;
+  background-color: #e4f5ff;
+  color: #0a4567;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 15px #00000024;
+  transition: transform .3s ease, box-shadow .3s ease,
+    background-color .3s ease, color .3s ease, border-color .3s ease;
+}
+
+.landing-pill-button--outline {
+  background-color: #75d5ff12;
+  border-color: #85d6fc73;
+  color: #d4efff;
+}
+
+.landing-pill-button:hover,
+.landing-pill-button:focus-visible {
+  background-color: #38bdf8;
+  border-color: #38bdf8;
+  color: #062238;
+  box-shadow: 0 15px 24px #38bdf859;
+  transform: translateY(-7px);
+}
+
+.landing-pill-button:active { transform: translateY(-1px); }
+.landing-pill-button:focus-visible { outline: 2px solid #1683bd; outline-offset: 5px; }
+.hero-actions .landing-pill-button:focus-visible { outline-color: #b8eaff; }
+.landing-pill-button:disabled { opacity: .65; cursor: wait; transform: none; box-shadow: none; }
+
+@media (max-width: 1100px) {
+  .hero-actions .landing-pill-button { padding-inline: 20px; letter-spacing: 1px; }
+}
+
+@media (max-width: 620px) {
+  .hero-actions .landing-pill-button { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-pill-button { transition: none; }
+  .landing-pill-button:hover, .landing-pill-button:focus-visible { transform: none; }
+}

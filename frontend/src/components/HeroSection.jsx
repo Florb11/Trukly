@@ -1,4 +1,5 @@
 import "./HeroSection.css";
+import "./LandingUI.css";
 import HeroDashboardPreview from "./HeroDashboardPreview";
 
 function HeroSection() {
@@ -20,10 +21,10 @@ function HeroSection() {
           </p>
 
           <div className="hero-actions">
-            <a href="/registro" className="hero-primary">
+            <a href="/registro" className="hero-primary landing-pill-button">
               Crear cuenta
             </a>
-            <a href="#contacto" className="hero-secondary">
+            <a href="#contacto" className="hero-secondary landing-pill-button landing-pill-button--outline">
               Hablar con el equipo
             </a>
           </div>

@@ -1,5 +1,20 @@
 import { useState } from "react";
 import "./ContactSection.css";
+import "./LandingUI.css";
+
+function ContactInput({ as: Element = "input", ...props }) {
+  const handlePointerMove = (event) => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--input-x", `${event.clientX - bounds.left}px`);
+    event.currentTarget.style.setProperty("--input-y", `${event.clientY - bounds.top}px`);
+  };
+
+  return (
+    <span className="contact-input-shell" onPointerMove={handlePointerMove}>
+      <Element {...props} />
+    </span>
+  );
+}
 
 function ContactSection() {
   const [formulario, setFormulario] = useState({
@@ -60,7 +75,7 @@ function ContactSection() {
   return (
     <section id="contacto" className="contact-section">
       <div className="contact-info">
-        <span>Contacto</span>
+        <span className="landing-section-label">Contacto</span>
         <h2>¿Querés conocer más sobre Trukly?</h2>
         <p>
           Dejanos tus datos y nos comunicamos para contarte cómo la plataforma
@@ -74,28 +89,34 @@ function ContactSection() {
         </ul>
       </div>
 
-      <form className="contact-form" onSubmit={handleSubmit}>
+      <form className="contact-form" onSubmit={handleSubmit} aria-busy={enviando}>
+        <div className="contact-form-heading">
+          <h3>Hablemos de tu flota</h3>
+          <p>Contanos qué necesita tu equipo y encontremos el plan para vos.</p>
+        </div>
         <div className="contact-row">
           <label>
             <span>Nombre</span>
-            <input
+            <ContactInput
               type="text"
               name="nombre"
               value={formulario.nombre}
               onChange={handleChange}
-              placeholder="Florencia"
+              placeholder="Tu nombre"
+              autoComplete="given-name"
               maxLength={60}
               required
             />
           </label>
           <label>
             <span>Apellido</span>
-            <input
+            <ContactInput
               type="text"
               name="apellido"
               value={formulario.apellido}
               onChange={handleChange}
-              placeholder="Bergman"
+              placeholder="Tu apellido"
+              autoComplete="family-name"
               maxLength={60}
               required
             />
@@ -104,30 +125,33 @@ function ContactSection() {
 
         <label>
           <span>Correo electrónico</span>
-          <input
+          <ContactInput
             type="email"
             name="email"
             value={formulario.email}
             onChange={handleChange}
             placeholder="nombre@empresa.com"
+            autoComplete="email"
             maxLength={120}
             required
           />
         </label>
         <label>
           <span>Empresa</span>
-          <input
+          <ContactInput
             type="text"
             name="empresa"
             value={formulario.empresa}
             onChange={handleChange}
             placeholder="Nombre de la empresa"
+            autoComplete="organization"
             maxLength={100}
           />
         </label>
         <label>
           <span>Mensaje</span>
-          <textarea
+          <ContactInput
+            as="textarea"
             name="mensaje"
             value={formulario.mensaje}
             onChange={handleChange}
@@ -135,14 +159,14 @@ function ContactSection() {
             rows="4"
             maxLength={800}
             required
-          ></textarea>
+          />
         </label>
 
-        <button type="submit" disabled={enviando}>
+        <button type="submit" className="landing-pill-button contact-submit" disabled={enviando}>
           {enviando ? "Enviando..." : "Enviar consulta"}
         </button>
         {respuesta.texto && (
-          <p className={`contact-message ${respuesta.tipo}`}>
+          <p className={`contact-message ${respuesta.tipo}`} role={respuesta.tipo === "error" ? "alert" : "status"}>
             {respuesta.texto}
           </p>
         )}

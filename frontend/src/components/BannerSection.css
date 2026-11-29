@@ -18,17 +18,11 @@
   justify-self: end;
 }
 
-.banner-copy span {
-  color: #9be7ff;
-  text-transform: uppercase;
-  font-weight: 700;
-  font-size: 13px;
-}
-
 .banner-copy h2 {
   font-size: 39px;
   line-height: 1.13;
-  margin: 14px 0 18px;
+  font-weight: 700;
+  margin: 0 0 18px;
 }
 
 .banner-copy p {

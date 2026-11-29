@@ -1,25 +1,43 @@
-import { FaArrowRight, FaCrown } from "react-icons/fa";
+import { FiCheck, FiUsers } from "react-icons/fi";
 import "./PlansSection.css";
+import "./LandingUI.css";
 
 const plans = [
   {
     name: "Básico",
-    description: "Lo esencial para ordenar viajes, choferes y camiones en un solo lugar.",
-    audience: "Para equipos que están empezando",
+    users: "Hasta 5 usuarios",
+    price: "$66.000",
+    description: "El primer paso para organizar tu equipo y poner tu operación en marcha.",
     className: "basic",
   },
   {
-    name: "Pro",
-    description: "Más seguimiento para quienes coordinan rutas y reportes todos los días.",
-    audience: "Para operaciones en crecimiento",
-    className: "pro",
+    name: "Estándar",
+    users: "Hasta 10 usuarios",
+    price: "$131.000",
+    description: "Más lugar para conectar a tu equipo y acompañar el crecimiento de tu flota.",
+    className: "standard",
   },
   {
-    name: "Premium",
-    description: "Una mirada más completa para trabajar con varios equipos y una flota mayor.",
-    audience: "Para operaciones de mayor escala",
-    className: "premium",
+    name: "Avanzado",
+    users: "Hasta 30 usuarios",
+    price: "$391.000",
+    description: "Toda tu operación conectada, con espacio para un equipo más grande.",
+    className: "advanced",
   },
+  {
+    name: "A medida",
+    users: "Más de 30 usuarios",
+    price: "Conversemos",
+    description: "Una propuesta pensada para la escala y las necesidades de tu empresa.",
+    className: "custom",
+  },
+];
+
+const includedFeatures = [
+  "Gestión de viajes y flota",
+  "Choferes y operadores",
+  "Reportes de fallas",
+  "Accesos por rol",
 ];
 
 function PlansSection() {
@@ -27,36 +45,34 @@ function PlansSection() {
     <section id="planes" className="plans-section" aria-labelledby="plans-title">
       <div className="plans-section__inner">
         <div className="plans-section__intro">
-          <span>Planes</span>
+          <span className="landing-section-label">Planes</span>
           <h2 id="plans-title">Una opción para cada etapa de tu operación.</h2>
-          <p>Planes orientativos para mostrar cómo Trukly puede acompañar a distintos equipos.</p>
+          <p>Elegí el plan según el tamaño de tu equipo. La misma operación conectada, con espacio para crecer.</p>
         </div>
 
         <div className="plans-section__grid">
           {plans.map((plan) => (
             <article className={`plans-card plans-card--${plan.className}`} key={plan.name}>
-              <div className="plans-card__top">
-                <span className="plans-card__audience">{plan.audience}</span>
-                {plan.className === "premium" && <FaCrown className="plans-card__crown" aria-label="Premium" />}
+              <div className="plans-card__heading">
+                <h3>{plan.name}</h3>
+                <span className="plans-card__capacity"><FiUsers aria-hidden="true" />{plan.users}</span>
               </div>
-              <h3>{plan.name}</h3>
-              <p>{plan.description}</p>
-              <a href="#contacto" className="plans-card__link">
-                Consultar plan <FaArrowRight aria-hidden="true" />
+              <div className="plans-card__pricing">
+                <strong>{plan.price}</strong>
+                <span>{plan.className === "custom" ? "Propuesta personalizada" : "Abono por empresa"}</span>
+              </div>
+              <p className="plans-card__description">{plan.description}</p>
+              <div className="plans-card__divider" aria-hidden="true" />
+              <ul className="plans-card__features">
+                {includedFeatures.map((feature) => (
+                  <li key={feature}><span><FiCheck aria-hidden="true" /></span>{feature}</li>
+                ))}
+              </ul>
+              <a href="#contacto" className="plans-card__link" aria-label={`Contactar por el plan ${plan.name}`}>
+                {plan.className === "custom" ? "Contactar" : "Consultar plan"}
               </a>
             </article>
           ))}
-        </div>
-
-        <div className="plans-custom">
-          <div>
-            <span>¿Necesitás algo distinto?</span>
-            <h3>Planes personalizados</h3>
-            <p>Contanos cómo trabaja tu equipo y conversemos sobre una propuesta a medida.</p>
-          </div>
-          <a href="#contacto">
-            Contactanos <FaArrowRight aria-hidden="true" />
-          </a>
         </div>
       </div>
     </section>
