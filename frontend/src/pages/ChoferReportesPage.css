@@ -1,9 +1,4 @@
 
-.app-shell--chofer .dashboard-topbar,
-.app-shell--chofer .dashboard-topbar * {
-  color: #111827;
-}
-
 .app-shell--chofer .dashboard-menu-btn {
   background-color: rgba(255, 255, 255, 0.15);
   color: #ffffff;

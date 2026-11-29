@@ -43,10 +43,10 @@ class CentroNotificacionesTest(unittest.TestCase):
                 db.session.add(NotificacionModel(id_notificacion=usuario * 100 + numero, Usuario_idUsuario=usuario, titulo=f"Viaje {numero}", mensaje="Revisar frenos" if numero % 5 == 0 else "Actualización de viaje", leida=numero % 3 == 0, fecha_hora=datetime(2026, 11, 29, 10, numero // 2), tipo="viaje_asignado"))
         db.session.commit()
 
-    def llamar(self, metodo="listar_mis_notificaciones", query="", usuario=1, http="GET"):
+    def llamar(self, metodo="listar_mis_notificaciones", query="", usuario=1, http="GET", **kwargs):
         with self.app.test_request_context(f"/api/notificaciones{query}", method=http):
             g.usuario_actual = db.session.get(UsuarioModel, usuario)
-            response, status = getattr(NotificacionController, metodo).__wrapped__()
+            response, status = getattr(NotificacionController, metodo).__wrapped__(**kwargs)
             return response.get_json(), status
 
     def test_paginacion_aisla_destinatarios_en_los_cuatro_roles(self):
@@ -127,6 +127,53 @@ class CentroNotificacionesTest(unittest.TestCase):
         with self.app.test_client() as client:
             self.assertEqual(client.get("/api/notificaciones/resumen").status_code, 401)
             self.assertEqual(client.put("/api/notificaciones/leidas").status_code, 401)
+            self.assertEqual(client.delete("/api/notificaciones/101").status_code, 401)
+            self.assertEqual(client.put("/api/notificaciones/101/restaurar").status_code, 401)
+
+    def test_eliminar_y_deshacer_en_los_cuatro_roles(self):
+        for usuario in range(1, 5):
+            with self.subTest(usuario=usuario):
+                id_aviso = usuario * 100 + 1
+                datos, status = self.llamar("eliminar", usuario=usuario, http="DELETE", id_notificacion=id_aviso)
+                self.assertEqual(status, 200)
+                self.assertEqual(datos["resumen"], {"total": 22, "sin_leer": 15, "leidas": 7})
+                registro = db.session.get(NotificacionModel, id_aviso)
+                self.assertIsNotNone(registro.eliminada_en)
+                fecha_eliminacion = registro.eliminada_en
+                self.llamar("eliminar", usuario=usuario, http="DELETE", id_notificacion=id_aviso)
+                self.assertEqual(registro.eliminada_en, fecha_eliminacion)
+                lista, _ = self.llamar(usuario=usuario)
+                self.assertNotIn(id_aviso, [item["id_notificacion"] for item in lista["notificaciones"]])
+                pagina, _ = self.llamar(query="?pagina=1", usuario=usuario)
+                self.assertEqual(pagina["paginacion"]["total"], 22)
+                restaurado, status = self.llamar("restaurar", usuario=usuario, http="PUT", id_notificacion=id_aviso)
+                self.assertEqual(status, 200)
+                self.assertEqual(restaurado["resumen"], {"total": 23, "sin_leer": 16, "leidas": 7})
+                self.assertIsNone(registro.eliminada_en)
+                self.assertEqual(registro.tipo, "viaje_asignado")
+
+    def test_no_se_pueden_eliminar_ni_restaurar_avisos_de_otras_personas(self):
+        for usuario in range(1, 5):
+            for metodo, http in [("eliminar", "DELETE"), ("restaurar", "PUT")]:
+                _, status = self.llamar(metodo, usuario=usuario, http=http, id_notificacion=(usuario % 4 + 1) * 100 + 1)
+                self.assertEqual(status, 404)
+        self.assertEqual(NotificacionModel.query.filter(NotificacionModel.eliminada_en.is_not(None)).count(), 0)
+        _, status = self.llamar("eliminar", http="DELETE", id_notificacion=99999)
+        self.assertEqual(status, 404)
+
+    def test_marcar_todas_ignora_los_avisos_eliminados(self):
+        self.llamar("eliminar", http="DELETE", id_notificacion=101)
+        datos, status = self.llamar("marcar_todas_como_leidas", http="PUT")
+        self.assertEqual((status, datos["actualizadas"]), (200, 15))
+        self.assertFalse(db.session.get(NotificacionModel, 101).leida)
+        restaurado, _ = self.llamar("restaurar", http="PUT", id_notificacion=101)
+        self.assertEqual(restaurado["resumen"]["sin_leer"], 1)
+
+    def test_fallo_al_eliminar_no_oculta_el_aviso(self):
+        with patch.object(db.session, "commit", side_effect=RuntimeError("fallo simulado")):
+            _, status = self.llamar("eliminar", http="DELETE", id_notificacion=101)
+        self.assertEqual(status, 500)
+        self.assertIsNone(db.session.get(NotificacionModel, 101).eliminada_en)
 
 
 if __name__ == "__main__":

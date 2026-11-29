@@ -1,4 +1,5 @@
 import { notificationDate } from "./notifications.js";
+import { notificationError, readNotifications } from "./notificationRequests.js";
 
 function checkResult(result, message) {
   if (!result) return null;
@@ -44,18 +45,33 @@ function historyPage(items, params) {
 }
 
 // Mantiene operativo el centro si el frontend se publica antes que el backend.
-export function createNotificationsApi(request, apiBase) {
+export function createNotificationsApi(request, apiBase, retryOptions) {
   const base = `${apiBase}/api/notificaciones`;
   let legacy = false;
+  let pendingReads = 0;
+  const read = async (url, options) => {
+    pendingReads++;
+    try { return await readNotifications(request, url, options, retryOptions); }
+    finally { pendingReads--; }
+  };
+  const write = async (url, options) => {
+    try { return await request(url, options); }
+    catch (error) { throw notificationError(error); }
+  };
+  const mutate = async (url, method, message) => {
+    return checkResult(await write(url, { method }), message);
+  };
   const getHistory = async (options) => {
-    const data = checkResult(await request(base, options), "No se pudieron cargar tus notificaciones.");
+    const data = checkResult(await read(base, options), "No se pudieron cargar tus notificaciones.");
     return data ? readHistory(data) : null;
   };
 
   return {
+    get isReading() { return pendingReads > 0; },
+
     async getSummary(options) {
       if (!legacy) {
-        const result = await request(`${base}/resumen`, options);
+        const result = await read(`${base}/resumen`, options);
         if (!result) return null;
         if (result.respuesta.status !== 404) {
           const data = checkResult(result, "No se pudieron consultar los contadores de notificaciones.");
@@ -76,16 +92,28 @@ export function createNotificationsApi(request, apiBase) {
         const items = await getHistory(options);
         return items ? historyPage(items, params) : null;
       }
-      const data = checkResult(await request(`${base}?${new URLSearchParams(params)}`, options), "No se pudieron cargar tus notificaciones.");
+      const data = checkResult(await read(`${base}?${new URLSearchParams(params)}`, options), "No se pudieron cargar tus notificaciones.");
       if (!data) return null;
       if (data.paginacion) return data;
       legacy = true;
       return historyPage(readHistory(data), params);
     },
 
+    markRead(id) {
+      return mutate(`${base}/${id}/leida`, "PUT", "No se pudo marcar el aviso como leído.");
+    },
+
+    remove(id) {
+      return mutate(`${base}/${id}`, "DELETE", "No se pudo eliminar el aviso. Volvé a intentarlo.");
+    },
+
+    restore(id) {
+      return mutate(`${base}/${id}/restaurar`, "PUT", "No se pudo restaurar el aviso. Volvé a intentarlo.");
+    },
+
     async markAllRead() {
       if (!legacy) {
-        const result = await request(`${base}/leidas`, { method: "PUT" });
+        const result = await write(`${base}/leidas`, { method: "PUT" });
         if (!result || result.respuesta.status !== 404) return checkResult(result, "No se pudieron marcar tus avisos como leídos.");
         legacy = true;
       }
@@ -94,7 +122,7 @@ export function createNotificationsApi(request, apiBase) {
       const unread = items.filter((item) => !item.leida);
       for (let index = 0; index < unread.length; index += 4) {
         const results = await Promise.allSettled(unread.slice(index, index + 4).map(async (item) =>
-          checkResult(await request(`${base}/${item.id_notificacion}/leida`, { method: "PUT" }), "No se pudo marcar un aviso como leído.")));
+          checkResult(await write(`${base}/${item.id_notificacion}/leida`, { method: "PUT" }), "No se pudo marcar un aviso como leído.")));
         if (results.some((result) => result.status === "rejected")) {
           throw new Error("Algunos avisos no se pudieron marcar como leídos. Actualizamos el historial; podés volver a intentarlo.");
         }

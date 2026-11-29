@@ -14,6 +14,7 @@ export function NotificationsProvider({ children, request = fetchConToken, apiBa
   const [revision, setRevision] = useState(0);
   const [ocupados, setOcupados] = useState(new Set());
   const [marcandoTodas, setMarcandoTodas] = useState(false);
+  const [ultimaEliminada, setUltimaEliminada] = useState(null);
   const peticion = useRef(null);
   const acciones = useRef(new Set());
   const todasEnCurso = useRef(false);
@@ -22,6 +23,7 @@ export function NotificationsProvider({ children, request = fetchConToken, apiBa
     peticion.current?.abort();
     const controller = new AbortController();
     peticion.current = controller;
+    setError("");
     try {
       const data = await api.getSummary({ signal: controller.signal });
       if (!data || controller.signal.aborted) return;
@@ -42,7 +44,7 @@ export function NotificationsProvider({ children, request = fetchConToken, apiBa
 
   useEffect(() => {
     const inicio = window.setTimeout(cargarResumen, 0);
-    const refrescarVisible = () => { if (!document.hidden) actualizar(); };
+    const refrescarVisible = () => { if (!document.hidden && !api.isReading) actualizar(); };
     const intervalo = window.setInterval(refrescarVisible, 30000);
     window.addEventListener("focus", refrescarVisible);
     window.addEventListener("notificacionesActualizadas", actualizar);
@@ -53,23 +55,44 @@ export function NotificationsProvider({ children, request = fetchConToken, apiBa
       window.removeEventListener("notificacionesActualizadas", actualizar);
       peticion.current?.abort();
     };
-  }, [actualizar, cargarResumen]);
+  }, [actualizar, cargarResumen, api]);
 
-  const marcarComoLeida = useCallback(async (id) => {
+  const ejecutarAccion = useCallback(async (id, accion) => {
     if (todasEnCurso.current || acciones.current.has(id)) return null;
     acciones.current.add(id);
     setOcupados(new Set(acciones.current));
     try {
-      const resultado = await request(`${apiBase}/api/notificaciones/${id}/leida`, { method: "PUT" });
-      if (!resultado) return null;
-      if (!resultado.respuesta.ok) throw new Error(resultado.data.mensaje || "No se pudo marcar el aviso como leído.");
-      window.dispatchEvent(new Event("notificacionesActualizadas"));
-      return resultado.data;
+      return await accion();
     } finally {
+      window.dispatchEvent(new Event("notificacionesActualizadas"));
       acciones.current.delete(id);
       setOcupados(new Set(acciones.current));
     }
-  }, [request, apiBase]);
+  }, []);
+
+  const marcarComoLeida = useCallback((id) => ejecutarAccion(id, () => api.markRead(id)), [api, ejecutarAccion]);
+
+  const eliminarNotificacion = useCallback(async (item) => {
+    const data = await ejecutarAccion(item.id_notificacion, () => api.remove(item.id_notificacion));
+    if (data) {
+      if (data.resumen) setResumen(data.resumen);
+      setUltimaEliminada({ id: item.id_notificacion, titulo: item.titulo });
+    }
+    return data;
+  }, [api, ejecutarAccion]);
+
+  const restaurarNotificacion = useCallback(async () => {
+    if (!ultimaEliminada) return null;
+    const id = ultimaEliminada.id;
+    const data = await ejecutarAccion(id, () => api.restore(id));
+    if (data) {
+      if (data.resumen) setResumen(data.resumen);
+      setUltimaEliminada((actual) => actual?.id === id ? null : actual);
+    }
+    return data;
+  }, [api, ejecutarAccion, ultimaEliminada]);
+
+  const cerrarAvisoEliminacion = useCallback(() => setUltimaEliminada(null), []);
 
   const marcarTodasComoLeidas = useCallback(async () => {
     if (todasEnCurso.current || acciones.current.size) return null;
@@ -87,8 +110,10 @@ export function NotificationsProvider({ children, request = fetchConToken, apiBa
   const value = useMemo(() => ({
     resumen, ultimaNotificacion, cargando, error, revision, ocupados, marcandoTodas,
     actualizar, marcarComoLeida, marcarTodasComoLeidas, api,
+    ultimaEliminada, eliminarNotificacion, restaurarNotificacion, cerrarAvisoEliminacion,
   }), [resumen, ultimaNotificacion, cargando, error, revision, ocupados, marcandoTodas,
-    actualizar, marcarComoLeida, marcarTodasComoLeidas, api]);
+    actualizar, marcarComoLeida, marcarTodasComoLeidas, api,
+    ultimaEliminada, eliminarNotificacion, restaurarNotificacion, cerrarAvisoEliminacion]);
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;
 }

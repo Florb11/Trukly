@@ -190,6 +190,7 @@ CREATE TABLE `notificacion` (
   `leida`            TINYINT(1)   DEFAULT 0,
   `fecha_hora`       DATETIME     NOT NULL,
   `tipo`             VARCHAR(45)  DEFAULT NULL,
+  `eliminada_en`     DATETIME     DEFAULT NULL,
   PRIMARY KEY (`id_notificacion`),
   KEY `fk_Notificacion_Usuario` (`Usuario_idUsuario`),
   CONSTRAINT `fk_Notificacion_Usuario`

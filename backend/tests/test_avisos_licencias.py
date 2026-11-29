@@ -1,5 +1,5 @@
 import unittest
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from unittest.mock import patch
 from flask_jwt_extended import JWTManager, create_access_token
 from routes.notificacion_routes import notificacion_routes
@@ -76,6 +76,14 @@ class AvisosLicenciasTest(unittest.TestCase):
             NotificacionModel.query.update({"leida": True})
             db.session.commit()
         self.assertEqual(NotificacionModel.query.count(), 4)
+
+    def test_no_regenera_inmediatamente_un_recordatorio_eliminado(self):
+        self.assertEqual(generar_aviso_licencia(1, self.HOY), 1)
+        aviso = NotificacionModel.query.one()
+        aviso.eliminada_en = datetime(2026, 11, 5, 12)
+        db.session.commit()
+        self.assertEqual(generar_aviso_licencia(1, self.HOY), 0)
+        self.assertEqual(NotificacionModel.query.count(), 1)
 
     def test_recupera_solo_etapa_actual_si_no_corrio_antes(self):
         self.chofer.vencimientoLicencia = self.HOY + timedelta(days=20)

@@ -1354,9 +1354,9 @@
   background: var(--ui-success-soft);
 }
 
-.app-shell--dashboard[data-theme="dark"] .dashboard-topbar .dashboard-theme-toggle svg {
+.app-shell--dashboard[data-theme="dark"] .dashboard-topbar :is(.nc-bell, .dashboard-theme-toggle),
+.app-shell--dashboard[data-theme="dark"] .dashboard-topbar :is(.nc-bell, .dashboard-theme-toggle) > svg {
   color: #ffffff !important;
-  fill: currentColor;
 }
 
 /* Encabezados, filtros y tablas del operador, también al pasar el cursor. */

@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FiBell, FiCheck, FiChevronDown, FiExternalLink, FiShield, FiTool, FiTruck } from "react-icons/fi";
+import { FiBell, FiCheck, FiCheckCircle, FiChevronDown, FiExternalLink, FiShield, FiTool, FiTrash2, FiTruck } from "react-icons/fi";
 import { notificationCategory, notificationTime } from "../../utils/notifications";
 
 const icons = { Viajes: FiTruck, Reportes: FiTool, Licencia: FiShield, Sistema: FiBell };
 
-function NotificationRow({ item, onRead, busy = false, compact = false, onNavigate }) {
+function NotificationRow({ item, onRead, onDelete, busy = false, compact = false, onNavigate }) {
   const [expanded, setExpanded] = useState(false);
   const category = notificationCategory(item.tipo);
   const Icon = icons[category];
@@ -26,7 +26,8 @@ function NotificationRow({ item, onRead, busy = false, compact = false, onNaviga
         <div className="nc-row__meta">
           <span>{category}</span><span aria-hidden="true">·</span>
           <time dateTime={item.fecha_iso || undefined} title={item.fecha_hora || ""}>{notificationTime(item)}</time>
-          {item.leida && <span className="nc-row__read-label"><FiCheck aria-hidden="true" />Leída</span>}
+          {item.leida ? <span className="nc-row__read-label"><FiCheckCircle aria-hidden="true" />Leída</span>
+            : <span className="nc-row__unread-label">Sin leer</span>}
         </div>
         {expanded && (
           <div className="nc-row__detail" id={`notification-detail-${compact ? "preview-" : ""}${item.id_notificacion}`}>
@@ -35,12 +36,16 @@ function NotificationRow({ item, onRead, busy = false, compact = false, onNaviga
           </div>
         )}
       </div>
+      <div className="nc-row__actions">
       {!item.leida && (
         <button type="button" className="nc-icon-button nc-row__read" onClick={() => onRead(item)} disabled={busy}
           aria-label={`Marcar como leída: ${item.titulo}`} title="Marcar como leída">
           <FiCheck aria-hidden="true" />
         </button>
       )}
+      <button type="button" className="nc-icon-button nc-row__delete" onClick={() => onDelete(item)} disabled={busy}
+        aria-label={`Eliminar notificación: ${item.titulo}`} title="Eliminar notificación"><FiTrash2 aria-hidden="true" /></button>
+      </div>
     </li>
   );
 }

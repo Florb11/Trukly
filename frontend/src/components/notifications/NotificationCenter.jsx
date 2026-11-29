@@ -6,6 +6,8 @@ import { useNotifications } from "../../context/NotificationsContext";
 import useNotificationsList from "../../hooks/useNotificationsList";
 import { notificationsPath } from "../../utils/notifications";
 import NotificationRow from "./NotificationRow";
+import NotificationUndo from "./NotificationUndo";
+import NotificationLoading from "./NotificationLoading";
 import FormMessage from "../FormMessage";
 import "./NotificationCenter.css";
 
@@ -20,7 +22,7 @@ function NotificationCenter({ theme = "light" }) {
   const closeRef = useRef(null);
   const filterRef = useRef(null);
   const panelId = useId();
-  const { resumen, error: summaryError, ocupados, marcandoTodas, marcarComoLeida, marcarTodasComoLeidas } = useNotifications();
+  const { resumen, error: summaryError, ocupados, marcandoTodas, marcarComoLeida, marcarTodasComoLeidas, eliminarNotificacion, ultimaEliminada, actualizar } = useNotifications();
   const { datos, cargando, error } = useNotificationsList({ pagina: 1, por_pagina: 5, estado }, open);
 
   const posicionar = useCallback(() => {
@@ -67,6 +69,12 @@ function NotificationCenter({ theme = "light" }) {
       filterRef.current?.focus();
     } catch (fallo) { setFeedback({ error: true, text: fallo.message }); }
   };
+  const eliminar = async (item) => {
+    setFeedback({ error: false, text: "" });
+    try {
+      if (await eliminarNotificacion(item)) filterRef.current?.focus();
+    } catch (failure) { setFeedback({ error: true, text: failure.message }); }
+  };
 
   return (
     <div className="nc-topbar-control">
@@ -79,7 +87,7 @@ function NotificationCenter({ theme = "light" }) {
       {open && createPortal(
         <section className="nc-theme nc-popover" data-theme={theme} ref={panelRef} id={panelId} style={position} role="dialog" aria-label="Centro de notificaciones">
           <div className="nc-popover__heading">
-            <div><h2>Notificaciones</h2><p aria-live="polite">{resumen.sin_leer === null ? summaryError ? "Conteo no disponible" : "Consultando contadores…" : resumen.sin_leer ? `${resumen.sin_leer} ${resumen.sin_leer === 1 ? "aviso sin leer" : "avisos sin leer"}` : "Estás al día con tus avisos"}</p></div>
+            <div className="nc-popover__title"><span className="nc-popover__bell" aria-hidden="true"><FiBell /></span><div><h2>Notificaciones</h2><p aria-live="polite">{resumen.sin_leer === null ? summaryError ? "Conteo no disponible" : "Consultando contadores…" : resumen.sin_leer ? `${resumen.sin_leer} ${resumen.sin_leer === 1 ? "aviso sin leer" : "avisos sin leer"}` : "Estás al día con tus avisos"}</p></div></div>
             <button type="button" ref={closeRef} className="nc-icon-button" aria-label="Cerrar notificaciones" onClick={() => { setOpen(false); triggerRef.current?.focus(); }}><FiX /></button>
           </div>
           <div className="nc-popover__toolbar">
@@ -87,13 +95,14 @@ function NotificationCenter({ theme = "light" }) {
               <button type="button" ref={estado === "todas" ? filterRef : undefined} aria-pressed={estado === "todas"} onClick={() => setEstado("todas")}>Todas</button>
               <button type="button" ref={estado === "sin_leer" ? filterRef : undefined} aria-pressed={estado === "sin_leer"} onClick={() => setEstado("sin_leer")}>Sin leer</button>
             </div>
-            <button type="button" className="nc-text-button" disabled={!resumen.sin_leer || marcandoTodas || ocupados.size > 0} onClick={leerTodas}><FiCheckSquare aria-hidden="true" />{marcandoTodas ? "Marcando…" : "Leer todas"}</button>
+            <button type="button" className="nc-bulk-read" disabled={!resumen.sin_leer || marcandoTodas || ocupados.size > 0} onClick={leerTodas}><FiCheckSquare aria-hidden="true" />{marcandoTodas ? "Marcando…" : "Marcar todas como leídas"}</button>
           </div>
-          {(feedback.text || error || summaryError) && <div className="nc-popover__feedback"><FormMessage variant={error || summaryError || feedback.error ? "error" : "success"}>{error || summaryError || feedback.text}</FormMessage></div>}
+          {(feedback.text || error || summaryError) && <div className="nc-popover__feedback"><FormMessage variant={error || summaryError || feedback.error ? "error" : "success"}>{error || summaryError || feedback.text}{(error || summaryError) && <button type="button" className="nc-retry" onClick={actualizar} disabled={cargando}>Volver a intentar</button>}</FormMessage></div>}
+          {ultimaEliminada && <div className="nc-popover__feedback"><NotificationUndo key={ultimaEliminada.id} onRestored={() => filterRef.current?.focus()} /></div>}
           <div className="nc-popover__list" aria-busy={cargando}>
-            {cargando && !datos ? <p className="nc-loading" role="status">Cargando tus avisos…</p>
+            {cargando && !datos ? <NotificationLoading />
               : !datos?.notificaciones?.length ? <div className="nc-empty"><FiCheckCircle aria-hidden="true" /><h3>{error ? "No pudimos cargar los avisos" : "Nada pendiente por acá"}</h3><p>{error ? "Volvé a abrir el panel para reintentar." : "Las novedades de tu operación aparecerán aquí."}</p></div>
-                : <ul className="nc-list">{datos.notificaciones.map((item) => <NotificationRow key={item.id_notificacion} item={item} compact onRead={leer} busy={marcandoTodas || ocupados.has(item.id_notificacion)} onNavigate={() => setOpen(false)} />)}</ul>}
+                : <ul className="nc-list">{datos.notificaciones.map((item) => <NotificationRow key={item.id_notificacion} item={item} compact onRead={leer} onDelete={eliminar} busy={marcandoTodas || ocupados.has(item.id_notificacion)} onNavigate={() => setOpen(false)} />)}</ul>}
           </div>
           <Link className="nc-popover__footer" to={notificationsPath(pathname)} onClick={() => setOpen(false)}>Ver todas las notificaciones</Link>
         </section>, document.body,
