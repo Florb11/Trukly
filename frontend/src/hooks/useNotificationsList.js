@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNotifications } from "../context/NotificationsContext";
 
 export default function useNotificationsList(parametros, enabled = true) {
-  const { request, apiBase, revision } = useNotifications();
+  const { api, revision } = useNotifications();
   const query = new URLSearchParams(parametros).toString();
   const [datos, setDatos] = useState(null);
   const [cargando, setCargando] = useState(true);
@@ -17,10 +17,9 @@ export default function useNotificationsList(parametros, enabled = true) {
       setCargando(true);
       setError("");
       try {
-        const resultado = await request(`${apiBase}/api/notificaciones?${query}`, { signal: controller.signal });
-        if (!resultado || controller.signal.aborted) return;
-        if (!resultado.respuesta.ok) throw new Error(resultado.data.mensaje || "No se pudieron cargar las notificaciones.");
-        setDatos(resultado.data);
+        const data = await api.list(Object.fromEntries(new URLSearchParams(query)), { signal: controller.signal });
+        if (!data || controller.signal.aborted) return;
+        setDatos(data);
       } catch (fallo) {
         if (!controller.signal.aborted) setError(fallo.message);
       } finally {
@@ -31,7 +30,7 @@ export default function useNotificationsList(parametros, enabled = true) {
       }
     }, 200);
     return () => { window.clearTimeout(inicio); controller.abort(); };
-  }, [request, apiBase, query, key, enabled]);
+  }, [api, query, key, enabled]);
 
   return { datos, cargando: enabled && (cargando || loadedKey !== key), error };
 }
