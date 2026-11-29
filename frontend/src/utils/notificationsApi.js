@@ -76,6 +76,30 @@ export function createNotificationsApi(request, apiBase, retryOptions) {
     return { data, legacy };
   };
 
+  const supportsDeletion = async () => {
+    if (legacy === null && !await detectVersion()) return false;
+    if (legacy) {
+      throw new Error("El servidor publicado todavía no admite eliminar ni restaurar notificaciones. Falta publicar la versión actualizada del backend.");
+    }
+    return true;
+  };
+
+  const changeVisibility = async (id, restore = false) => {
+    // No intentar rutas inexistentes: su OPTIONS 404 se convierte en un error
+    // de fetch indistinguible de una caída de conexión dentro del navegador.
+    if (!await supportsDeletion()) return null;
+    const action = restore ? "restauró" : "eliminó";
+    try {
+      const result = await request(restore ? `${base}/${id}/restaurar` : `${base}/${id}`, { method: restore ? "PUT" : "DELETE" });
+      return checkResult(result, restore ? "No se pudo restaurar el aviso. Volvé a intentarlo." : "No se pudo eliminar el aviso. Volvé a intentarlo.");
+    } catch (error) {
+      if (["TypeError", "TimeoutError"].includes(error?.name)) {
+        throw new Error(`No pudimos confirmar si se ${action} la notificación. Actualizá el listado para comprobar su estado antes de volver a intentarlo.`, { cause: error });
+      }
+      throw error;
+    }
+  };
+
   return {
     get isReading() { return pendingReads > 0; },
 
@@ -119,11 +143,11 @@ export function createNotificationsApi(request, apiBase, retryOptions) {
     },
 
     remove(id) {
-      return mutate(`${base}/${id}`, "DELETE", "No se pudo eliminar el aviso. Volvé a intentarlo.");
+      return changeVisibility(id);
     },
 
     restore(id) {
-      return mutate(`${base}/${id}/restaurar`, "PUT", "No se pudo restaurar el aviso. Volvé a intentarlo.");
+      return changeVisibility(id, true);
     },
 
     async markAllRead() {

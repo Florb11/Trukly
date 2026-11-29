@@ -221,17 +221,45 @@ test("se reintentan respuestas temporales del servidor, pero no rechazos de perm
 
 test("eliminar y deshacer usan el servidor y nunca reintentan una escritura automáticamente", async () => {
   const calls = [];
-  const api = createNotificationsApi(async (url, options) => { calls.push({ url, method: options.method }); return response({ mensaje: "Actualizada" }); }, "https://test.invalid", quickRetry);
+  const api = createNotificationsApi(async (url, options) => {
+    calls.push({ url, method: options.method || "GET" });
+    return response(options.method ? { mensaje: "Actualizada" } : { notificaciones: [], paginacion: {} });
+  }, "https://test.invalid", quickRetry);
   await api.remove(42);
   await api.restore(42);
   assert.deepEqual(calls, [
+    { url: "https://test.invalid/api/notificaciones?pagina=1&por_pagina=1", method: "GET" },
     { url: "https://test.invalid/api/notificaciones/42", method: "DELETE" },
     { url: "https://test.invalid/api/notificaciones/42/restaurar", method: "PUT" },
   ]);
   let attempts = 0;
-  const failedWrite = createNotificationsApi(async () => { attempts++; throw new TypeError("Failed to fetch"); }, "", quickRetry);
-  await assert.rejects(failedWrite.remove(42), /No pudimos conectar/);
+  const failedWrite = createNotificationsApi(async (url, options) => {
+    if (!options.method) return response({ notificaciones: [], paginacion: {} });
+    attempts++;
+    throw new TypeError("Failed to fetch");
+  }, "", quickRetry);
+  await assert.rejects(failedWrite.remove(42), /No pudimos confirmar si se eliminó/);
   assert.equal(attempts, 1);
-  const oldServer = createNotificationsApi(async () => response({}, 404), "", quickRetry);
-  await assert.rejects(oldServer.remove(42), /No se pudo eliminar/);
+});
+
+test("el backend anterior informa que falta actualizar sin llamar rutas cuyo preflight da 404", async () => {
+  const calls = [];
+  const api = createNotificationsApi(async (url, options) => {
+    calls.push({ url, method: options.method || "GET" });
+    if (options.method) throw new TypeError("Failed to fetch");
+    return response({ notificaciones: history });
+  }, "https://test.invalid", quickRetry);
+  for (const action of [() => api.remove(42), () => api.restore(42)]) {
+    await assert.rejects(action(), /Falta publicar la versión actualizada del backend/);
+  }
+  assert.deepEqual(calls, [{ url: "https://test.invalid/api/notificaciones?pagina=1&por_pagina=1", method: "GET" }]);
+  assert.equal((await api.list(defaults)).paginacion.total, 23);
+  assert.ok(calls.every((call) => call.method === "GET"));
+});
+
+test("un rechazo del servidor al borrar conserva su explicación y no inventa una falla de conexión", async () => {
+  const api = createNotificationsApi(async (url, options) => options.method
+    ? response({ mensaje: "Notificación no encontrada." }, 404)
+    : response({ notificaciones: [], paginacion: {} }), "", quickRetry);
+  await assert.rejects(api.remove(42), { message: "Notificación no encontrada." });
 });
