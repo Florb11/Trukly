@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import { regresoReal } from "../utils/regresoReal";
 import CargasViajeModal from "../components/CargasViajeModal";
 import { hoyOperativo } from "../utils/fechaOperativa";
@@ -381,7 +382,7 @@ function OperadorViajesPage() {
       </div>
 
       {mensajeOk && (
-        <p className="admin-message admin-message--ok">{mensajeOk}</p>
+        <FormMessage variant="success">{mensajeOk}</FormMessage>
       )}
 
       <article className="operator-table-card">

@@ -1,3 +1,4 @@
+import FormMessage from "./FormMessage";
 import { useEffect, useRef, useState } from "react";
 import { fetchConToken } from "../utils/fetchConToken";
 import "./CargasViajeModal.css";
@@ -68,7 +69,7 @@ export default function CargasViajeModal({ viaje, onClose }) {
   return <div className="cargas-modal-backdrop"><section ref={modal} className="cargas-modal" role="dialog" aria-modal="true" aria-labelledby="cargas-titulo">
     <header><div><span>GESTIÓN DE CARGAS</span><h2 id="cargas-titulo" ref={titulo} tabIndex={-1}>Cargas del viaje #{viaje.id_viaje}</h2><p>{viaje.origen} → {viaje.destino}</p></div><button type="button" aria-label="Cerrar cargas" disabled={guardando} onClick={onClose}>×</button></header>
     <div className="cargas-modal__body">
-      {error && <p className="cargas-modal__error" role="alert">{error}</p>}{mensaje && <p className="cargas-modal__ok" role="status">{mensaje}</p>}
+      {error && <FormMessage variant="error">{error}</FormMessage>}{mensaje && <FormMessage variant="success">{mensaje}</FormMessage>}
       {!datos && !error && <p role="status">Cargando cargas...</p>}
       {datos && <>
         <p className="cargas-modal__camion">{datos.camion} · {datos.estado_viaje}</p>
@@ -86,7 +87,7 @@ export default function CargasViajeModal({ viaje, onClose }) {
           <label>Cantidad de bultos (opcional)<input name="bultos" type="number" min="1" max="2147483647" step="1" value={form.bultos} onChange={cambiar} /></label>
           <label>Remito (opcional)<input name="remito" value={form.remito} onChange={cambiar} maxLength={80} placeholder="Ej.: REM-000123" /></label>
         </fieldset>
-        <p className={excede ? "cargas-modal__error" : "cargas-modal__nota"} aria-live="polite">Con esta carga: {kg(totalPrevisto)} / {kg(datos.capacidad_kg)}{excede ? " · Supera la capacidad disponible" : ` · Quedan ${kg(datos.capacidad_kg - totalPrevisto)}`}</p>
+        <FormMessage variant={excede ? "warning" : "info"} announce={false}>Con esta carga: {kg(totalPrevisto)} / {kg(datos.capacidad_kg)}{excede ? " · Supera la capacidad disponible" : ` · Quedan ${kg(datos.capacidad_kg - totalPrevisto)}`}</FormMessage>
         <div className="cargas-modal__pie-form">{editando != null && <button type="button" disabled={guardando} onClick={limpiar}>Cancelar edición</button>}<button type="submit" className="cargas-modal__principal" disabled={guardando || excede}>{guardando ? "Guardando..." : editando == null ? "Agregar carga" : "Guardar cambios"}</button></div>
         </form>}
       </>}

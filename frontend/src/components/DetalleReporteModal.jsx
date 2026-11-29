@@ -1,3 +1,4 @@
+import FormMessage from "./FormMessage";
 import { useEffect, useState } from "react";
 import { fetchConToken } from "../utils/fetchConToken";
 import "./DetalleReporteModal.css";
@@ -49,7 +50,7 @@ function DetalleReporteModal({ reporte: reporteInicial, onClose }) {
                 <div className="detalle-reporte-body">
                     <div className="detalle-reporte-section">
                         <h3>Datos del reporte</h3>
-                        {error && <p role="alert">{error}</p>}
+                        {error && <FormMessage variant="error">{error}</FormMessage>}
 
                         <div className="detalle-reporte-grid">
                             <div className="detalle-reporte-item">

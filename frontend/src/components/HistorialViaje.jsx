@@ -1,3 +1,4 @@
+import FormMessage from "./FormMessage";
 import { useEffect, useState } from "react";
 import { fetchConToken } from "../utils/fetchConToken";
 import "./HistorialViaje.css";
@@ -28,7 +29,7 @@ export default function HistorialViaje({ idViaje }) {
   }, [idViaje, intento]);
   return <section className="historial-viaje">
     <h3>Historial de cambios</h3>
-    {error ? <p role="alert">{error} <button type="button" onClick={() => { setError(""); setIntento((n) => n + 1); }}>Reintentar</button></p>
+    {error ? <FormMessage variant="error">{error} <button type="button" onClick={() => { setError(""); setIntento((n) => n + 1); }}>Reintentar</button></FormMessage>
       : cambios === null ? <p>Cargando historial...</p>
       : !cambios.length ? <p>No hay cambios registrados. Los cambios anteriores a esta función no están disponibles.</p>
       : <ol>{cambios.map((c) => <li key={c.id_cambio}>

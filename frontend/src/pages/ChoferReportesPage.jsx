@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import { estadoReporte } from "../utils/estadoReporte";
 import { useState, useEffect } from "react";
 import { FaClipboardList } from "react-icons/fa";
@@ -146,9 +147,9 @@ function ChoferReportesPage() {
         </div>
 
         {mensajeReportes && (
-          <p className="reportes-feedback reportes-feedback--ok">
-            ✓ {mensajeReportes}
-          </p>
+          <FormMessage variant="success">
+            {mensajeReportes}
+          </FormMessage>
         )}
 
         {reportes.length === 0 ? (

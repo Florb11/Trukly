@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import { regresoReal } from "../utils/regresoReal";
 import { useEffect, useState } from "react";
 import {
@@ -121,7 +122,7 @@ function DashboardTruckerPage({ title = "Panel del chofer" }) {
       {cargandoViajes ? (
         <p className="admin-message">Cargando tu información...</p>
       ) : errorViajes ? (
-        <p className="admin-message admin-message--error">{errorViajes}</p>
+        <FormMessage variant="error">{errorViajes}</FormMessage>
       ) : (
         <>
           <div className="admin-small-boxes">

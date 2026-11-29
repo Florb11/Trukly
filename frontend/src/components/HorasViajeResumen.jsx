@@ -1,3 +1,4 @@
+import FormMessage from "./FormMessage";
 import { FaClock, FaChevronDown } from "react-icons/fa";
 import "./HorasViajeResumen.css";
 
@@ -19,8 +20,8 @@ export default function HorasViajeResumen({ horas, compacto = false }) {
     </dl>
     <p className="horas-resumen__nota">Tiempo entre salida y regreso, incluidas paradas y descansos. Se suma a cada mes la parte del viaje que le corresponde.</p>
     {(horas.viajes_sin_registro > 0 || horas.viajes_incompletos > 0 || horas.viajes_inconsistentes > 0) &&
-      <p className="horas-resumen__aviso">Sin registro: {horas.viajes_sin_registro} · Incompletos: {horas.viajes_incompletos} · A revisar: {horas.viajes_inconsistentes}. No suman horas confirmadas.</p>}
-    {horas.segundos_superpuestos > 0 && <p className="horas-resumen__aviso">Hay horarios superpuestos: ese tiempo se contó una sola vez.</p>}
+      <FormMessage variant="warning" announce={false}>Sin registro: {horas.viajes_sin_registro} · Incompletos: {horas.viajes_incompletos} · A revisar: {horas.viajes_inconsistentes}. No suman horas confirmadas.</FormMessage>}
+    {horas.segundos_superpuestos > 0 && <FormMessage variant="warning" announce={false}>Hay horarios superpuestos: ese tiempo se contó una sola vez.</FormMessage>}
     {!compacto && <details className="horas-resumen__detalle"><summary>Ver viajes y controles del mes <FaChevronDown aria-hidden="true" /></summary>
       <div className="horas-resumen__historial">{(horas.historial || []).map((viaje) =>
         <section key={viaje.id_viaje} className="horas-resumen__viaje">

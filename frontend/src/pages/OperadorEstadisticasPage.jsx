@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
 import {
   FaChartBar,
@@ -168,7 +169,7 @@ function OperadorEstadisticasPage() {
       <p className="op-stats-periodo__nota">Los estados reflejan la situación actual de los registros del mes, no una foto del cierre mensual. {alcance === "todos" ? "Incluye los viajes de todos los operadores." : "Incluye los viajes que creaste y los reportes de sus camiones."}</p>
 
       {cargando && <p className="admin-message">Cargando estadísticas...</p>}
-      {error && <p className="admin-message admin-message--error">{error}</p>}
+      {error && <FormMessage variant="error">{error}</FormMessage>}
       {!cargando && estadisticas && <>
 
       <div className="op-stats-summary">

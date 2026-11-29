@@ -1,3 +1,4 @@
+import FormMessage from "./FormMessage";
 import { useState } from "react";
 import "./EditarViajeModal.css";
 import { fetchConToken } from "../utils/fetchConToken";
@@ -62,7 +63,7 @@ function EditarViajeModal({ viaje, onClose, onActualizado }) {
         </div>
 
         <div className="editar-modal__body">
-          {error && <p className="editar-modal__error">⚠ {error}</p>}
+          {error && <FormMessage variant="error">{error}</FormMessage>}
 
           <div className="editar-modal__row">
             <div className="editar-modal__field">

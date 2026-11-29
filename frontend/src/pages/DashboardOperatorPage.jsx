@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
 import { FaClipboardList, FaClock, FaHome, FaRoute, FaCheckCircle } from "react-icons/fa";
 import { useAuth } from "../context/AuthContext";
@@ -133,7 +134,7 @@ function DashboardOperatorPage({ title = "Panel de operador logístico" }) {
       {cargando ? (
         <p className="admin-message">Cargando información...</p>
       ) : error ? (
-        <p className="admin-message admin-message--error">{error}</p>
+        <FormMessage variant="error">{error}</FormMessage>
       ) : (
         <>
           <div className="operator-page__grid">

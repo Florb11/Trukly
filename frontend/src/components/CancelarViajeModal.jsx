@@ -1,3 +1,4 @@
+import FormMessage from "./FormMessage";
 import { useState } from "react";
 import "./CancelarViajeModal.css";
 import { fetchConToken } from "../utils/fetchConToken";
@@ -41,11 +42,11 @@ function CancelarViajeModal({ viaje, onClose, onActualizado }) {
         </div>
 
         <div className="cancelar-modal__body">
-          <p className="cancelar-modal__aviso">
+          <FormMessage variant="warning" announce={false}>
             Esta acción no se puede deshacer. El viaje quedará cancelado.
-          </p>
+          </FormMessage>
 
-          {error && <p className="cancelar-modal__error">⚠ {error}</p>}
+          {error && <FormMessage variant="error">{error}</FormMessage>}
 
           <div className="cancelar-modal__field">
             <label>Motivo de cancelación</label>

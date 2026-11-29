@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
 import { FaCheckCircle, FaClipboardList } from "react-icons/fa";
 import { fetchConToken } from "../utils/fetchConToken";
@@ -184,9 +185,9 @@ function MecanicoReportesPage() {
         </div>
       </div>
 
-      {mensaje && <p className="mecanico-message mecanico-message--ok">{mensaje}</p>}
+      {mensaje && <FormMessage variant="success">{mensaje}</FormMessage>}
 
-      {error && <p className="mecanico-message mecanico-message--error">{error}</p>}
+      {error && <FormMessage variant="error">{error}</FormMessage>}
 
       <div className="mecanico-reportes-card">
         {reportes.length === 0 ? (

@@ -1,3 +1,4 @@
+import FormMessage from "./FormMessage";
 import { regresoReal } from "../utils/regresoReal";
 import TiempoViajeDetalle from "./TiempoViajeDetalle";
 import CargasViajeDetalle from "./CargasViajeDetalle";
@@ -99,7 +100,7 @@ function DetalleViajeModal({ viaje: viajeInicial, onClose }) {
           <div className="detalle-section"><h3>Regreso real (QR)</h3><p>{regresoReal(viaje)}</p></div>
           <div className="detalle-section">
             <h3>Asignaciones Logísticas</h3>
-            {errorAsignaciones && <p role="alert" className="detalle-empty">{errorAsignaciones}</p>}
+            {errorAsignaciones && <FormMessage variant="error">{errorAsignaciones}</FormMessage>}
 
             <div className="detalle-grid">
               <div>

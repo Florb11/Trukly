@@ -1,3 +1,4 @@
+import FormMessage from "./FormMessage";
 import { hoyOperativo } from "../utils/fechaOperativa";
 import { lazy, Suspense } from "react";
 import "./CrearViajeModal.css";
@@ -43,7 +44,7 @@ function CrearViajeModal({
 
         <form className="viaje-modal__form" onSubmit={onSubmit}>
           {!geoapifyConfigurado && (
-            <p className="viaje-modal__error">Falta configurar VITE_GEOAPIFY_API_KEY para buscar ubicaciones.</p>
+            <FormMessage variant="error">Falta configurar VITE_GEOAPIFY_API_KEY para buscar ubicaciones.</FormMessage>
           )}
           <div className="viaje-modal__row">
             <GeoapifyPlaceField
@@ -78,7 +79,7 @@ function CrearViajeModal({
               </Suspense>
               {cargandoLugarMapa && <p className="viaje-modal__route-status">Buscando ubicación...</p>}
               {cargandoRuta && <p className="viaje-modal__route-status">Calculando ruta...</p>}
-              {errorRuta && <p className="viaje-modal__route-status viaje-modal__route-status--error">{errorRuta}</p>}
+              {errorRuta && <FormMessage variant="error">{errorRuta}</FormMessage>}
             </div>
           )}
 
@@ -177,7 +178,7 @@ function CrearViajeModal({
             />
           </div>
 
-          {(error || errorRecursos) && <p className="viaje-modal__error">{error || errorRecursos}</p>}
+          {(error || errorRecursos) && <FormMessage variant="error">{error || errorRecursos}</FormMessage>}
 
           <div className="viaje-modal__actions">
             <button

@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import { useState, useMemo, useEffect } from "react";
 import { FaSearch, FaTruck } from "react-icons/fa";
 import { fetchConToken } from "../utils/fetchConToken";
@@ -10,21 +11,27 @@ function OperadorCamionesPage() {
   const [busqueda, setBusqueda] = useState("");
   const [filtroEstado, setFiltroEstado] = useState("todos");
 
-  useEffect(() => {
-    cargarCamiones();
-  }, []);
+  const [errorCarga, setErrorCarga] = useState("");
+  const [cargando, setCargando] = useState(true);
 
-  const cargarCamiones = async () => {
-    try {
-      const resultado = await fetchConToken(`${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/operador/camiones`, { method: "GET" });
-      if (!resultado) return;
-      const { respuesta, data } = resultado;
-      if (!respuesta.ok) throw new Error(data.mensaje || "Error al obtener camiones");
-      setCamiones(Array.isArray(data) ? data : []);
-    } catch (error) {
-      console.error("Error cargando camiones:", error);
-    }
-  };
+  useEffect(() => {
+    const controller = new AbortController();
+    const cargar = async () => {
+      try {
+        const resultado = await fetchConToken(`${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/operador/camiones`, { method: "GET", signal: controller.signal });
+        if (!resultado || controller.signal.aborted) return;
+        const { respuesta, data } = resultado;
+        if (!respuesta.ok) throw new Error(data.mensaje || "No se pudieron cargar los camiones.");
+        setCamiones(Array.isArray(data) ? data : []);
+      } catch (error) {
+        if (!controller.signal.aborted) setErrorCarga(error.name === "TypeError" ? "No pudimos conectar con el servidor. Volvé a intentarlo." : error.message);
+      } finally {
+        if (!controller.signal.aborted) setCargando(false);
+      }
+    };
+    cargar();
+    return () => controller.abort();
+  }, []);
 
   const camionesFiltrados = useMemo(() => {
     return camiones.filter((c) => {
@@ -87,7 +94,7 @@ function OperadorCamionesPage() {
           </div>
         </div>
 
-        {camionesFiltrados.length === 0 ? (
+        {errorCarga ? <FormMessage variant="error">{errorCarga}</FormMessage> : cargando ? <p role="status">Cargando camiones…</p> : camionesFiltrados.length === 0 ? (
           <p className="admin-message">No se encontraron camiones.</p>
         ) : (
           <div className="operator-table-wrap">

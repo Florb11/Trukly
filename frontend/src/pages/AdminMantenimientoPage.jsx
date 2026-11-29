@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
 import {
   FaTools,
@@ -89,7 +90,7 @@ function AdminMantenimientoPage() {
       {cargando ? (
         <p className="admin-message">Cargando mantenimiento...</p>
       ) : error ? (
-        <p className="admin-message admin-message--error">{error}</p>
+        <FormMessage variant="error">{error}</FormMessage>
       ) : (
         <>
           <div className="mantenimiento-stats">

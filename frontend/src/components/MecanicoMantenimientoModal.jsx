@@ -1,3 +1,4 @@
+import FormMessage from "./FormMessage";
 import {
   FaCheckCircle,
   FaClock,
@@ -72,9 +73,9 @@ function MecanicoMantenimientoModal({
             Cargando información...
           </p>
         ) : error ? (
-          <p className="mecanico-mantenimiento-modal__message mecanico-mantenimiento-modal__message--error">
+          <FormMessage variant="error">
             {error}
-          </p>
+          </FormMessage>
         ) : (
           <>
             <section className="mecanico-mantenimiento-modal__truck">

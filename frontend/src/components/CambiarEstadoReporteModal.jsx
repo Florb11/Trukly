@@ -1,3 +1,4 @@
+import FormMessage from "./FormMessage";
 import { useEffect, useState } from "react";
 import { fetchConToken } from "../utils/fetchConToken";
 import "./CambiarEstadoReporteModal.css";
@@ -21,7 +22,7 @@ export default function CambiarEstadoReporteModal({ reporte, nuevoEstado, errorE
   return <div className="cambiar-estado-reporte-backdrop"><div className="cambiar-estado-reporte-modal" role="dialog" aria-modal="true" aria-labelledby="estado-reporte-titulo">
     <div className="cambiar-estado-reporte-header"><div><span>Cambiar estado</span><h2 id="estado-reporte-titulo">Reporte #{reporte.id_reporte}</h2><p>Estado actual: {reporte.estado}</p></div><button type="button" className="cambiar-estado-reporte-close" onClick={onClose} disabled={guardando} aria-label="Cerrar">×</button></div>
     <form className="cambiar-estado-reporte-form" onSubmit={onSubmit}>
-      {errorEstado && <p role="alert" className="cambiar-estado-reporte-error">{errorEstado}</p>}
+      {errorEstado && <FormMessage variant="error">{errorEstado}</FormMessage>}
       <div className="cambiar-estado-reporte-field"><label htmlFor="nuevoEstadoReporte">Nuevo estado</label><select id="nuevoEstadoReporte" value={nuevoEstado} onChange={onChange} disabled={guardando}>
         {reporte.estado === "resuelto" && <option value="resuelto" disabled>Resuelto (estado actual)</option>}
         {!reporte.Mecanico_Usuario_idUsuario && <option value="pendiente">Pendiente</option>}
@@ -36,7 +37,7 @@ export default function CambiarEstadoReporteModal({ reporte, nuevoEstado, errorE
           {lista.map((m) => <option key={m.id_usuario} value={m.id_usuario}>{m.nombre} {m.apellido}{m.especialidad ? ` · ${m.especialidad}` : ""}</option>)}
         </select>
         {!cargando && !resultado?.error && !lista.length && <p>No hay mecánicos activos para asignar.</p>}
-        {resultado?.error && <div><p role="alert">{resultado.error}</p><button type="button" onClick={() => setIntento((v) => v + 1)} disabled={guardando}>Reintentar</button></div>}
+        {resultado?.error && <div><FormMessage variant="error">{resultado.error}</FormMessage><button type="button" onClick={() => setIntento((v) => v + 1)} disabled={guardando}>Reintentar</button></div>}
         <p className="cambiar-estado-reporte-ayuda">El reporte necesita un mecánico activo. Si asignás uno nuevo, recibirá una notificación.</p>
       </div>}
       {nuevoEstado === "cancelado" && <div className="cambiar-estado-reporte-field"><label htmlFor="motivo-cancelar-reporte">Motivo de cancelación</label><textarea id="motivo-cancelar-reporte" value={motivo} onChange={(e) => onMotivoChange(e.target.value)} required maxLength={255} rows={3} disabled={guardando} placeholder="Explicá por qué se cancela el reporte" /><p className="cambiar-estado-reporte-ayuda">El motivo quedará guardado. Antes de cancelar te pediremos confirmación.</p></div>}

@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import { regresoReal } from "../utils/regresoReal";
 import TiempoViajeDetalle from "../components/TiempoViajeDetalle";
 import ConfirmarAccionModal from "../components/ConfirmarAccionModal";
@@ -257,8 +258,8 @@ function AdminViajesPage() {
         </article>
       </div>
 
-      {mensaje && <p className="admin-message admin-message--ok">{mensaje}</p>}
-      {error && <p className="admin-message admin-message--error">{error}</p>}
+      {mensaje && <FormMessage variant="success">{mensaje}</FormMessage>}
+      {error && <FormMessage variant="error">{error}</FormMessage>}
 
       <article className="admin-viajes-card">
         <div className="admin-viajes-card__header">
@@ -434,12 +435,12 @@ function AdminViajesPage() {
               </button>
             </div>
 
-            <p className="admin-viajes-warning">
+            <FormMessage variant="warning" announce={false}>
               Esta acción cambiará el estado del viaje a cancelado. Ingresá el
               motivo para dejarlo registrado en observaciones.
-            </p>
+            </FormMessage>
 
-            {errorCancelacion && <p role="alert" className="admin-message admin-message--error">{errorCancelacion}</p>}
+            {errorCancelacion && <FormMessage variant="error">{errorCancelacion}</FormMessage>}
 
             <label className="admin-viajes-field">
               <span>Motivo de cancelación</span>

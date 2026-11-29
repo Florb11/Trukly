@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaTools, FaClipboardList, FaCheckCircle, FaExclamationTriangle } from "react-icons/fa";
@@ -98,9 +99,9 @@ function DashboardMecanicoPage() {
       </div>
 
       {error && (
-        <p className="mecanico-message mecanico-message--error">
+        <FormMessage variant="error">
           {error}
-        </p>
+        </FormMessage>
       )}
 
       <div className="mecanico-dashboard__cards">

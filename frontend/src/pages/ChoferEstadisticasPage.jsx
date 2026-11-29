@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import HorasViajeResumen from "../components/HorasViajeResumen";
 import { useEffect, useState } from "react";
 import {
@@ -83,7 +84,7 @@ function ChoferEstadisticasPage() {
 
       <div className="ch-stats-periodo"><label htmlFor="chofer-horas-mes">Mes de horas en viaje</label><input id="chofer-horas-mes" type="month" disabled={cargando} value={mes} onChange={(event) => { if (event.target.value && event.target.value !== mes) { setCargando(true); setMes(event.target.value); } }} /><span>El historial reciente muestra tu actividad general.</span></div>
       {cargando && <p role="status" className="admin-message">Cargando estadísticas...</p>}
-      {error && <p role="alert" className="admin-message admin-message--error">{error}</p>}
+      {error && <FormMessage variant="error">{error}</FormMessage>}
       {!cargando && !error && estadisticas && <>
       <HorasViajeResumen horas={estadisticas.horas_viaje} />
       <div className="ch-stats-summary">

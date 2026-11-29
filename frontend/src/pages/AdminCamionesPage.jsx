@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import ConfirmarAccionModal from "../components/ConfirmarAccionModal";
 import { useCallback, useEffect, useState } from "react";
 import { FaTruck } from "react-icons/fa";
@@ -399,9 +400,9 @@ function AdminCamionesPage() {
                 {cargandoCamiones ? (
                     <p className="camiones-feedback">Cargando camiones...</p>
                 ) : errorCamiones ? (
-                    <p className="camiones-feedback camiones-feedback--error">
+                    <FormMessage variant="error">
                         {errorCamiones}
-                    </p>
+                    </FormMessage>
                 ) : camiones.length === 0 ? (
                     <p className="camiones-feedback">No hay camiones registrados.</p>
                 ) : camionesFiltrados.length === 0 ? (

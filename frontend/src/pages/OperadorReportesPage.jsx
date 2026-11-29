@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
 import { FaClipboardList } from "react-icons/fa";
 import { fetchConToken } from "../utils/fetchConToken";
@@ -101,7 +102,7 @@ function OperadorReportesPage() {
         {cargando ? (
           <p className="op-reportes-feedback">Cargando reportes...</p>
         ) : error ? (
-          <p className="op-reportes-feedback op-reportes-feedback--error">{error}</p>
+          <FormMessage variant="error">{error}</FormMessage>
         ) : reportes.length === 0 ? (
           <p className="op-reportes-feedback">No hay reportes registrados.</p>
         ) : reportesFiltrados.length === 0 ? (

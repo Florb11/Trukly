@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import ConfirmarEstadoUsuarioModal from "../components/ConfirmarEstadoUsuarioModal";
 import { useCallback, useEffect, useState } from "react";
 import { FaUsers } from "react-icons/fa";
@@ -446,9 +447,9 @@ function AdminUsuariosPage() {
                 </div>
 
                 {mensajeUsuarios && (
-                    <p className="usuarios-feedback usuarios-feedback--ok">
-                        ✓ {mensajeUsuarios}
-                    </p>
+                    <FormMessage variant="success">
+                        {mensajeUsuarios}
+                    </FormMessage>
                 )}
 
                 {cargandoUsuarios ? (
@@ -456,9 +457,9 @@ function AdminUsuariosPage() {
                         Cargando usuarios...
                     </p>
                 ) : errorUsuarios ? (
-                    <p className="usuarios-feedback usuarios-feedback--error">
+                    <FormMessage variant="error">
                         {errorUsuarios}
-                    </p>
+                    </FormMessage>
                 ) : usuarios.length === 0 ? (
                     <p className="usuarios-feedback usuarios-feedback--loading">
                         No hay usuarios registrados.

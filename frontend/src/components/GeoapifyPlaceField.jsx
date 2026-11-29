@@ -1,3 +1,4 @@
+import FormMessage from "./FormMessage";
 import { useEffect, useState } from "react";
 import { searchPlaces } from "../utils/geoapify";
 
@@ -59,7 +60,7 @@ function GeoapifyPlaceField({ id, label, value, selected, onChange, onSelect }) 
         required
       />
       {loading && <span className="viaje-modal__place-status">Buscando...</span>}
-      {error && <span className="viaje-modal__place-status viaje-modal__place-status--error">{error}</span>}
+      {error && <FormMessage variant="error">{error}</FormMessage>}
       {suggestions.length > 0 && (
         <ul className="viaje-modal__suggestions" id={`${id}-opciones`} role="listbox">
           {suggestions.map((place) => (

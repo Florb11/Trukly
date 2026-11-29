@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -193,7 +194,7 @@ function DashboardAdminPage({ title = "Panel de administrador" }) {
       {cargandoResumen ? (
         <p className="admin-message">Cargando resumen del dashboard...</p>
       ) : errorResumen ? (
-        <p className="admin-message admin-message--error">{errorResumen}</p>
+        <FormMessage variant="error">{errorResumen}</FormMessage>
       ) : (
         <>
           <div className="admin-small-boxes">
@@ -269,9 +270,9 @@ function DashboardAdminPage({ title = "Panel de administrador" }) {
             </div>
 
             {mensajeUsuarios && (
-              <p className="admin-message admin-message--ok">
+              <FormMessage variant="success">
                 {mensajeUsuarios}
-              </p>
+              </FormMessage>
             )}
 
             {usuariosPendientes.length === 0 ? (

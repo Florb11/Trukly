@@ -1,3 +1,4 @@
+import FormMessage from "./FormMessage";
 import "./NuevoUsuarioModal.css";
 function NuevoUsuarioModal({
     formNuevo,
@@ -21,9 +22,9 @@ function NuevoUsuarioModal({
                 </div>
 
                 {errorNuevo && (
-                    <p className="usuarios-feedback usuarios-feedback--error">
+                    <FormMessage variant="error">
                         {errorNuevo}
-                    </p>
+                    </FormMessage>
                 )}
 
                 <form className="usuarios-form" onSubmit={onSubmit}>

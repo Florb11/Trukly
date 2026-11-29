@@ -1,3 +1,4 @@
+import FormMessage from "./FormMessage";
 import "./EditarCamionModal.css";
 
 function EditarCamionModal({
@@ -35,7 +36,7 @@ function EditarCamionModal({
 
                 <form className="editar-camion-form" onSubmit={onSubmit}>
                     {errorEditar && (
-                        <p className="editar-camion-error" role="alert">{errorEditar}</p>
+                        <FormMessage variant="error">{errorEditar}</FormMessage>
                     )}
 
                     <div className="editar-camion-grid">

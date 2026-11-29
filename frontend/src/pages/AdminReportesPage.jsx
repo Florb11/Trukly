@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import ConfirmarAccionModal from "../components/ConfirmarAccionModal";
 import { useSearchParams } from "react-router-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -260,9 +261,9 @@ function AdminReportesPage() {
                 {cargandoReportes ? (
                     <p className="reportes-feedback">Cargando reportes...</p>
                 ) : errorReportes ? (
-                    <p className="reportes-feedback reportes-feedback--error">
+                    <FormMessage variant="error">
                         {errorReportes}
-                    </p>
+                    </FormMessage>
                 ) : reportes.length === 0 ? (
                     <p className="reportes-feedback">No hay reportes registrados.</p>
                 ) : reportesFiltrados.length === 0 ? (

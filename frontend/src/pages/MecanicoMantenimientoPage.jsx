@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
 import {
   FaEye,
@@ -142,9 +143,9 @@ function MecanicoMantenimientoPage() {
       </div>
 
       {error && (
-        <p className="mecanico-mantenimiento-message mecanico-mantenimiento-message--error">
+        <FormMessage variant="error">
           {error}
-        </p>
+        </FormMessage>
       )}
 
       <div className="mecanico-mantenimiento-toolbar">

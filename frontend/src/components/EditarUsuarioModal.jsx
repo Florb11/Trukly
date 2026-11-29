@@ -1,3 +1,4 @@
+import FormMessage from "./FormMessage";
 import "./EditarUsuarioModal.css"
 import { useAuth } from "../context/AuthContext";
 
@@ -26,9 +27,9 @@ function EditarUsuarioModal({
                 </div>
 
                 {errorEditar && (
-                    <p className="usuarios-feedback usuarios-feedback--error">
+                    <FormMessage variant="error">
                         {errorEditar}
-                    </p>
+                    </FormMessage>
                 )}
 
                 <form className="usuarios-form" onSubmit={onSubmit}>

@@ -1,3 +1,4 @@
+import FormMessage from "./FormMessage";
 import { useState, useEffect } from "react";
 import "./GestionarReporteModal.css";
 import { fetchConToken } from "../utils/fetchConToken";
@@ -97,7 +98,7 @@ function GestionarReporteModal({ reporte, onClose, onActualizado }) {
         </div>
 
         <div className="gestionar-body">
-          {error && <p className="gestionar-error">⚠ {error}</p>}
+          {error && <FormMessage variant="error">{error}</FormMessage>}
 
           {tab === "estado" && (
             <div className="gestionar-field">

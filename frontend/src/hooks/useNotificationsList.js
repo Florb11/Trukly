@@ -32,5 +32,9 @@ export default function useNotificationsList(parametros, enabled = true) {
     return () => { window.clearTimeout(inicio); controller.abort(); };
   }, [api, query, key, enabled]);
 
-  return { datos, cargando: enabled && (cargando || loadedKey !== key), error };
+  return {
+    datos,
+    cargando: enabled && (cargando || loadedKey !== key),
+    error: enabled && !cargando && loadedKey === key ? error : "",
+  };
 }

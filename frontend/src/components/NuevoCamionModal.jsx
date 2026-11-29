@@ -1,3 +1,4 @@
+import FormMessage from "./FormMessage";
 import "./NuevoCamionModal.css";
 
 function NuevoCamionModal({ formNuevo, errorNuevo, onChange, onSubmit, onClose }) {
@@ -22,7 +23,7 @@ function NuevoCamionModal({ formNuevo, errorNuevo, onChange, onSubmit, onClose }
 
                 <form className="nuevo-camion-form" onSubmit={onSubmit}>
                     {errorNuevo && (
-                        <p className="nuevo-camion-error" role="alert">{errorNuevo}</p>
+                        <FormMessage variant="error">{errorNuevo}</FormMessage>
                     )}
 
                     <div className="nuevo-camion-grid">

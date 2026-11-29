@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import HorasChoferesPanel from "../components/HorasChoferesPanel";
 import { useEffect, useState } from "react";
 import {
@@ -232,7 +233,7 @@ function AdminEstadisticasPage() {
       </div>
 
       {cargando && <p className="admin-message">Cargando estadísticas...</p>}
-      {error && <p className="admin-message admin-message--error">{error}</p>}
+      {error && <FormMessage variant="error">{error}</FormMessage>}
       {!cargando && estadisticas && (
       <>
 

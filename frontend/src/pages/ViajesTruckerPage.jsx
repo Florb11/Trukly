@@ -1,3 +1,4 @@
+import FormMessage from "../components/FormMessage";
 import { regresoReal } from "../utils/regresoReal";
 import { useEffect, useState } from "react";
 import { FaClipboardList, FaCheckCircle, FaClock, FaRoute } from "react-icons/fa";
@@ -119,7 +120,7 @@ function ViajesTruckerPage({ title = "Panel del chofer" }) {
       </div>
 
       {errorViajes && (
-        <p className="admin-message admin-message--error">{errorViajes}</p>
+        <FormMessage variant="error">{errorViajes}</FormMessage>
       )}
 
       <article className="chofer-table-card">
