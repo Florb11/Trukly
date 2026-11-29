@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FaMoon, FaSun } from "react-icons/fa";
+import { FiMoon, FiSun } from "react-icons/fi";
 
 export default function ThemeToggle() {
   const [tema, setTema] = useState(() => document.documentElement.dataset.theme || "light");
@@ -11,5 +11,5 @@ export default function ThemeToggle() {
     setTema(siguiente);
   };
   const etiqueta = tema === "dark" ? "Activar modo claro" : "Activar modo oscuro";
-  return <button type="button" className="theme-toggle" onClick={cambiar} title={etiqueta} aria-label={etiqueta}>{tema === "dark" ? <FaSun /> : <FaMoon />}</button>;
+  return <button type="button" className="theme-toggle" onClick={cambiar} title={etiqueta} aria-label={etiqueta}>{tema === "dark" ? <FiSun aria-hidden="true" /> : <FiMoon aria-hidden="true" />}</button>;
 }

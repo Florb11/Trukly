@@ -1,3 +1,4 @@
+import MobileFeedback from "./MobileFeedback";
 import { useRef, useState } from "react";
 import { reload, verifyBeforeUpdateEmail } from "firebase/auth";
 import { auth } from "../firebase";
@@ -71,8 +72,8 @@ export default function CambiarCorreoFirebase({ perfil, pedir, onActualizado }) 
   return (
     <div className="metodos-acceso__detalle">
       <h3>Cambiar correo de acceso</h3>
-      {error && <p className="metodos-acceso__error" role="alert">{error}</p>}
-      {mensaje && <p role="status">{mensaje}</p>}
+      {error && <MobileFeedback variant="error" role="alert">{error}</MobileFeedback>}
+      {mensaje && <MobileFeedback variant="success">{mensaje}</MobileFeedback>}
       {pendiente ? (
         <>
           <p>Abrí el enlace del correo nuevo para confirmar el cambio.</p>

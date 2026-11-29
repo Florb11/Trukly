@@ -1,3 +1,4 @@
+import MobileFeedback from "../components/MobileFeedback";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
@@ -68,7 +69,7 @@ export default function RegistroPage() {
         <div className="mobile-register-success" role="status"><FiCheckCircle aria-hidden="true" /><h3>Recibimos tu solicitud</h3><p>El administrador debe aprobar tu cuenta. Después completá tu licencia y legajo en Perfil.</p></div>
         <Link className="button primary wide" to="/login">Volver al inicio de sesión <FiArrowRight aria-hidden="true" /></Link>
       </> : <>
-        {error && <p className="feedback error" role="alert">{error}</p>}
+        {error && <MobileFeedback variant="error" role="alert">{error}</MobileFeedback>}
         <p className="mobile-register-notice"><FiClock aria-hidden="true" /><span>Tu cuenta quedará pendiente de aprobación por el administrador.</span></p>
         {!vinculado && <>
           <button type="button" className="button google wide" disabled={ocupado} aria-busy={ocupado} onClick={vincular}><img src={googleLogo} width="20" height="20" alt="" />Continuar con Google</button>

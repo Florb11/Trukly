@@ -1,0 +1,26 @@
+/* Shared navigation for every mobile role. */
+.mobile-shell {--shell-accent:#087db7;--shell-soft:#e3f4fc;padding-bottom:calc(90px + env(safe-area-inset-bottom));font-family:Manrope,Inter,ui-sans-serif,system-ui,sans-serif}
+:root[data-theme="dark"] .mobile-shell {--shell-accent:#8edbff;--shell-soft:#19384b}
+.mobile-shell .mobile-topbar {height:auto;min-height:72px;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;gap:10px;background:var(--ui-surface);border-bottom:1px solid var(--ui-border);box-shadow:0 2px 12px #12395304}
+.mobile-shell-brand {display:flex;align-items:center;gap:9px;min-width:0;flex:1;color:var(--ui-text);text-decoration:none}
+.mobile-shell .mobile-shell-brand img {width:36px;height:36px;border-radius:11px;flex:0 0 36px}
+.mobile-shell-brand > span {display:grid;gap:3px;min-width:0}.mobile-shell .mobile-shell-brand strong {font-size:21px;font-weight:800;letter-spacing:-.7px;color:var(--ui-text);line-height:1.1}.mobile-shell-brand small {font-size:10px;font-weight:550;line-height:1.4;color:var(--ui-muted)}
+.mobile-shell .mobile-topbar > .theme-toggle,.mobile-shell .mobile-topbar > .notification-bell {display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;padding:0;border:1px solid var(--ui-border);border-radius:12px;background:var(--ui-soft);color:var(--ui-text);box-shadow:none;margin:0;text-decoration:none;font-size:17px}
+.mobile-shell .mobile-topbar > .notification-bell {color:var(--shell-accent)}
+.mobile-shell .mobile-topbar :is(.theme-toggle,.notification-bell):hover {background:var(--shell-soft);color:var(--shell-accent)}
+.mobile-shell .notification-bell b {top:-5px;right:-5px;display:grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border:2px solid var(--ui-surface);border-radius:99px;background:#d92d3b;color:#fff;font-size:9px;font-weight:750;line-height:1}
+.mobile-shell .mobile-content {padding-top:24px;padding-bottom:28px}
+.mobile-shell .mobile-bottom-nav {height:calc(78px + env(safe-area-inset-bottom));padding:8px 10px calc(7px + env(safe-area-inset-bottom));gap:4px;background:var(--ui-surface);border-top:1px solid var(--ui-border);box-shadow:0 -5px 24px #12395308}
+.mobile-shell .mobile-bottom-nav a {gap:4px;justify-content:center;border-radius:13px;color:var(--ui-muted);font-size:10px;font-weight:600;padding:2px 0;line-height:1.2}
+.mobile-shell .mobile-nav-icon {display:grid;place-items:center;width:40px;height:32px;border-radius:11px;transition:background .18s,color .18s}
+.mobile-shell .mobile-bottom-nav svg {width:19px;height:19px;stroke-width:1.8;font-size:19px}
+.mobile-shell .mobile-bottom-nav a.active {color:var(--shell-accent)}.mobile-shell .mobile-bottom-nav a.active .mobile-nav-icon {background:var(--shell-soft)}
+.mobile-shell .mobile-bottom-nav a.primary .mobile-nav-icon {width:42px;height:36px;border-radius:12px;color:#fff;background:linear-gradient(180deg,#087bac,#066b9e);box-shadow:inset 0 1px 0 #ffffff25,0 3px 8px #087db720}
+.mobile-shell .mobile-bottom-nav a.primary svg {width:19px;height:19px;margin:0;padding:0;border-radius:0;background:transparent;color:inherit;box-shadow:none}
+.mobile-shell .mobile-bottom-nav a:hover {background:var(--ui-soft)}
+.mobile-shell :is(.mobile-bottom-nav a,.mobile-shell-brand,.theme-toggle,.notification-bell):focus-visible {outline:2px solid var(--shell-accent);outline-offset:2px}
+@media(min-width:760px){.mobile-shell .mobile-bottom-nav{border-inline:1px solid var(--ui-border)}}
+@media(max-width:360px){.mobile-shell .mobile-topbar{padding-inline:14px;gap:8px}.mobile-shell .mobile-bottom-nav{padding-inline:5px;gap:2px}.mobile-shell .mobile-nav-label{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.mobile-shell .mobile-nav-icon{transition:none}}
+
+.mobile-shell .mobile-topbar > .theme-toggle,.mobile-shell .mobile-topbar > .notification-bell {width:44px;height:44px;flex-basis:44px}

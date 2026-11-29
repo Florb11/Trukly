@@ -1,5 +1,7 @@
+import MobileFeedback from "./MobileFeedback";
 import { useState } from "react";
-import { FaBell, FaBellSlash } from "react-icons/fa";
+import { FiBell, FiBellOff } from "react-icons/fi";
+import MobileAction from "./MobileAction";
 import { activarPush, desactivarPush } from "../utils/push";
 
 export default function PushSettings() {
@@ -14,7 +16,8 @@ export default function PushSettings() {
     } catch (err) { setError(err.message || "No se pudo cambiar la configuración."); }
     finally { setOcupado(false); }
   };
-  return <div><button className="button secondary wide" disabled={ocupado} onClick={cambiar}>
-    {activo ? <FaBellSlash /> : <FaBell />}{ocupado ? "Configurando..." : activo ? "Desactivar avisos push" : "Activar notificaciones"}
-  </button>{error && <p className="feedback error" role="alert">{error}</p>}</div>;
+  return <section className="mobile-push-settings" aria-labelledby="push-settings-title"><div className="mobile-push-heading"><span><FiBell aria-hidden="true" /></span><div><h2 id="push-settings-title">Avisos en este dispositivo</h2><p>{activo ? "Los avisos push están activados." : "Recibí novedades sin tener la app abierta."}</p></div></div>
+    <MobileAction type="button" tone={activo ? "neutral" : "success"} icon={activo ? FiBellOff : FiBell} disabled={ocupado} aria-busy={ocupado} onClick={cambiar}>
+      {ocupado ? "Configurando..." : activo ? "Desactivar avisos push" : "Activar notificaciones"}
+    </MobileAction>{error && <MobileFeedback variant="error" role="alert">{error}</MobileFeedback>}</section>;
 }

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FaBell, FaHome, FaQrcode, FaRoute, FaTools, FaUser } from "react-icons/fa";
+import { FiBell, FiHome, FiNavigation, FiTool, FiUser } from "react-icons/fi";
+import { FaQrcode } from "react-icons/fa";
+import "./MobileShell.css";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { apiFetch } from "../utils/api";
 import { useAuth } from "../context/AuthContext";
@@ -7,11 +9,11 @@ import ThemeToggle from "./ThemeToggle";
 import { activarPush } from "../utils/push";
 
 const navItems = [
-  { to: "/", label: "Inicio", icon: FaHome, end: true },
-  { to: "/viajes", label: "Viajes", icon: FaRoute },
+  { to: "/", label: "Inicio", icon: FiHome, end: true },
+  { to: "/viajes", label: "Viajes", icon: FiNavigation },
   { to: "/escanear", label: "Escanear", icon: FaQrcode, primary: true },
-  { to: "/fallas", label: "Fallas", icon: FaTools },
-  { to: "/perfil", label: "Perfil", icon: FaUser },
+  { to: "/fallas", label: "Fallas", icon: FiTool },
+  { to: "/perfil", label: "Perfil", icon: FiUser },
 ];
 
 export default function MobileShell() {
@@ -19,9 +21,9 @@ export default function MobileShell() {
   const mecanico = usuario?.rol === "mecanico";
   const gestion = mecanico || usuario?.rol === "operador";
   const items = gestion ? [
-    { to: "/", label: "Reportes", icon: FaTools, end: true },
-    { to: "/notificaciones", label: "Avisos", icon: FaBell },
-    { to: "/perfil", label: "Perfil", icon: FaUser },
+    { to: "/", label: "Reportes", icon: FiTool, end: true },
+    { to: "/notificaciones", label: "Avisos", icon: FiBell },
+    { to: "/perfil", label: "Perfil", icon: FiUser },
   ] : navItems;
   const [notificaciones, setNotificaciones] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -66,18 +68,17 @@ export default function MobileShell() {
   return (
     <div className="mobile-shell">
       <header className="mobile-topbar">
-        <img src="/pwa-192.png" alt="" />
-        <div><strong>Trukly</strong><span>{mecanico ? "Taller" : gestion ? "Operación" : "Choferes"}</span></div>
+        <Link className="mobile-shell-brand" to="/" aria-label="Trukly, ir al inicio"><img src="/pwa-192.png" alt="" /><span><strong>Trukly</strong><small>{mecanico ? "Taller" : gestion ? "Operación" : "Choferes"}</small></span></Link>
         <ThemeToggle />
         <Link className="notification-bell icon-button" to="/notificaciones" title="Notificaciones" aria-label={`Notificaciones, ${noLeidas} sin leer`}>
-          <FaBell />{noLeidas > 0 && <b>{noLeidas > 99 ? "99+" : noLeidas}</b>}
+          <FiBell aria-hidden="true" />{noLeidas > 0 && <b>{noLeidas > 99 ? "99+" : noLeidas}</b>}
         </Link>
       </header>
       <main className="mobile-content"><Outlet context={{ notificaciones, setNotificaciones, cargando, error, cargar }} /></main>
       <nav className="mobile-bottom-nav" style={gestion ? { gridTemplateColumns: "repeat(3, 1fr)" } : undefined} aria-label="Navegación principal">
         {items.map(({ to, label, icon: Icon, end, primary }) => (
           <NavLink key={to} to={to} end={end} className={({ isActive }) => `${isActive ? "active" : ""} ${primary ? "primary" : ""}`}>
-            <Icon /><span>{label}</span>
+            <span className="mobile-nav-icon"><Icon aria-hidden="true" /></span><span className="mobile-nav-label">{label}</span>
           </NavLink>
         ))}
       </nav>
