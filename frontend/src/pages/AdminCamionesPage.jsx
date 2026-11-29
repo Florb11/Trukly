@@ -301,7 +301,7 @@ function AdminCamionesPage() {
             </DashboardAction>
 
             {camion.estado === "inactivo" ? (
-                <DashboardAction variant="primary" compact
+                <DashboardAction variant="success" compact
                     type="button"
                     className="btn-camion btn-camion--activar"
                     onClick={() =>

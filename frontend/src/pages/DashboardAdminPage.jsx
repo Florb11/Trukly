@@ -260,7 +260,7 @@ function DashboardAdminPage({ title = "Panel de administrador", request = fetchC
                           <StatusBadge state={usuario.estado} />
                         </td>
                         <td className="trukly-cell--actions">
-                          <DashboardAction variant="primary" compact
+                          <DashboardAction variant="success" compact
                             type="button"
                             className="admin-table__action"
                             onClick={() => activarUsuario(usuario.id_usuario)}

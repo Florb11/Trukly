@@ -272,7 +272,7 @@ function MecanicoReportesPage() {
                     </td>
                     <td className="trukly-cell--actions">
                       {["pendiente", "en revision"].includes(reporte.estado) ? (
-                        <DashboardAction variant="primary" compact
+                        <DashboardAction variant="success" compact
                           type="button"
                           className="mecanico-action-btn"
                           onClick={() => abrirModalResolver(reporte)}

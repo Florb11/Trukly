@@ -316,7 +316,7 @@ function AdminUsuariosPage() {
             </DashboardAction>
 
             {(usuario.estado === "pendiente" || usuario.estado === "inactivo") && (
-                <DashboardAction variant="primary" compact
+                <DashboardAction variant="success" compact
                     type="button"
                     className="btn-accion btn-accion--activar"
                     onClick={() => setConfirmacionEstado({ usuario, estado: "activo" })}

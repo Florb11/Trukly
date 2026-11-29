@@ -143,7 +143,7 @@ function ViajesTruckerPage({ title = "Panel del chofer" }) {
                           Ver detalle
                         </DashboardAction>
                         {estadoLower === "pendiente" && (
-                          <DashboardAction variant="primary" compact
+                          <DashboardAction variant="success" compact
                             type="button"
                             className="chofer-btn-accion chofer-btn-accion--aceptar"
                             disabled={accionando === viaje.id_viaje}
