@@ -1,5 +1,5 @@
 import unittest
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from unittest.mock import patch
 
 from flask import g
@@ -157,6 +157,29 @@ class OperacionCompartidaTest(unittest.TestCase):
             g.operador_actual = self.operador
             r, _ = OperadorController.listar_viajes.__wrapped__()
             self.assertEqual([v['id_viaje'] for v in r.get_json()], [nuevo])
+
+    def test_creacion_conserva_dia_e_historial_y_aviso_comparten_instante(self):
+        from controllers.notificacion_controller import NotificacionController
+        db.session.get(ViajeModel, 50).estado = 'cancelado'
+        db.session.get(CamionModel, 90).estado = 'disponible'
+        db.session.commit()
+        instante = datetime(2026, 12, 1, 1, 30, tzinfo=timezone.utc)  # 30/11 22:30 AR.
+        datos = {'origen': 'C', 'destino': 'D', 'fecha_salida': '2026-11-30',
+                 'fecha_llegada': '2026-12-01', 'Chofer_Usuario_idUsuario': 91,
+                 'Camion_id_camion': 90, 'recorrido': 15}
+        with patch('utils.fecha_operativa.datetime', wraps=datetime) as reloj:
+            reloj.now.return_value = instante
+            with self.fixture.app.test_request_context('/', method='POST', json=datos):
+                g.operador_actual = self.operador
+                respuesta, codigo = OperadorController.crear_viaje.__wrapped__()
+        self.assertEqual(codigo, 201, respuesta.get_json())
+        viaje = respuesta.get_json()['viaje']
+        self.assertEqual(viaje['fecha_salida'], '2026-11-30')
+        self.assertEqual(viaje['fecha_llegada'], '2026-12-01')
+        cambio = ViajeCambioModel.query.filter_by(id_viaje=viaje['id_viaje']).one()
+        aviso = NotificacionModel.query.filter_by(Usuario_idUsuario=91, tipo='viaje_asignado').one()
+        self.assertEqual(cambio.to_dict()['fecha_hora'], '2026-12-01T01:30:00Z')
+        self.assertEqual(NotificacionController.convertir_notificacion(aviso)['fecha_iso'], cambio.to_dict()['fecha_hora'])
 
     def test_sin_historial_no_se_confirma_cambio(self):
         with patch('controllers.operador_controller.registrar', side_effect=RuntimeError('No disponible')), patch('controllers.operador_controller.logger'):

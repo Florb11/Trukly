@@ -4,7 +4,6 @@ from services.horas_viaje_service import horas_chofer, limites_mes, tipos_contro
 from services.notificacion_service import NotificacionService
 from services.viaje_notificacion_service import notificar_aceptacion_operador
 from services.viaje_cambios_service import registrar, snapshot
-import datetime
 
 from flask import g, jsonify, request
 from src.Camion import Camion
@@ -18,7 +17,7 @@ from models.registro_ingreso_salida_model import RegistroIngresoSalidaModel
 from models.camion_model import CamionModel
 from models.chofer_model import ChoferModel
 from services.licencia_service import licencia_vigente, MENSAJE_LICENCIA
-from utils.fecha_operativa import hoy_operativo
+from utils.fecha_operativa import hoy_operativo, ahora_utc, iso_utc
 from utils.input_sanitizer import InputSanitizer
 from utils.auth_decorators import chofer_required, roles_required, admin_required
 from models.usuario_model import UsuarioModel
@@ -213,7 +212,7 @@ class ChoferController:
                 tipo_registro = "ingreso" if tipo_original == inicio else "salida" if tipo_original == regreso else tipo_original
                 registros.append({
                     "id_registro": registro.id_registro,
-                    "fecha_hora": registro.fecha_hora.isoformat(),
+                    "fecha_hora": iso_utc(registro.fecha_hora),
                     "tipo_registro": tipo_registro,
                     "observacion": registro.observacion_texto,
                     "id_viaje": viaje.id_viaje,
@@ -288,7 +287,7 @@ class ChoferController:
             if otro_en_curso:
                 return jsonify({"mensaje": "Registrá el regreso del viaje en curso antes de iniciar otro."}), 409
 
-        ahora = datetime.datetime.now()
+        ahora = ahora_utc()
         registros = viaje_model.registros_horarios
         inicios = [r for r in registros if r.tipo_registro in {"ingreso", "entrada"}]
         finales = [r for r in registros if r.tipo_registro == "salida"]
@@ -342,7 +341,7 @@ class ChoferController:
             db.session.add(nuevo_registro)
             registrar(viaje_model, chofer.id_usuario,
                 "viaje_iniciado" if tipo_registro == "ingreso" else "viaje_finalizado", antes,
-                {"tipo_registro": tipo_registro, "fecha_control": ahora.isoformat()})
+                {"tipo_registro": tipo_registro, "fecha_control": iso_utc(ahora)})
             db.session.commit()
             return jsonify({
                 "mensaje": (
@@ -364,7 +363,7 @@ class ChoferController:
     @chofer_required
     def obtener_estadisticas():
         chofer = g.chofer_actual
-        mes = request.args.get("mes", datetime.datetime.now().strftime("%Y-%m"))
+        mes = request.args.get("mes", hoy_operativo().strftime("%Y-%m"))
         try:
             limites_mes(mes)
         except ValueError as error:

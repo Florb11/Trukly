@@ -1,3 +1,4 @@
+import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
 import { useState, useMemo, useEffect } from "react";
 import { FaSearch, FaUsers } from "react-icons/fa";
@@ -47,12 +48,6 @@ function OperadorChoferesPage() {
     });
   }, [choferes, busqueda, filtroEstado]);
 
-  const getBadgeClass = (estado) => {
-    if (estado === "activo") return "chofer-estado-badge chofer-estado-badge--activo";
-    if (estado === "inactivo") return "chofer-estado-badge chofer-estado-badge--inactivo";
-    return "chofer-estado-badge chofer-estado-badge--pendiente";
-  };
-
   return (
     <section className="op-choferes-page">
       <div className="op-choferes-header">
@@ -97,32 +92,30 @@ function OperadorChoferesPage() {
         {errorCarga ? <FormMessage variant="error">{errorCarga}</FormMessage> : cargando ? <p role="status">Cargando choferes…</p> : choferesFiltrados.length === 0 ? (
           <p className="admin-message">No se encontraron choferes.</p>
         ) : (
-          <div className="operator-table-wrap">
-            <table className="operator-table">
+          <div tabIndex={0} role="region" aria-label="Desplazar tabla: Choferes" className="operator-table-wrap trukly-table-scroll">
+            <table aria-label="Choferes" className="operator-table trukly-data-table">
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>Nombre</th>
-                  <th>Apellido</th>
-                  <th>Legajo</th>
-                  <th>Licencia</th>
-                  <th>Venc. Licencia</th>
-                  <th>Estado</th>
+                  <th scope="col">#</th>
+                  <th scope="col">Nombre</th>
+                  <th scope="col">Apellido</th>
+                  <th scope="col">Legajo</th>
+                  <th scope="col">Licencia</th>
+                  <th scope="col">Venc. Licencia</th>
+                  <th scope="col">Estado</th>
                 </tr>
               </thead>
               <tbody>
                 {choferesFiltrados.map((chofer) => (
                   <tr key={chofer.id_usuario}>
-                    <td className="operator-table__id">{chofer.id_usuario}</td>
+                    <td className="operator-table__id trukly-cell--id">{chofer.id_usuario}</td>
                     <td>{chofer.nombre}</td>
                     <td>{chofer.apellido}</td>
                     <td>{chofer.legajo}</td>
                     <td>{chofer.licencia}</td>
                     <td>{chofer.vencimientoLicencia}</td>
                     <td>
-                      <span className={getBadgeClass(chofer.estado)}>
-                        {chofer.estado}
-                      </span>
+                      <StatusBadge state={chofer.estado} />
                     </td>
                   </tr>
                 ))}

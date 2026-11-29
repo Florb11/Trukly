@@ -1,3 +1,4 @@
+import DashboardAction from "./DashboardAction";
 import FormMessage from "./FormMessage";
 import { useState } from "react";
 import "./CancelarViajeModal.css";
@@ -38,7 +39,7 @@ function CancelarViajeModal({ viaje, onClose, onActualizado }) {
             <p className="cancelar-modal__kicker">Cancelar operación</p>
             <h2>Viaje #{viaje.id_viaje}</h2>
           </div>
-          <button className="cancelar-modal__close" onClick={onClose}>×</button>
+          <button aria-label="Cerrar" className="cancelar-modal__close" onClick={onClose}>×</button>
         </div>
 
         <div className="cancelar-modal__body">
@@ -61,8 +62,8 @@ function CancelarViajeModal({ viaje, onClose, onActualizado }) {
         </div>
 
         <div className="cancelar-modal__footer">
-          <button className="cancelar-modal__btn cancelar-modal__btn--volver" onClick={onClose}>Volver</button>
-          <button className="cancelar-modal__btn cancelar-modal__btn--confirmar" onClick={confirmar}>Confirmar cancelación</button>
+          <DashboardAction variant="secondary" className="cancelar-modal__btn cancelar-modal__btn--volver" onClick={onClose}>Volver</DashboardAction>
+          <DashboardAction variant="danger" className="cancelar-modal__btn cancelar-modal__btn--confirmar" onClick={confirmar}>Confirmar cancelación</DashboardAction>
         </div>
       </div>
     </div>

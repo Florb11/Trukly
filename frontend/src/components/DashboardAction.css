@@ -1,0 +1,33 @@
+/* The landing-page pill treatment, sized for operational actions. */
+.dashboard-action { --button-bg:#0b79b0; --button-text:#fff; --button-border:#0b79b0; --button-hover:#08618e; --button-shadow:#0b79b024; }
+.dashboard-action--secondary { --button-bg:var(--ui-surface,#fff); --button-text:#08618e; --button-border:var(--ui-border,#cbdde9); --button-hover:#edf8fe; --button-shadow:#0b79b00c; }
+.dashboard-action--danger { --button-bg:#fff1f2; --button-text:#b4233e; --button-border:#fecdd3; --button-hover:#ffe4e8; --button-shadow:#b4233e14; }
+[data-theme="dark"] .dashboard-action--secondary { --button-bg:var(--ui-soft,#223144); --button-text:#a8e2ff; --button-border:#40536a; --button-hover:#193c54; }
+[data-theme="dark"] .dashboard-action--danger { --button-bg:#3c2732; --button-text:#ffb4c1; --button-border:#714151; --button-hover:#512c3b; }
+.dashboard-action,
+.app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action,
+.nc-popover[data-theme] :is(button,a).dashboard-action {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+  min-height:40px!important;min-width:0!important;height:auto!important;max-width:100%;width:auto;
+  padding:11px 20px!important;border:1px solid var(--button-border)!important;border-radius:999px!important;
+  background:var(--button-bg)!important;color:var(--button-text)!important;
+  box-shadow:0 4px 10px var(--button-shadow)!important;
+  font-family:inherit!important;font-size:11px!important;font-weight:750!important;line-height:1.45!important;
+  text-transform:uppercase!important;letter-spacing:.055em!important;text-decoration:none!important;text-align:center;
+  white-space:normal!important;overflow-wrap:anywhere;cursor:pointer;transform:none!important;
+  transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease!important;
+}
+.dashboard-action:hover:not(:disabled):not([aria-disabled="true"]),
+.app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action:hover:not(:disabled):not([aria-disabled="true"]),
+.nc-popover[data-theme] :is(button,a).dashboard-action:hover:not(:disabled):not([aria-disabled="true"]) {
+  background:var(--button-hover)!important;box-shadow:0 7px 16px var(--button-shadow)!important;transform:translateY(-2px)!important;
+}
+.dashboard-action:focus-visible {outline:2px solid #1683bd!important;outline-offset:4px!important}
+.dashboard-action:disabled,.dashboard-action[aria-disabled="true"] {opacity:.5!important;cursor:not-allowed!important;transform:none!important;box-shadow:none!important}
+.dashboard-action[aria-busy="true"] {cursor:wait!important}
+.app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action--compact,
+.nc-popover[data-theme] :is(button,a).dashboard-action--compact,
+.dashboard-action--compact {min-height:32px!important;padding:7px 12px!important;font-size:10px!important;letter-spacing:.025em!important;gap:6px!important;box-shadow:none!important}
+.dashboard-action > svg {width:14px!important;height:14px!important;flex:0 0 14px;color:inherit!important}
+.dashboard-action:active:not(:disabled) {transform:none!important}
+@media(prefers-reduced-motion:reduce){.dashboard-action,.app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action {transition:none!important}.app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action:hover:not(:disabled):not([aria-disabled="true"]),.dashboard-action:hover:not(:disabled):not([aria-disabled="true"]) {transform:none!important}}

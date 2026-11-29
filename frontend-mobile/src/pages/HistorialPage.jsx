@@ -1,3 +1,4 @@
+import { relojOperativo, ZONA_OPERATIVA } from "../utils/fechaOperativa";
 import { useEffect, useState } from "react";
 import { FaArrowLeft, FaMapMarkerAlt, FaSignInAlt, FaSignOutAlt, FaTruck } from "react-icons/fa";
 import { Link } from "react-router-dom";
@@ -5,11 +6,12 @@ import { apiFetch } from "../utils/api";
 
 function formatearFecha(fecha) {
   if (!fecha) return { fecha: "-", hora: "-" };
-  const valor = new Date(fecha);
+  const reloj = relojOperativo(fecha);
+  const valor = new Date(reloj ? `${reloj}-03:00` : "");
   if (Number.isNaN(valor.getTime())) return { fecha, hora: "-" };
   return {
-    fecha: valor.toLocaleDateString("es-AR", { day: "2-digit", month: "short", year: "numeric" }),
-    hora: valor.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }),
+    fecha: valor.toLocaleDateString("es-AR", { timeZone: ZONA_OPERATIVA, day: "2-digit", month: "short", year: "numeric" }),
+    hora: valor.toLocaleTimeString("es-AR", { timeZone: ZONA_OPERATIVA, hour: "2-digit", minute: "2-digit" }),
   };
 }
 

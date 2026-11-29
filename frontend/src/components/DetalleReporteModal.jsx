@@ -1,3 +1,5 @@
+import DashboardAction from "./DashboardAction";
+import StatusBadge from "./StatusBadge";
 import FormMessage from "./FormMessage";
 import { useEffect, useState } from "react";
 import { fetchConToken } from "../utils/fetchConToken";
@@ -38,7 +40,7 @@ function DetalleReporteModal({ reporte: reporteInicial, onClose }) {
                         <p>{reporte.fecha_hora}</p>
                     </div>
 
-                    <button
+                    <button aria-label="Cerrar"
                         type="button"
                         className="detalle-reporte-close"
                         onClick={onClose}
@@ -65,7 +67,7 @@ function DetalleReporteModal({ reporte: reporteInicial, onClose }) {
 
                             <div className="detalle-reporte-item">
                                 <span>Estado</span>
-                                <p>{reporte.estado}</p>
+                                <StatusBadge state={reporte.estado} />
                             </div>
 
                             <div className="detalle-reporte-item">
@@ -101,13 +103,13 @@ function DetalleReporteModal({ reporte: reporteInicial, onClose }) {
                 </div>
 
                 <div className="detalle-reporte-footer">
-                    <button
+                    <DashboardAction variant="secondary"
                         type="button"
                         className="detalle-reporte-btn"
                         onClick={onClose}
                     >
                         Cerrar
-                    </button>
+                    </DashboardAction>
                 </div>
             </div>
         </div>

@@ -1,3 +1,5 @@
+import MetricCard from "../components/MetricCard";
+import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
 import {
@@ -64,13 +66,6 @@ function AdminMantenimientoPage() {
     (reporte) => reporte.estado !== "resuelto" && reporte.estado !== "cancelado"
   );
 
-  const getEstadoClass = (estado) => {
-    if (estado === "pendiente") return "mantenimiento-estado mantenimiento-estado--pendiente";
-    if (estado === "en revision") return "mantenimiento-estado mantenimiento-estado--revision";
-    if (estado === "resuelto") return "mantenimiento-estado mantenimiento-estado--resuelto";
-    return "mantenimiento-estado mantenimiento-estado--cancelado";
-  };
-
   return (
     <section className="mantenimiento-page">
       <div className="mantenimiento-page__heading">
@@ -94,32 +89,11 @@ function AdminMantenimientoPage() {
       ) : (
         <>
           <div className="mantenimiento-stats">
-            <article className="mantenimiento-stat mantenimiento-stat--warning">
-              <div>
-                <span>Pendientes</span>
-                <strong>{reportesPendientes.length}</strong>
-                <p>Fallas sin resolver</p>
-              </div>
-              <FaExclamationTriangle />
-            </article>
+            <MetricCard label="Pendientes" value={reportesPendientes.length} detail="Fallas sin resolver" icon={<FaExclamationTriangle />} tone="amber" />
 
-            <article className="mantenimiento-stat mantenimiento-stat--info">
-              <div>
-                <span>En revisión</span>
-                <strong>{reportesEnRevision.length}</strong>
-                <p>Casos en seguimiento</p>
-              </div>
-              <FaClock />
-            </article>
+            <MetricCard label="En revisión" value={reportesEnRevision.length} detail="Casos en seguimiento" icon={<FaClock />} tone="cyan" />
 
-            <article className="mantenimiento-stat mantenimiento-stat--success">
-              <div>
-                <span>Resueltos</span>
-                <strong>{reportesResueltos.length}</strong>
-                <p>Fallas cerradas</p>
-              </div>
-              <FaCheckCircle />
-            </article>
+            <MetricCard label="Resueltos" value={reportesResueltos.length} detail="Fallas cerradas" icon={<FaCheckCircle />} tone="slate" />
           </div>
 
           <article className="mantenimiento-card">
@@ -134,17 +108,17 @@ function AdminMantenimientoPage() {
               <p className="admin-message">No hay fallas activas.</p>
             ) : (
               <>
-                <div className="mantenimiento-table-wrap">
-                  <table className="mantenimiento-table">
+                <div tabIndex={0} role="region" aria-label="Desplazar tabla: Reportes de mantenimiento" className="mantenimiento-table-wrap trukly-table-scroll">
+                  <table aria-label="Reportes de mantenimiento" className="mantenimiento-table trukly-data-table">
                     <thead>
                       <tr>
-                        <th>Reporte</th>
-                        <th>Fecha</th>
-                        <th>Camión</th>
-                        <th>Chofer</th>
-                        <th>Mecánico</th>
-                        <th>Estado</th>
-                        <th>Descripción</th>
+                        <th scope="col">Reporte</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Camión</th>
+                        <th scope="col">Chofer</th>
+                        <th scope="col">Mecánico</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Descripción</th>
                       </tr>
                     </thead>
 
@@ -152,7 +126,7 @@ function AdminMantenimientoPage() {
                       {reportesActivos.map((reporte) => (
                         <tr key={reporte.id_reporte}>
                           <td>#{reporte.id_reporte}</td>
-                          <td>{reporte.fecha_hora}</td>
+                          <td className="trukly-cell--date">{reporte.fecha_hora}</td>
                           <td>
                             <span className="mantenimiento-inline">
                               <FaTruck />
@@ -169,11 +143,9 @@ function AdminMantenimientoPage() {
                             </span>
                           </td>
                           <td>
-                            <span className={getEstadoClass(reporte.estado)}>
-                              {reporte.estado}
-                            </span>
+                            <StatusBadge state={reporte.estado} />
                           </td>
-                          <td>{reporte.descripcion}</td>
+                          <td className="trukly-cell--description">{reporte.descripcion}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -192,9 +164,7 @@ function AdminMantenimientoPage() {
                           <span>{reporte.fecha_hora}</span>
                         </div>
 
-                        <span className={getEstadoClass(reporte.estado)}>
-                          {reporte.estado}
-                        </span>
+                        <StatusBadge state={reporte.estado} />
                       </div>
 
                       <p>{reporte.descripcion}</p>

@@ -1,3 +1,4 @@
+import { hoyOperativo } from "./fechaOperativa.js";
 import { notificationDate } from "./notifications.js";
 import { notificationError, readNotifications } from "./notificationRequests.js";
 
@@ -28,7 +29,7 @@ function historyPage(items, params) {
   const search = (params.buscar || "").trim().toLocaleLowerCase("es-AR");
   let filtered = items.filter((item) => {
     const date = notificationDate(item);
-    const month = date ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}` : "";
+    const month = date ? hoyOperativo(date).slice(0, 7) : "";
     return (params.estado !== "sin_leer" || !item.leida)
       && (params.estado !== "leidas" || item.leida)
       && (!search || `${item.titulo || ""} ${item.mensaje || ""}`.toLocaleLowerCase("es-AR").includes(search))

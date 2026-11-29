@@ -1,3 +1,5 @@
+import { formatearHorario } from "../utils/fechaOperativa";
+import DashboardAction from "./DashboardAction";
 import FormMessage from "./FormMessage";
 import { useEffect, useState } from "react";
 import { fetchConToken } from "../utils/fetchConToken";
@@ -29,12 +31,12 @@ export default function HistorialViaje({ idViaje }) {
   }, [idViaje, intento]);
   return <section className="historial-viaje">
     <h3>Historial de cambios</h3>
-    {error ? <FormMessage variant="error">{error} <button type="button" onClick={() => { setError(""); setIntento((n) => n + 1); }}>Reintentar</button></FormMessage>
+    {error ? <FormMessage variant="error">{error} <DashboardAction variant="secondary" type="button" onClick={() => { setError(""); setIntento((n) => n + 1); }}>Reintentar</DashboardAction></FormMessage>
       : cambios === null ? <p>Cargando historial...</p>
       : !cambios.length ? <p>No hay cambios registrados. Los cambios anteriores a esta función no están disponibles.</p>
       : <ol>{cambios.map((c) => <li key={c.id_cambio}>
           <strong>{c.actor_nombre}</strong><span>{acciones[c.accion] || c.accion}</span>
-          <time dateTime={c.fecha_hora}>{new Date(c.fecha_hora).toLocaleString("es-AR")}</time>
+          <time dateTime={c.fecha_hora} title="Hora de Argentina (UTC−3)">{formatearHorario(c.fecha_hora, true)}</time>
           {c.datos.motivo && <p>Motivo: {c.datos.motivo}</p>}
           {c.accion === "viaje_editado" && <p>Campos actualizados: {Object.keys(c.datos.cambios).map((campo) => campos[campo]).filter(Boolean).join(", ") || "Sin modificaciones"}.</p>}
         </li>)}</ol>}

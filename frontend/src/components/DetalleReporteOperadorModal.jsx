@@ -1,3 +1,5 @@
+import DashboardAction from "./DashboardAction";
+import StatusBadge from "./StatusBadge";
 import "./DetalleReporteOperadorModal.css";
 
 function DetalleReporteOperadorModal({ reporte, onClose }) {
@@ -12,7 +14,7 @@ function DetalleReporteOperadorModal({ reporte, onClose }) {
             <h2>Reporte #{reporte.id_reporte}</h2>
             <p>{reporte.fecha_hora}</p>
           </div>
-          <button type="button" className="det-rep-close" onClick={onClose}>×</button>
+          <button aria-label="Cerrar" type="button" className="det-rep-close" onClick={onClose}>×</button>
         </div>
 
         <div className="det-rep-body">
@@ -21,7 +23,7 @@ function DetalleReporteOperadorModal({ reporte, onClose }) {
             <div className="det-rep-grid">
               <div><span>ID</span><p>#{reporte.id_reporte}</p></div>
               <div><span>Fecha y hora</span><p>{reporte.fecha_hora}</p></div>
-              <div><span>Estado</span><p>{reporte.estado}</p></div>
+              <div><span>Estado</span><StatusBadge state={reporte.estado} /></div>
               <div><span>Camión</span><p>{reporte.camion_nombre || "Camión sin datos"}</p></div>
               <div><span>Chofer</span><p>{reporte.chofer_nombre || "Chofer sin datos"}</p></div>
               <div>
@@ -47,7 +49,7 @@ function DetalleReporteOperadorModal({ reporte, onClose }) {
         </div>
 
         <div className="det-rep-footer">
-          <button type="button" className="det-rep-btn" onClick={onClose}>Cerrar</button>
+          <DashboardAction variant="secondary" type="button" className="det-rep-btn" onClick={onClose}>Cerrar</DashboardAction>
         </div>
       </div>
     </div>

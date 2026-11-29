@@ -1,3 +1,4 @@
+import DashboardAction from "./DashboardAction";
 import FormMessage from "./FormMessage";
 import "./EditarUsuarioModal.css"
 import { useAuth } from "../context/AuthContext";
@@ -21,7 +22,7 @@ function EditarUsuarioModal({
                         <h2>{usuarioEditando.username}</h2>
                     </div>
 
-                    <button type="button" onClick={onClose}>
+                    <button aria-label="Cerrar" type="button" onClick={onClose}>
                         ×
                     </button>
                 </div>
@@ -159,13 +160,13 @@ function EditarUsuarioModal({
                     )}
 
                     <div className="usuarios-modal__actions">
-                        <button type="button" onClick={onClose}>
+                        <DashboardAction variant="secondary" type="button" onClick={onClose}>
                             Cancelar
-                        </button>
+                        </DashboardAction>
 
-                        <button type="submit">
+                        <DashboardAction variant="primary" type="submit">
                             Guardar cambios
-                        </button>
+                        </DashboardAction>
                     </div>
                 </form>
             </div>

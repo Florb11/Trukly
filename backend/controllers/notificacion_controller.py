@@ -1,5 +1,5 @@
 import re
-from datetime import datetime
+from utils.fecha_operativa import ahora_utc, iso_utc
 
 from utils.texto_personal import texto_personal
 from services.admin_notificacion_service import AdminNotificacionService
@@ -83,7 +83,7 @@ class NotificacionController:
         datos = notificacion.to_dict()
         datos["Usuario_idUsuario"] = datos.pop("id_usuario")
         datos["usuario_destino"] = None
-        datos["fecha_iso"] = notificacion_model.fecha_hora.isoformat(timespec="seconds") if notificacion_model.fecha_hora else None
+        datos["fecha_iso"] = iso_utc(notificacion_model.fecha_hora)
         datos["accion_url"] = AdminNotificacionService.enlace(notificacion_model.tipo) if usuario_model and usuario_model.rol == "admin" else None
 
         if usuario_model is not None:
@@ -255,7 +255,7 @@ class NotificacionController:
             return jsonify({"mensaje": "Notificación no encontrada."}), 404
         try:
             if eliminar and aviso.eliminada_en is None:
-                aviso.eliminada_en = datetime.now()
+                aviso.eliminada_en = ahora_utc()
             elif not eliminar:
                 aviso.eliminada_en = None
             db.session.commit()

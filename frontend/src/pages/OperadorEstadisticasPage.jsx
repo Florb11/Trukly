@@ -1,3 +1,9 @@
+import { hoyOperativo } from "../utils/fechaOperativa";
+import DashboardAction from "../components/DashboardAction";
+import AnalyticsLoading from "../components/analytics/AnalyticsLoading";
+import StatisticsOverview from "../components/analytics/StatisticsOverview";
+import MetricCard from "../components/MetricCard";
+import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
 import {
@@ -18,8 +24,7 @@ import { fetchConToken } from "../utils/fetchConToken";
 import "./OperadorEstadisticasPage.css";
 
 const mesActual = () => {
-  const hoy = new Date();
-  return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}`;
+  return hoyOperativo().slice(0, 7);
 };
 
 const cambiarMes = (mes, desplazamiento) => {
@@ -42,7 +47,7 @@ function Paginacion({ pagina, total, onChange, nombre }) {
   );
 }
 
-function OperadorEstadisticasPage() {
+function OperadorEstadisticasPage({ request = fetchConToken }) {
   const [mes, setMes] = useState(mesActual);
   const [alcance, setAlcance] = useState("todos");
   const [estadisticas, setEstadisticas] = useState(null);
@@ -54,7 +59,7 @@ function OperadorEstadisticasPage() {
 
   useEffect(() => {
     const controlador = new AbortController();
-    fetchConToken(
+    request(
       `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/operador/estadisticas?mes=${mes}&alcance=${alcance}`,
       { method: "GET", signal: controlador.signal }
     ).then((resultado) => {
@@ -70,7 +75,7 @@ function OperadorEstadisticasPage() {
       setCargando(false);
     });
     return () => controlador.abort();
-  }, [mes, alcance]);
+  }, [mes, alcance, request]);
 
   const seleccionarMes = (nuevoMes) => {
     if (!nuevoMes || nuevoMes === mes || nuevoMes > mesActual()) return;
@@ -102,22 +107,6 @@ function OperadorEstadisticasPage() {
     return `${partes[2]}/${partes[1]}/${partes[0]}`;
   };
 
-  const getBadgeViaje = (estado) => {
-    const e = (estado || "").toLowerCase().replace(/\s+/g, "-");
-    if (e === "pendiente") return "op-badge op-badge--pendiente";
-    if (e === "aceptado") return "op-badge op-badge--aceptado";
-    if (e === "en-curso") return "op-badge op-badge--curso";
-    if (e === "finalizado") return "op-badge op-badge--finalizado";
-    return "op-badge op-badge--cancelado";
-  };
-
-  const getBadgeReporte = (estado) => {
-    if (estado === "pendiente") return "op-badge op-badge--pendiente";
-    if (estado === "en revision") return "op-badge op-badge--curso";
-    if (estado === "resuelto") return "op-badge op-badge--finalizado";
-    return "op-badge op-badge--cancelado";
-  };
-
   const resumen = estadisticas?.resumen || {};
   const ultimosViajes = estadisticas?.ultimos_viajes || [];
   const ultimosReportes = estadisticas?.ultimos_reportes || [];
@@ -129,15 +118,15 @@ function OperadorEstadisticasPage() {
   const nombreMes = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" }).format(new Date(anio, numeroMes - 1, 1));
 
   const cards = [
-    { label: "Viajes con salida", value: resumen.total_viajes ?? 0, detail: `${resumen.viajes_en_curso ?? 0} en curso`, icon: <FaRoute />, tone: "blue" },
-    { label: "Finalizados", value: resumen.viajes_finalizados ?? 0, detail: `${resumen.viajes_cancelados ?? 0} cancelados`, icon: <FaCheckCircle />, tone: "green" },
-    { label: "Pendientes", value: resumen.viajes_pendientes ?? 0, detail: "Sin aceptar", icon: <FaClock />, tone: "violet" },
-    { label: "Aceptados", value: resumen.viajes_aceptados ?? 0, detail: "Pendientes de salida", icon: <FaCheckCircle />, tone: "blue" },
-    { label: "Reportes activos", value: (resumen.reportes_pendientes ?? 0) + (resumen.reportes_en_revision ?? 0), detail: `${resumen.reportes_resueltos ?? 0} resueltos`, icon: <FaClipboardCheck />, tone: "orange" },
+    { label: "Viajes con salida", value: resumen.total_viajes ?? 0, detail: `${resumen.viajes_en_curso ?? 0} en curso`, icon: <FaRoute />, tone: "violet" },
+    { label: "Finalizados", value: resumen.viajes_finalizados ?? 0, detail: `${resumen.viajes_cancelados ?? 0} cancelados`, icon: <FaCheckCircle />, tone: "slate" },
+    { label: "Pendientes", value: resumen.viajes_pendientes ?? 0, detail: "Sin aceptar", icon: <FaClock />, tone: "amber" },
+    { label: "Aceptados", value: resumen.viajes_aceptados ?? 0, detail: "Pendientes de salida", icon: <FaCheckCircle />, tone: "teal" },
+    { label: "Reportes activos", value: (resumen.reportes_pendientes ?? 0) + (resumen.reportes_en_revision ?? 0), detail: `${resumen.reportes_resueltos ?? 0} resueltos`, icon: <FaClipboardCheck />, tone: "amber" },
   ];
 
   return (
-    <section className="op-stats-page">
+    <section className="op-stats-page analytics-page">
       <div className="op-stats-heading">
         <div>
           <span>Operador logístico</span>
@@ -162,28 +151,22 @@ function OperadorEstadisticasPage() {
           <button type="button" onClick={() => seleccionarMes(cambiarMes(mes, 1))} disabled={mes >= mesActual()} aria-label="Mes siguiente" title="Mes siguiente"><FaChevronRight /></button>
         </div>
         <strong>{nombreMes}</strong>
-        <button type="button" className="op-stats-periodo__pdf" onClick={descargarPdf} disabled={cargando || !estadisticas || exportando}>
+        <DashboardAction variant="secondary" type="button" className="op-stats-periodo__pdf" onClick={descargarPdf} disabled={cargando || !estadisticas || exportando}>
           <FaFilePdf aria-hidden="true" /> {exportando ? "Preparando PDF..." : "Descargar PDF"}
-        </button>
+        </DashboardAction>
       </div>
       <p className="op-stats-periodo__nota">Los estados reflejan la situación actual de los registros del mes, no una foto del cierre mensual. {alcance === "todos" ? "Incluye los viajes de todos los operadores." : "Incluye los viajes que creaste y los reportes de sus camiones."}</p>
 
-      {cargando && <p className="admin-message">Cargando estadísticas...</p>}
+      {cargando && <AnalyticsLoading />}
       {error && <FormMessage variant="error">{error}</FormMessage>}
       {!cargando && estadisticas && <>
 
       <div className="op-stats-summary">
         {cards.map((card) => (
-          <article key={card.label} className={`op-stats-card op-stats-card--${card.tone}`}>
-            <div>
-              <span>{card.label}</span>
-              <strong>{card.value}</strong>
-              <p>{card.detail}</p>
-            </div>
-            <div className="op-stats-card__icon">{card.icon}</div>
-          </article>
+          <MetricCard key={card.label} label={card.label} value={card.value} detail={card.detail} icon={card.icon} tone={card.tone} />
         ))}
       </div>
+      <StatisticsOverview summary={resumen} />
 
       <div className="op-stats-grid">
         <article className="op-stats-section">
@@ -248,19 +231,19 @@ function OperadorEstadisticasPage() {
           {ultimosViajes.length === 0 ? (
             <p className="op-stats-empty">No hay viajes registrados.</p>
           ) : (
-            <div className="op-stats-history">
+            <ol className="op-stats-history">
               {viajesVisibles.map((viaje) => (
-                <div key={viaje.id_viaje} className="op-stats-history__item">
+                <li key={viaje.id_viaje} className="op-stats-history__item">
                   <div className="op-stats-history__icon"><FaTruckLoading /></div>
                   <div className="op-stats-history__content">
                     <strong>{viaje.origen} → {viaje.destino}</strong>
                     <span>Viaje {viaje.id_viaje} · Chofer {viaje.Chofer_Usuario_idUsuario} · Camión {viaje.Camion_id_camion}</span>
                     <small>Salida: {formatearFecha(viaje.fecha_salida)}</small>
                   </div>
-                  <span className={getBadgeViaje(viaje.estado)}>{viaje.estado}</span>
-                </div>
+                  <StatusBadge state={viaje.estado} />
+                </li>
               ))}
-            </div>
+            </ol>
           )}
           <Paginacion pagina={paginaViajes} total={ultimosViajes.length} onChange={setPaginaViajes} nombre="viajes" />
         </article>
@@ -273,19 +256,19 @@ function OperadorEstadisticasPage() {
           {ultimosReportes.length === 0 ? (
             <p className="op-stats-empty">No hay reportes registrados.</p>
           ) : (
-            <div className="op-stats-history">
+            <ol className="op-stats-history">
               {reportesVisibles.map((reporte) => (
-                <div key={reporte.id_reporte} className="op-stats-history__item">
+                <li key={reporte.id_reporte} className="op-stats-history__item">
                   <div className="op-stats-history__icon"><FaExclamationTriangle /></div>
                   <div className="op-stats-history__content">
                     <strong>Reporte {reporte.id_reporte}</strong>
                     <span>Camión {reporte.Camion_id_camion} · Chofer {reporte.Chofer_Usuario_idUsuario}</span>
                     <small>{reporte.descripcion}</small>
                   </div>
-                  <span className={getBadgeReporte(reporte.estado)}>{reporte.estado}</span>
-                </div>
+                  <StatusBadge state={reporte.estado} />
+                </li>
               ))}
-            </div>
+            </ol>
           )}
           <Paginacion pagina={paginaReportes} total={ultimosReportes.length} onChange={setPaginaReportes} nombre="reportes" />
         </article>

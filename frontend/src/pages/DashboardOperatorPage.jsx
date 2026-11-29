@@ -1,5 +1,10 @@
+import AnalyticsLoading from "../components/analytics/AnalyticsLoading";
+import BentoPanel from "../components/analytics/BentoPanel";
+import DistributionPanel from "../components/analytics/DistributionPanel";
+import TripActivity from "../components/analytics/TripActivity";
+import MetricCard from "../components/MetricCard";
 import FormMessage from "../components/FormMessage";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { FaClipboardList, FaClock, FaHome, FaRoute, FaCheckCircle } from "react-icons/fa";
 import { useAuth } from "../context/AuthContext";
 import DashboardBarChart from "../components/dashboard/DashboardBarChart";
@@ -7,46 +12,49 @@ import "./DashboardOperatorPage.css";
 import { fetchConToken } from "../utils/fetchConToken";
 import { buildWeeklyActivityFromItems } from "../utils/activityChart";
 
-function DashboardOperatorPage({ title = "Panel de operador logístico" }) {
+function DashboardOperatorPage({ title = "Panel de operador logístico", request = fetchConToken }) {
   const { usuario } = useAuth();
   const [viajes, setViajes] = useState([]);
   const [estadisticas, setEstadisticas] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    cargarDatos();
-  }, []);
-
-  const cargarDatos = async () => {
+  const cargarDatos = useCallback(async () => {
     try {
       setCargando(true);
       setError("");
 
       const [resViajes, resStats] = await Promise.all([
-        fetchConToken(`${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/operador/viajes`, {
+        request(`${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/operador/viajes`, {
           method: "GET",
         }),
-        fetchConToken(`${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/operador/estadisticas?alcance=todos`, {
+        request(`${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/operador/estadisticas?alcance=todos`, {
           method: "GET",
         }),
       ]);
 
       if (resViajes) {
         const { respuesta, data } = resViajes;
-        if (respuesta.ok) setViajes(Array.isArray(data) ? data : []);
+        if (!respuesta.ok) throw new Error(data.mensaje || "No se pudieron cargar los viajes.");
+        setViajes(Array.isArray(data) ? data : []);
       }
 
       if (resStats) {
         const { respuesta, data } = resStats;
-        if (respuesta.ok) setEstadisticas(data);
+        if (!respuesta.ok) throw new Error(data.mensaje || "No se pudieron cargar las estadísticas.");
+        setEstadisticas(data);
       }
     } catch (err) {
       setError(err.message);
     } finally {
       setCargando(false);
     }
-  };
+  }, [request]);
+
+  useEffect(() => {
+    const tarea = window.setTimeout(cargarDatos, 0);
+    return () => window.clearTimeout(tarea);
+  }, [cargarDatos]);
 
   const resumen = estadisticas?.resumen || {};
 
@@ -56,28 +64,28 @@ function DashboardOperatorPage({ title = "Panel de operador logístico" }) {
       value: resumen.total_viajes ?? 0,
       detail: `${resumen.viajes_en_curso ?? 0} en curso`,
       icon: <FaRoute />,
-      tone: "info",
+      tone: "violet",
     },
     {
       label: "Finalizados",
       value: resumen.viajes_finalizados ?? 0,
       detail: `${resumen.viajes_cancelados ?? 0} cancelados`,
       icon: <FaCheckCircle />,
-      tone: "success",
+      tone: "slate",
     },
     {
       label: "Pendientes",
       value: resumen.viajes_pendientes ?? 0,
       detail: "Sin aceptar",
       icon: <FaClock />,
-      tone: "warning",
+      tone: "amber",
     },
     {
       label: "Aceptados",
       value: resumen.viajes_aceptados ?? 0,
       detail: "Pendientes de salida",
       icon: <FaCheckCircle />,
-      tone: "info",
+      tone: "teal",
     },
     {
       label: "Reportes activos",
@@ -86,7 +94,7 @@ function DashboardOperatorPage({ title = "Panel de operador logístico" }) {
         (resumen.reportes_en_revision ?? 0),
       detail: `${resumen.reportes_resueltos ?? 0} resueltos`,
       icon: <FaClipboardList />,
-      tone: "dark",
+      tone: "amber",
     },
   ];
 
@@ -94,8 +102,6 @@ function DashboardOperatorPage({ title = "Panel de operador logístico" }) {
     .sort((a, b) => b.id_viaje - a.id_viaje)
     .slice(0, 5);
 
-  const total = viajes.length || 1;
-  const pct = (n) => Math.round((n / total) * 100);
 
   const finalizados = viajes.filter(
     (v) => v.estado?.toLowerCase() === "finalizado",
@@ -110,18 +116,13 @@ function DashboardOperatorPage({ title = "Panel de operador logístico" }) {
     (v) => v.estado?.toLowerCase() === "cancelado",
   ).length;
 
-  const getEstadoClass = (estado) => {
-    const e = (estado || "").toLowerCase().replace(/\s+/g, "-");
-    return `chofer-badge chofer-badge--${e}`;
-  };
-
   const actividadSemanal = buildWeeklyActivityFromItems(
     viajes,
     (viaje) => viaje.fecha_salida,
   );
 
   return (
-    <section className="operator-page">
+    <section className="operator-page analytics-page">
       <div className="operator-page__header">
         <div>
           <span>Operador logístico</span>
@@ -132,104 +133,24 @@ function DashboardOperatorPage({ title = "Panel de operador logístico" }) {
       </div>
 
       {cargando ? (
-        <p className="admin-message">Cargando información...</p>
+        <AnalyticsLoading />
       ) : error ? (
         <FormMessage variant="error">{error}</FormMessage>
       ) : (
         <>
           <div className="operator-page__grid">
             {stats.map((stat) => (
-              <article
-                className={`operator-card operator-card--${stat.tone}`}
-                key={stat.label}
-              >
-                <div>
-                  <span>{stat.label}</span>
-                  <strong>{stat.value}</strong>
-                  <p>{stat.detail}</p>
-                </div>
-                <div className="operator-card__icon">{stat.icon}</div>
-              </article>
+              <MetricCard key={stat.label} label={stat.label} value={stat.value} detail={stat.detail} icon={stat.icon} tone={stat.tone} />
             ))}
           </div>
 
-          <div className="operator-dashboard__grid">
-            <article className="operator-table-card operator-table-card--chart">
-              <div className="operator-table-card__header">
-                <h2>Actividad semanal</h2>
-                <span>Últimos 7 días</span>
-              </div>
-              <DashboardBarChart data={actividadSemanal} />
-            </article>
+          <div className="analytics-bento">
+            <BentoPanel title="Actividad semanal" subtitle="Salidas de los últimos 7 días"><DashboardBarChart data={actividadSemanal} /></BentoPanel>
 
-            <article className="operator-table-card">
-              <div className="operator-table-card__header">
-                <h2>Distribución de estados</h2>
-                <span>Todos los viajes</span>
-              </div>
-              <div className="operator-progress-list">
-                {[
-                  { label: "Finalizados", value: finalizados },
-                  { label: "En curso", value: enCurso },
-                  { label: "Pendientes", value: pendientes },
-                  { label: "Cancelados", value: cancelados },
-                ].map((item) => (
-                  <div className="operator-progress-item" key={item.label}>
-                    <div className="operator-progress-item__top">
-                      <span>{item.label}</span>
-                      <strong>{pct(item.value)}%</strong>
-                    </div>
-                    <div className="operator-progress-item__bar">
-                      <i style={{ width: `${pct(item.value)}%` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </article>
+            <DistributionPanel title="Distribución de estados" subtitle="Todos los viajes asignados" totalLabel="viajes" items={[{label:"Finalizados",value:finalizados,tone:"teal"},{label:"En curso",value:enCurso,tone:"blue"},{label:"Aceptados",value:viajes.filter(v=>v.estado?.toLowerCase()==="aceptado").length,tone:"violet"},{label:"Pendientes",value:pendientes,tone:"amber"},{label:"Cancelados",value:cancelados,tone:"rose"}]} />
           </div>
 
-          <article className="operator-table-card">
-            <div className="operator-table-card__header">
-              <h2>Últimos viajes</h2>
-              <span>Historial reciente</span>
-            </div>
-            {ultimosViajes.length === 0 ? (
-              <p className="admin-message">No tenés viajes registrados.</p>
-            ) : (
-              <div className="operator-table-wrap">
-                <table className="operator-table">
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Origen</th>
-                      <th>Destino</th>
-                      <th>Chofer</th>
-                      <th>Camión</th>
-                      <th>Fecha salida</th>
-                      <th>Estado</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ultimosViajes.map((v) => (
-                      <tr key={v.id_viaje}>
-                        <td className="operator-table__id">{v.id_viaje}</td>
-                        <td>{v.origen}</td>
-                        <td>{v.destino}</td>
-                        <td>{v.Chofer_Usuario_idUsuario}</td>
-                        <td>{v.Camion_id_camion}</td>
-                        <td>{v.fecha_salida || "-"}</td>
-                        <td>
-                          <span className={getEstadoClass(v.estado)}>
-                            {v.estado}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </article>
+          <BentoPanel title="Últimos viajes" subtitle="Historial reciente"><TripActivity trips={ultimosViajes} showAssignments /></BentoPanel>
         </>
       )}
     </section>

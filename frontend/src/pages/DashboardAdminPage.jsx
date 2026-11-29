@@ -1,5 +1,11 @@
+import DashboardAction from "../components/DashboardAction";
+import AnalyticsLoading from "../components/analytics/AnalyticsLoading";
+import BentoPanel from "../components/analytics/BentoPanel";
+import ProgressPanel from "../components/analytics/ProgressPanel";
+import MetricCard from "../components/MetricCard";
+import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -15,7 +21,7 @@ import "./DashboardAdminPage.css";
 import { fetchConToken } from "../utils/fetchConToken";
 import { buildWeeklyActivityFromValues } from "../utils/activityChart";
 
-function DashboardAdminPage({ title = "Panel de administrador" }) {
+function DashboardAdminPage({ title = "Panel de administrador", request = fetchConToken }) {
   const { usuario } = useAuth();
   const [resumenDashboard, setResumenDashboard] = useState(null);
   const [usuariosPendientes, setUsuariosPendientes] = useState([]);
@@ -23,14 +29,14 @@ function DashboardAdminPage({ title = "Panel de administrador" }) {
   const [errorResumen, setErrorResumen] = useState("");
   const [mensajeUsuarios, setMensajeUsuarios] = useState("");
 
-  const cargarResumenDashboard = async (mostrarCarga = true) => {
+  const cargarResumenDashboard = useCallback(async (mostrarCarga = true) => {
     try {
       if (mostrarCarga) {
         setCargandoResumen(true);
         setErrorResumen("");
       }
 
-      const resultado = await fetchConToken(
+      const resultado = await request(
         `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/admin/dashboard/resumen`,
         {
           method: "GET",
@@ -58,14 +64,14 @@ function DashboardAdminPage({ title = "Panel de administrador" }) {
     } finally {
       if (mostrarCarga) setCargandoResumen(false);
     }
-  };
+  }, [request]);
 
   const activarUsuario = async (idUsuario) => {
     try {
       setMensajeUsuarios("");
       setErrorResumen("");
 
-      const resultado = await fetchConToken(
+      const resultado = await request(
         `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/admin/usuarios/${idUsuario}/activar`,
         {
           method: "PUT",
@@ -102,7 +108,7 @@ function DashboardAdminPage({ title = "Panel de administrador" }) {
   };
 
   useEffect(() => {
-    cargarResumenDashboard();
+    const inicio = window.setTimeout(cargarResumenDashboard, 0);
     const intervalo = window.setInterval(() => {
       if (!document.hidden) cargarResumenDashboard(false);
     }, 60000);
@@ -112,10 +118,11 @@ function DashboardAdminPage({ title = "Panel de administrador" }) {
     document.addEventListener("visibilitychange", alVolver);
 
     return () => {
+      window.clearTimeout(inicio);
       window.clearInterval(intervalo);
       document.removeEventListener("visibilitychange", alVolver);
     };
-  }, []);
+  }, [cargarResumenDashboard]);
 
   const getAdminStats = () => {
     const resumen = resumenDashboard || {};
@@ -126,14 +133,14 @@ function DashboardAdminPage({ title = "Panel de administrador" }) {
         value: resumen.usuarios_activos ?? 0,
         detail: `${usuariosPendientes.length} pendientes por activar`,
         icon: <FaUsers />,
-        tone: "danger",
+        tone: "violet",
       },
       {
         label: "Camiones registrados",
         value: resumen.camiones_registrados ?? 0,
         detail: `${resumen.camiones_disponibles ?? 0} disponibles`,
         icon: <FaTruck />,
-        tone: "dark",
+        tone: "blue",
       },
       {
         label: "Reportes abiertos",
@@ -173,7 +180,7 @@ function DashboardAdminPage({ title = "Panel de administrador" }) {
   const estadoGeneral = getEstadoGeneral();
 
   return (
-    <section className="admin-dashboard">
+    <section className="admin-dashboard analytics-page">
       <div className="admin-dashboard__heading">
         <div>
           <span>Administración</span>
@@ -182,9 +189,9 @@ function DashboardAdminPage({ title = "Panel de administrador" }) {
         </div>
 
         <div className="dashboard-heading-actions">
-          <Link to="/dashboardAdmin/usuarios" className="admin-dashboard__action">
+          <DashboardAction variant="primary" as={Link} to="/dashboardAdmin/usuarios" className="admin-dashboard__action">
             Nuevo usuario
-          </Link>
+          </DashboardAction>
           <div className="dashboard-heading-icon" aria-hidden="true">
             <FaHome />
           </div>
@@ -192,25 +199,14 @@ function DashboardAdminPage({ title = "Panel de administrador" }) {
       </div>
 
       {cargandoResumen ? (
-        <p className="admin-message">Cargando resumen del dashboard...</p>
+        <AnalyticsLoading />
       ) : errorResumen ? (
         <FormMessage variant="error">{errorResumen}</FormMessage>
       ) : (
         <>
           <div className="admin-small-boxes">
             {getAdminStats().map((stat) => (
-              <article
-                className={`admin-small-box admin-small-box--${stat.tone}`}
-                key={stat.label}
-              >
-                <div>
-                  <strong>{stat.value}</strong>
-                  <span>{stat.label}</span>
-                  <p>{stat.detail}</p>
-                </div>
-
-                <div className="admin-small-box__icon">{stat.icon}</div>
-              </article>
+              <MetricCard key={stat.label} label={stat.label} value={stat.value} detail={stat.detail} icon={stat.icon} tone={stat.tone} />
             ))}
           </div>
 
@@ -219,48 +215,10 @@ function DashboardAdminPage({ title = "Panel de administrador" }) {
             tone="admin"
           />
 
-          <div className="admin-dashboard__grid">
-            <article className="admin-card admin-card--chart">
-              <div className="admin-card__header">
-                <h2>Actividad operativa</h2>
-                <span>Últimos 7 días</span>
-              </div>
+          <div className="analytics-bento">
+            <BentoPanel title="Actividad operativa" subtitle="Movimientos de los últimos 7 días"><DashboardBarChart data={getActividadOperativa()} /></BentoPanel>
 
-              <DashboardBarChart data={getActividadOperativa()} />
-            </article>
-
-            <article className="admin-card">
-              <div className="admin-card__header">
-                <h2>Estado general</h2>
-                <span>Sistema</span>
-              </div>
-
-              <div className="admin-progress-list">
-                <div>
-                  <span>Flota disponible</span>
-                  <strong>{estadoGeneral.flota_disponible}%</strong>
-                  <div>
-                    <i style={{ width: `${estadoGeneral.flota_disponible}%` }} />
-                  </div>
-                </div>
-
-                <div>
-                  <span>Reportes resueltos</span>
-                  <strong>{estadoGeneral.reportes_resueltos}%</strong>
-                  <div>
-                    <i style={{ width: `${estadoGeneral.reportes_resueltos}%` }} />
-                  </div>
-                </div>
-
-                <div>
-                  <span>Viajes finalizados</span>
-                  <strong>{estadoGeneral.viajes_finalizados}%</strong>
-                  <div>
-                    <i style={{ width: `${estadoGeneral.viajes_finalizados}%` }} />
-                  </div>
-                </div>
-              </div>
-            </article>
+            <ProgressPanel title="Estado general" subtitle="Indicadores de la operación" items={[{label:"Flota disponible",value:estadoGeneral.flota_disponible,tone:"blue"},{label:"Reportes resueltos",value:estadoGeneral.reportes_resueltos,tone:"teal"},{label:"Viajes finalizados",value:estadoGeneral.viajes_finalizados,tone:"violet"}]} />
           </div>
 
           <article className="admin-card">
@@ -278,16 +236,16 @@ function DashboardAdminPage({ title = "Panel de administrador" }) {
             {usuariosPendientes.length === 0 ? (
               <p className="admin-message">No hay usuarios pendientes.</p>
             ) : (
-              <div className="admin-table-wrap">
-                <table className="admin-table">
+              <div tabIndex={0} role="region" aria-label="Desplazar tabla: Usuarios pendientes" className="admin-table-wrap trukly-table-scroll">
+                <table aria-label="Usuarios pendientes" className="admin-table trukly-data-table">
                   <thead>
                     <tr>
-                      <th>Usuario</th>
-                      <th>Nombre</th>
-                      <th>Apellido</th>
-                      <th>Licencia</th>
-                      <th>Estado</th>
-                      <th>Acción</th>
+                      <th scope="col">Usuario</th>
+                      <th scope="col">Nombre</th>
+                      <th scope="col">Apellido</th>
+                      <th scope="col">Licencia</th>
+                      <th scope="col">Estado</th>
+                      <th scope="col">Acción</th>
                     </tr>
                   </thead>
 
@@ -299,18 +257,16 @@ function DashboardAdminPage({ title = "Panel de administrador" }) {
                         <td>{usuario.apellido}</td>
                         <td>{usuario.licencia || "-"}</td>
                         <td>
-                          <span className="admin-badge admin-badge--warn">
-                            {usuario.estado}
-                          </span>
+                          <StatusBadge state={usuario.estado} />
                         </td>
-                        <td>
-                          <button
+                        <td className="trukly-cell--actions">
+                          <DashboardAction variant="primary" compact
                             type="button"
                             className="admin-table__action"
                             onClick={() => activarUsuario(usuario.id_usuario)}
                           >
                             Activar
-                          </button>
+                          </DashboardAction>
                         </td>
                       </tr>
                     ))}

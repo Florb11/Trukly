@@ -20,8 +20,9 @@ class HorasViajeTest(unittest.TestCase):
 
     def test_cruce_mes_y_anio(self):
         for inicio, fin, mes1, mes2 in [
-            ("2026-09-30T23:00", "2026-10-01T02:00", "2026-09", "2026-10"),
-            ("2025-12-31T23:00", "2026-01-01T02:00", "2025-12", "2026-01")]:
+            # DATETIME UTC: 02:00–05:00 equivale a 23:00–02:00 de Argentina.
+            ("2026-10-01T02:00", "2026-10-01T05:00", "2026-09", "2026-10"),
+            ("2026-01-01T02:00", "2026-01-01T05:00", "2025-12", "2026-01")]:
             v = viaje([("ingreso", inicio), ("salida", fin)])
             self.assertEqual(resumen_horas([v], mes1, AHORA)["segundos_confirmados"], 3600)
             self.assertEqual(resumen_horas([v], mes2, AHORA)["segundos_confirmados"], 7200)

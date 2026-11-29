@@ -93,6 +93,17 @@ test("búsqueda literal y páginas fuera de rango no inventan resultados", async
   assert.equal(empty.paginacion.total, 0);
 });
 
+test("el filtro mensual del servidor anterior usa el día argentino al cambiar el mes UTC", async () => {
+  const api = createNotificationsApi(async () => response({ notificaciones: [
+    { id_notificacion: 1, titulo: "Noviembre", fecha_iso: "2026-12-01T02:59:00", leida: false },
+    { id_notificacion: 2, titulo: "Diciembre", fecha_iso: "2026-12-01T03:00:00Z", leida: false },
+  ] }), "https://test.invalid");
+  const noviembre = await api.list({ ...defaults, mes: "2026-11" });
+  const diciembre = await api.list({ ...defaults, mes: "2026-12" });
+  assert.deepEqual(noviembre.notificaciones.map((item) => item.id_notificacion), [1]);
+  assert.deepEqual(diciembre.notificaciones.map((item) => item.id_notificacion), [2]);
+});
+
 test("leer todas funciona con las rutas anteriores sin eliminar el historial", async () => {
   const { api, calls } = legacyServer();
   assert.deepEqual(await api.markAllRead(), { actualizadas: 15 });

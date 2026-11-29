@@ -1,3 +1,4 @@
+import DashboardAction from "../DashboardAction";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
@@ -95,9 +96,9 @@ function NotificationCenter({ theme = "light" }) {
               <button type="button" ref={estado === "todas" ? filterRef : undefined} aria-pressed={estado === "todas"} onClick={() => setEstado("todas")}>Todas</button>
               <button type="button" ref={estado === "sin_leer" ? filterRef : undefined} aria-pressed={estado === "sin_leer"} onClick={() => setEstado("sin_leer")}>Sin leer</button>
             </div>
-            <button type="button" className="nc-bulk-read" disabled={!resumen.sin_leer || marcandoTodas || ocupados.size > 0} onClick={leerTodas}><FiCheckSquare aria-hidden="true" />{marcandoTodas ? "Marcando…" : "Marcar todas como leídas"}</button>
+            <DashboardAction variant="primary" compact type="button" className="nc-bulk-read" disabled={!resumen.sin_leer || marcandoTodas || ocupados.size > 0} onClick={leerTodas}><FiCheckSquare aria-hidden="true" />{marcandoTodas ? "Marcando…" : "Marcar todas como leídas"}</DashboardAction>
           </div>
-          {(feedback.text || error) && <div className="nc-popover__feedback"><FormMessage variant={error || feedback.error ? "error" : "success"}>{error || feedback.text}{error && <button type="button" className="nc-retry" onClick={actualizar} disabled={cargando}>Volver a intentar</button>}</FormMessage></div>}
+          {(feedback.text || error) && <div className="nc-popover__feedback"><FormMessage variant={error || feedback.error ? "error" : "success"}>{error || feedback.text}{error && <DashboardAction variant="secondary" compact type="button" className="nc-retry" onClick={actualizar} disabled={cargando}>Volver a intentar</DashboardAction>}</FormMessage></div>}
           {ultimaEliminada && <div className="nc-popover__feedback"><NotificationUndo key={ultimaEliminada.id} onRestored={() => filterRef.current?.focus()} /></div>}
           <div className="nc-popover__list" aria-busy={cargando}>
             {cargando && !datos ? <NotificationLoading />

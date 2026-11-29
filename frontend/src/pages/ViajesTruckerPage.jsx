@@ -1,3 +1,6 @@
+import DashboardAction from "../components/DashboardAction";
+import MetricCard from "../components/MetricCard";
+import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
 import { regresoReal } from "../utils/regresoReal";
 import { useEffect, useState } from "react";
@@ -85,38 +88,11 @@ function ViajesTruckerPage({ title = "Panel del chofer" }) {
       </div>
 
       <div className="chofer-page__grid">
-        <article className="chofer-card chofer-card--info">
-          <div>
-            <span>Viajes en curso</span>
-            <strong>{viajesActivos}</strong>
-            <p>Activos ahora</p>
-          </div>
-          <div className="chofer-card__icon">
-            <FaClipboardList />
-          </div>
-        </article>
+        <MetricCard label="Viajes en curso" value={viajesActivos} detail="Activos ahora" icon={<FaClipboardList />} tone="cyan" />
 
-        <article className="chofer-card chofer-card--warning">
-          <div>
-            <span>Viajes pendientes</span>
-            <strong>{viajesPendientes}</strong>
-            <p>Sin iniciar</p>
-          </div>
-          <div className="chofer-card__icon">
-            <FaClock />
-          </div>
-        </article>
+        <MetricCard label="Viajes pendientes" value={viajesPendientes} detail="Sin iniciar" icon={<FaClock />} tone="amber" />
 
-        <article className="chofer-card chofer-card--success">
-          <div>
-            <span>Viajes finalizados</span>
-            <strong>{viajesFinalizados}</strong>
-            <p>Completados</p>
-          </div>
-          <div className="chofer-card__icon">
-            <FaCheckCircle />
-          </div>
-        </article>
+        <MetricCard label="Viajes finalizados" value={viajesFinalizados} detail="Completados" icon={<FaCheckCircle />} tone="slate" />
       </div>
 
       {errorViajes && (
@@ -134,16 +110,16 @@ function ViajesTruckerPage({ title = "Panel del chofer" }) {
         ) : viajes.length === 0 ? (
           <p className="admin-message">No tenés viajes asignados.</p>
         ) : (
-          <div className="chofer-table-wrap">
-            <table className="chofer-table">
+          <div tabIndex={0} role="region" aria-label="Desplazar tabla: Mis viajes" className="chofer-table-wrap trukly-table-scroll">
+            <table aria-label="Mis viajes" className="chofer-table trukly-data-table">
               <thead>
                 <tr>
-                  <th>Origen</th>
-                  <th>Destino</th>
-                  <th>Fecha salida</th>
-                  <th>Llegada estimada</th><th>Regreso real (QR)</th>
-                  <th>Estado</th>
-                  <th>Acciones</th>
+                  <th scope="col">Origen</th>
+                  <th scope="col">Destino</th>
+                  <th scope="col">Fecha salida</th>
+                  <th scope="col">Llegada estimada</th><th scope="col">Regreso real (QR)</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -153,32 +129,28 @@ function ViajesTruckerPage({ title = "Panel del chofer" }) {
                     <tr key={viaje.id_viaje}>
                       <td>{viaje.origen}</td>
                       <td>{viaje.destino}</td>
-                      <td>{viaje.fecha_salida}</td>
-                      <td>{viaje.fecha_llegada || "Sin estimación"}</td><td>{regresoReal(viaje)}</td>
+                      <td className="trukly-cell--date">{viaje.fecha_salida}</td>
+                      <td className="trukly-cell--date">{viaje.fecha_llegada || "Sin estimación"}</td><td className="trukly-cell--date">{regresoReal(viaje)}</td>
                       <td>
-                        <span
-                          className={`chofer-badge chofer-badge--${estadoLower?.replace(" ", "-")}`}
-                        >
-                          {viaje.estado}
-                        </span>
+                        <StatusBadge state={viaje.estado} />
                       </td>
-                      <td className="chofer-table__acciones">
-                        <button
+                      <td className="chofer-table__acciones trukly-cell--actions">
+                        <DashboardAction variant="secondary" compact
                           type="button"
                           className="chofer-btn-accion chofer-btn-accion--detalle"
                           onClick={() => setViajeDetalle(viaje)}
                         >
                           Ver detalle
-                        </button>
+                        </DashboardAction>
                         {estadoLower === "pendiente" && (
-                          <button
+                          <DashboardAction variant="primary" compact
                             type="button"
                             className="chofer-btn-accion chofer-btn-accion--aceptar"
                             disabled={accionando === viaje.id_viaje}
                             onClick={() => aceptarViaje(viaje.id_viaje)}
                           >
                             {accionando === viaje.id_viaje ? "Procesando..." : "Aceptar viaje"}
-                          </button>
+                          </DashboardAction>
                         )}
                         {["aceptado", "en curso"].includes(estadoLower) && (
                           <span className="chofer-qr-indicacion">{estadoLower === "aceptado" ? "Aceptado. Escaneá el QR de salida en la app móvil." : "Escaneá el QR de regreso para finalizar."}</span>

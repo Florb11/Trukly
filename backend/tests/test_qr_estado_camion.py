@@ -8,7 +8,7 @@ from flask import g
 from controllers.chofer_controller import ChoferController
 from db_instance import db
 from models.chofer_model import ChoferModel
-from utils.fecha_operativa import hoy_operativo
+from utils.fecha_operativa import hoy_operativo, ahora_utc
 from models.camion_model import CamionModel
 from models.viaje_model import ViajeModel
 from models.registro_ingreso_salida_model import RegistroIngresoSalidaModel
@@ -78,16 +78,30 @@ class QrEstadoCamionTest(unittest.TestCase):
         self.assertEqual(self.escanear()[1], 201)
         self.assertEqual(db.session.get(CamionModel, 90).estado, 'en viaje')
         registro = RegistroIngresoSalidaModel.query.filter_by(Viaje_id_viaje=90).one()
-        registro.fecha_hora = datetime.now() - timedelta(minutes=2)
+        registro.fecha_hora = ahora_utc() - timedelta(minutes=2)
         db.session.commit()
         self.assertEqual(self.escanear('salida')[1], 201)
         self.assertEqual(db.session.get(ViajeModel, 90).estado, 'finalizado')
         self.assertEqual(db.session.get(CamionModel, 90).estado, 'disponible')
 
+    def test_qr_publica_utc_y_confirma_duracion_al_cruzar_mes_argentino(self):
+        db.session.get(ViajeModel, 90).fecha_salida = date(2026, 11, 30)
+        db.session.commit()
+        inicio = datetime(2026, 12, 1, 2, 30, tzinfo=timezone.utc)
+        fin = datetime(2026, 12, 1, 3, 30, tzinfo=timezone.utc)
+        for instante, tipo in [(inicio, 'ingreso'), (fin, 'salida')]:
+            with patch('utils.fecha_operativa.datetime', wraps=datetime) as reloj:
+                reloj.now.return_value = instante
+                datos, codigo = self.escanear(tipo)
+            self.assertEqual(codigo, 201, datos)
+            self.assertEqual(datos['registro']['fecha_hora'], instante.isoformat().replace('+00:00', 'Z'))
+        self.assertEqual(datos['viaje']['tiempo_viaje']['duracion'], '1 h 00 min')
+        self.assertEqual(datos['viaje']['fecha_regreso_real'], '2026-12-01T03:30:00Z')
+
     def test_mantenimiento_no_impide_registrar_regreso_de_viaje_en_curso(self):
         self.assertEqual(self.escanear()[1], 201)
         db.session.get(CamionModel, 90).estado = 'en mantenimiento'
-        RegistroIngresoSalidaModel.query.filter_by(Viaje_id_viaje=90).one().fecha_hora = datetime.now() - timedelta(minutes=2)
+        RegistroIngresoSalidaModel.query.filter_by(Viaje_id_viaje=90).one().fecha_hora = ahora_utc() - timedelta(minutes=2)
         db.session.commit()
         self.assertEqual(self.escanear('salida')[1], 201)
         self.assertEqual(db.session.get(CamionModel, 90).estado, 'en mantenimiento')
@@ -107,7 +121,7 @@ class QrEstadoCamionTest(unittest.TestCase):
         db.session.commit()
         self.assertEqual(self.escanear()[1], 201)
         db.session.get(ChoferModel, 1).vencimientoLicencia = hoy_operativo() - timedelta(days=1)
-        RegistroIngresoSalidaModel.query.filter_by(Viaje_id_viaje=90).one().fecha_hora = datetime.now() - timedelta(minutes=2)
+        RegistroIngresoSalidaModel.query.filter_by(Viaje_id_viaje=90).one().fecha_hora = ahora_utc() - timedelta(minutes=2)
         db.session.commit()
         self.assertEqual(self.escanear('salida')[1], 201)
         self.assertEqual(db.session.get(ViajeModel, 90).estado, 'finalizado')
@@ -142,7 +156,7 @@ class QrEstadoCamionTest(unittest.TestCase):
     def test_fecha_programada_no_bloquea_regreso(self):
         self.assertEqual(self.escanear()[1], 201)
         db.session.get(ViajeModel, 90).fecha_salida = hoy_operativo() + timedelta(days=1)
-        RegistroIngresoSalidaModel.query.filter_by(Viaje_id_viaje=90).one().fecha_hora = datetime.now() - timedelta(minutes=2)
+        RegistroIngresoSalidaModel.query.filter_by(Viaje_id_viaje=90).one().fecha_hora = ahora_utc() - timedelta(minutes=2)
         db.session.commit()
         self.assertEqual(self.escanear('salida')[1], 201)
 
@@ -152,7 +166,7 @@ class QrEstadoCamionTest(unittest.TestCase):
         viaje.fecha_llegada = estimada
         db.session.commit()
         self.assertEqual(self.escanear()[1], 201)
-        RegistroIngresoSalidaModel.query.filter_by(Viaje_id_viaje=90).one().fecha_hora = datetime.now() - timedelta(minutes=2)
+        RegistroIngresoSalidaModel.query.filter_by(Viaje_id_viaje=90).one().fecha_hora = ahora_utc() - timedelta(minutes=2)
         db.session.commit()
         datos, codigo = self.escanear('salida')
         self.assertEqual(codigo, 201, datos)
@@ -169,7 +183,7 @@ class QrEstadoCamionTest(unittest.TestCase):
         antes = db.session.get(ViajeModel, 90).to_dict()
         self.assertIsNone(antes['fecha_llegada_estimada'])
         self.assertIsNone(antes['fecha_regreso_real'])
-        RegistroIngresoSalidaModel.query.filter_by(Viaje_id_viaje=90).one().fecha_hora = datetime.now() - timedelta(minutes=2)
+        RegistroIngresoSalidaModel.query.filter_by(Viaje_id_viaje=90).one().fecha_hora = ahora_utc() - timedelta(minutes=2)
         db.session.commit()
         datos, codigo = self.escanear('salida')
         self.assertEqual(codigo, 201, datos)
@@ -200,7 +214,7 @@ class QrEstadoCamionTest(unittest.TestCase):
 
     def test_observacion_invalida_no_finaliza_y_permite_reintentar(self):
         self.assertEqual(self.escanear()[1],201)
-        RegistroIngresoSalidaModel.query.filter_by(Viaje_id_viaje=90).one().fecha_hora = datetime.now()-timedelta(minutes=2)
+        RegistroIngresoSalidaModel.query.filter_by(Viaje_id_viaje=90).one().fecha_hora = ahora_utc()-timedelta(minutes=2)
         db.session.commit()
         datos,codigo = self.escanear_con_observacion('salida',"'"*17)
         self.assertEqual(codigo,400,datos)
@@ -217,7 +231,7 @@ class QrEstadoCamionTest(unittest.TestCase):
         self.assertEqual(self.escanear_con_observacion('ingreso',texto)[1],201)
         registro = RegistroIngresoSalidaModel.query.filter_by(Viaje_id_viaje=90).one()
         self.assertEqual(registro.observacion,escape(texto))
-        registro.fecha_hora = datetime.now()-timedelta(minutes=2)
+        registro.fecha_hora = ahora_utc()-timedelta(minutes=2)
         db.session.commit()
         self.assertEqual(self.escanear_con_observacion('salida',None)[1],201)
         self.assertIsNone(RegistroIngresoSalidaModel.query.filter_by(Viaje_id_viaje=90,tipo_registro='salida').one().observacion)

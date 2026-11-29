@@ -1,3 +1,5 @@
+import DashboardAction from "../components/DashboardAction";
+import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
 import ConfirmarAccionModal from "../components/ConfirmarAccionModal";
 import { useSearchParams } from "react-router-dom";
@@ -111,13 +113,6 @@ function AdminReportesPage() {
         }, 0);
         return () => window.clearTimeout(tarea);
     }, [idReporteEnlace, reportes, cargandoReportes, errorReportes]);
-
-    const getEstadoClass = (estado) => {
-        if (estado === "pendiente") return "reporte-estado reporte-estado--pendiente";
-        if (estado === "en revision") return "reporte-estado reporte-estado--revision";
-        if (estado === "resuelto") return "reporte-estado reporte-estado--resuelto";
-        return "reporte-estado reporte-estado--cancelado";
-    };
 
     const abrirDetalleReporte = (reporte) => {
         setReporteDetalle(reporte);
@@ -272,18 +267,18 @@ function AdminReportesPage() {
                     </p>
                 ) : (
                     <>
-                        <div className="reportes-table-wrap">
-                            <table className="reportes-table">
+                        <div tabIndex={0} role="region" aria-label="Desplazar tabla: Reportes de falla" className="reportes-table-wrap trukly-table-scroll">
+                            <table aria-label="Reportes de falla" className="reportes-table trukly-data-table">
                                 <thead>
                                     <tr>
-                                        <th>ID</th>
-                                        <th>Fecha</th>
-                                        <th>Descripción</th>
-                                        <th>Estado</th>
-                                        <th>Camión</th>
-                                        <th>Chofer</th>
-                                        <th>Mecánico</th>
-                                        <th>Acciones</th>
+                                        <th scope="col">ID</th>
+                                        <th scope="col">Fecha</th>
+                                        <th scope="col">Descripción</th>
+                                        <th scope="col">Estado</th>
+                                        <th scope="col">Camión</th>
+                                        <th scope="col">Chofer</th>
+                                        <th scope="col">Mecánico</th>
+                                        <th scope="col">Acciones</th>
                                     </tr>
                                 </thead>
 
@@ -291,12 +286,10 @@ function AdminReportesPage() {
                                     {reportesFiltrados.map((reporte) => (
                                         <tr key={reporte.id_reporte}>
                                             <td>#{reporte.id_reporte}</td>
-                                            <td>{reporte.fecha_hora}</td>
-                                            <td>{reporte.descripcion}</td>
+                                            <td className="trukly-cell--date">{reporte.fecha_hora}</td>
+                                            <td className="trukly-cell--description">{reporte.descripcion}</td>
                                             <td>
-                                                <span className={getEstadoClass(reporte.estado)}>
-                                                    {reporte.estado}
-                                                </span>
+                                                <StatusBadge state={reporte.estado} />
                                             </td>
                                             <td>{reporte.camion_nombre || "No disponible"}</td>
                                             <td>{reporte.chofer_nombre || "No disponible"}</td>
@@ -305,23 +298,23 @@ function AdminReportesPage() {
                                                     ? reporte.mecanico_nombre || "No disponible"
                                                     : "Sin asignar"}
                                             </td>
-                                            <td>
+                                            <td className="trukly-cell--actions">
                                                 <div className="reportes-actions">
-                                                    <button
+                                                    <DashboardAction variant="secondary" compact
                                                         type="button"
                                                         className="btn-reporte btn-reporte--detalle"
                                                         onClick={() => abrirDetalleReporte(reporte)}
                                                     >
                                                         Ver detalle
-                                                    </button>
+                                                    </DashboardAction>
 
-                                                    <button
+                                                    <DashboardAction variant="primary" compact
                                                         type="button"
                                                         className="btn-reporte btn-reporte--estado" disabled={["cancelado", "resuelto"].includes(reporte.estado)}
                                                         onClick={() => abrirCambiarEstadoReporte(reporte)}
                                                     >
                                                         Cambiar estado
-                                                    </button>
+                                                    </DashboardAction>
                                                 </div>
                                             </td>
                                         </tr>
@@ -344,9 +337,7 @@ function AdminReportesPage() {
                                             </p>
                                         </div>
 
-                                        <span className={getEstadoClass(reporte.estado)}>
-                                            {reporte.estado}
-                                        </span>
+                                        <StatusBadge state={reporte.estado} />
                                     </div>
 
                                     <div className="reporte-card-mobile__body">
@@ -371,21 +362,21 @@ function AdminReportesPage() {
                                     </div>
 
                                     <div className="reporte-card-mobile__actions">
-                                        <button
+                                        <DashboardAction variant="secondary" compact
                                             type="button"
                                             className="btn-reporte btn-reporte--detalle"
                                             onClick={() => abrirDetalleReporte(reporte)}
                                         >
                                             Ver detalle
-                                        </button>
+                                        </DashboardAction>
 
-                                        <button
+                                        <DashboardAction variant="primary" compact
                                             type="button"
                                             className="btn-reporte btn-reporte--estado" disabled={["cancelado", "resuelto"].includes(reporte.estado)}
                                             onClick={() => abrirCambiarEstadoReporte(reporte)}
                                         >
                                             Cambiar estado
-                                        </button>
+                                        </DashboardAction>
                                     </div>
                                 </div>
                             ))}

@@ -1,3 +1,5 @@
+import DashboardAction from "../components/DashboardAction";
+import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
 import { FaClipboardList } from "react-icons/fa";
@@ -33,13 +35,6 @@ function OperadorReportesPage() {
     } finally {
       setCargando(false);
     }
-  };
-
-  const getEstadoClass = (estado) => {
-    if (estado === "pendiente") return "op-reporte-estado op-reporte-estado--pendiente";
-    if (estado === "en revision") return "op-reporte-estado op-reporte-estado--revision";
-    if (estado === "resuelto") return "op-reporte-estado op-reporte-estado--resuelto";
-    return "op-reporte-estado op-reporte-estado--cancelado";
   };
 
   const reportesFiltrados = reportes.filter((r) => {
@@ -108,46 +103,46 @@ function OperadorReportesPage() {
         ) : reportesFiltrados.length === 0 ? (
           <p className="op-reportes-feedback">No se encontraron reportes con esos filtros.</p>
         ) : (
-          <div className="op-reportes-table-wrap">
-            <table className="op-reportes-table">
+          <div tabIndex={0} role="region" aria-label="Desplazar tabla: Reportes de la operación" className="op-reportes-table-wrap trukly-table-scroll">
+            <table aria-label="Reportes de la operación" className="op-reportes-table trukly-data-table">
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Fecha</th>
-                  <th>Descripción</th>
-                  <th>Estado</th>
-                  <th>Camión</th>
-                  <th>Chofer</th>
-                  <th>Mecánico</th>
-                  <th>Acciones</th>
+                  <th scope="col">ID</th>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Descripción</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Camión</th>
+                  <th scope="col">Chofer</th>
+                  <th scope="col">Mecánico</th>
+                  <th scope="col">Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {reportesFiltrados.map((reporte) => (
                   <tr key={reporte.id_reporte}>
                     <td>{reporte.id_reporte}</td>
-                    <td>{reporte.fecha_hora}</td>
-                    <td className="op-reportes-table__desc">{reporte.descripcion}</td>
-                    <td><span className={getEstadoClass(reporte.estado)}>{reporte.estado}</span></td>
+                    <td className="trukly-cell--date">{reporte.fecha_hora}</td>
+                    <td className="op-reportes-table__desc trukly-cell--description">{reporte.descripcion}</td>
+                    <td><StatusBadge state={reporte.estado} /></td>
                     <td>{reporte.Camion_id_camion}</td>
                     <td>{reporte.Chofer_Usuario_idUsuario}</td>
                     <td>{reporte.Mecanico_Usuario_idUsuario ? `${reporte.Mecanico_Usuario_idUsuario}` : "-"}</td>
-                    <td>
+                    <td className="trukly-cell--actions">
                       <div className="op-reportes-actions">
-                        <button
+                        <DashboardAction variant="secondary" compact
                           type="button"
                           className="op-btn-reporte op-btn-reporte--detalle"
                           onClick={() => setReporteDetalle(reporte)}
                         >
                           Ver detalle
-                        </button>
-                        <button
+                        </DashboardAction>
+                        <DashboardAction variant="primary" compact
                           type="button"
                           className="op-btn-reporte op-btn-reporte--gestionar" disabled={["cancelado", "resuelto"].includes(reporte.estado)}
                           onClick={() => setReporteGestionar(reporte)}
                         >
                           Gestionar
-                        </button>
+                        </DashboardAction>
                       </div>
                     </td>
                   </tr>

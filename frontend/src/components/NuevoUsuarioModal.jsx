@@ -1,3 +1,4 @@
+import DashboardAction from "./DashboardAction";
 import FormMessage from "./FormMessage";
 import "./NuevoUsuarioModal.css";
 function NuevoUsuarioModal({
@@ -16,7 +17,7 @@ function NuevoUsuarioModal({
                         <h2>Registrar usuario</h2>
                     </div>
 
-                    <button type="button" onClick={onClose}>
+                    <button aria-label="Cerrar" type="button" onClick={onClose}>
                         ×
                     </button>
                 </div>
@@ -162,13 +163,13 @@ function NuevoUsuarioModal({
                     )}
 
                     <div className="usuarios-modal__actions">
-                        <button type="button" onClick={onClose}>
+                        <DashboardAction variant="secondary" type="button" onClick={onClose}>
                             Cancelar
-                        </button>
+                        </DashboardAction>
 
-                        <button type="submit">
+                        <DashboardAction variant="primary" type="submit">
                             Registrar usuario
-                        </button>
+                        </DashboardAction>
                     </div>
                 </form>
             </div>

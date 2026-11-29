@@ -168,7 +168,7 @@
   .ch-stats-heading__icon { display: none; }
   .ch-stats-summary, .ch-stats-grid { grid-template-columns: 1fr; }
   .ch-stats-history__item { grid-template-columns: auto minmax(0, 1fr); }
-  .ch-stats-history__item > .ch-badge { grid-column: 2; text-align: left; }
+  .ch-stats-history__item > .status-badge { grid-column: 2; text-align: left; }
 }
 .ch-stats-page > *, .ch-stats-grid > *, .ch-stats-history__content { min-width: 0; }
 .ch-stats-history__content strong { overflow-wrap: anywhere; }

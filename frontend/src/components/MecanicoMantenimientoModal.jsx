@@ -1,3 +1,4 @@
+import StatusBadge from "./StatusBadge";
 import FormMessage from "./FormMessage";
 import {
   FaCheckCircle,
@@ -139,9 +140,7 @@ function MecanicoMantenimientoModal({
                         <div className="mecanico-mantenimiento-modal__report-top">
                           <strong>Reporte #{reporte.id_reporte}</strong>
 
-                          <span className="mecanico-mantenimiento-modal__badge mecanico-mantenimiento-modal__badge--pending">
-                            {reporte.estado}
-                          </span>
+                          <StatusBadge state={reporte.estado} />
                         </div>
 
                         <p>{reporte.descripcion}</p>
@@ -182,9 +181,7 @@ function MecanicoMantenimientoModal({
                         <div className="mecanico-mantenimiento-modal__report-top">
                           <strong>Reporte #{reporte.id_reporte}</strong>
 
-                          <span className="mecanico-mantenimiento-modal__badge mecanico-mantenimiento-modal__badge--resolved">
-                            Resuelto
-                          </span>
+                          <StatusBadge state="resuelto" />
                         </div>
 
                         <p>{reporte.descripcion}</p>

@@ -1,3 +1,4 @@
+import DashboardAction from "./DashboardAction";
 import FormMessage from "./FormMessage";
 import { useEffect, useRef, useState } from "react";
 import "./ConfirmarAccionModal.css";
@@ -40,6 +41,6 @@ export default function ConfirmarAccionModal({ titulo, descripcion, identidad, d
     <div className="confirmar-accion__identidad">{identidad}</div>
     <p className="confirmar-accion__efecto">{detalle}</p>
     {error && <FormMessage variant="error">{error}</FormMessage>}
-    <footer><button type="button" ref={cancelar} disabled={guardando} onClick={onClose}>Cancelar</button><button type="button" className="confirmar-accion__confirmar" disabled={guardando} onClick={confirmar}>{guardando ? "Guardando..." : textoConfirmar}</button></footer>
+    <footer><DashboardAction variant="secondary" type="button" ref={cancelar} disabled={guardando} onClick={onClose}>Cancelar</DashboardAction><DashboardAction variant={peligro ? "danger" : "primary"} type="button" className="confirmar-accion__confirmar" disabled={guardando} onClick={confirmar}>{guardando ? "Guardando..." : textoConfirmar}</DashboardAction></footer>
   </section></div>;
 }

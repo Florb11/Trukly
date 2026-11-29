@@ -1,3 +1,6 @@
+import DashboardAction from "../components/DashboardAction";
+import MetricCard from "../components/MetricCard";
+import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
 import { regresoReal } from "../utils/regresoReal";
 import TiempoViajeDetalle from "../components/TiempoViajeDetalle";
@@ -218,44 +221,22 @@ function AdminViajesPage() {
       </div>
 
       <div className="admin-viajes-stats">
-        <article className="admin-viajes-stat admin-viajes-stat--total">
-          <span>Total viajes</span>
-          <strong>{viajes.length}</strong>
-          <div className="admin-small-box__icon" aria-hidden="true">
-            <FaClipboardList />
-          </div>
-        </article>
+        <MetricCard label="Total viajes" value={viajes.length} icon={<FaClipboardList />} tone="violet" />
 
-        <article className="admin-viajes-stat admin-viajes-stat--active">
-          <span>Activos</span>
-          <strong>
-            {
+        <MetricCard label="Activos" value={
               viajes.filter(
                 (v) =>
                   v.estado &&
                   v.estado.toLowerCase() !== "cancelado" &&
                   v.estado.toLowerCase() !== "finalizado"
               ).length
-            }
-          </strong>
-          <div className="admin-small-box__icon" aria-hidden="true">
-            <FaTruck />
-          </div>
-        </article>
+            } icon={<FaTruck />} tone="cyan" />
 
-        <article className="admin-viajes-stat admin-viajes-stat--cancelled">
-          <span>Cancelados</span>
-          <strong>
-            {
+        <MetricCard label="Cancelados" value={
               viajes.filter(
                 (v) => v.estado && v.estado.toLowerCase() === "cancelado"
               ).length
-            }
-          </strong>
-          <div className="admin-small-box__icon" aria-hidden="true">
-            <FaTimesCircle />
-          </div>
-        </article>
+            } icon={<FaTimesCircle />} tone="rose" />
       </div>
 
       {mensaje && <FormMessage variant="success">{mensaje}</FormMessage>}
@@ -274,18 +255,18 @@ function AdminViajesPage() {
         ) : viajes.length === 0 ? (
           <p className="admin-message">No hay viajes registrados.</p>
         ) : (
-          <div className="admin-viajes-table-wrap">
-            <table className="admin-viajes-table">
+          <div tabIndex={0} role="region" aria-label="Desplazar tabla: Viajes" className="admin-viajes-table-wrap trukly-table-scroll">
+            <table aria-label="Viajes" className="admin-viajes-table trukly-data-table">
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>Origen</th>
-                  <th>Destino</th>
-                  <th>Salida</th>
-                  <th>Llegada estimada</th><th>Regreso real (QR)</th>
-                  <th>Recorrido</th>
-                  <th>Estado</th>
-                  <th>Acciones</th>
+                  <th scope="col">#</th>
+                  <th scope="col">Origen</th>
+                  <th scope="col">Destino</th>
+                  <th scope="col">Salida</th>
+                  <th scope="col">Llegada estimada</th><th scope="col">Regreso real (QR)</th>
+                  <th scope="col">Recorrido</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Acciones</th>
                 </tr>
               </thead>
 
@@ -295,40 +276,36 @@ function AdminViajesPage() {
                     <td data-label="#">#{viaje.id_viaje}</td>
                     <td data-label="Origen">{viaje.origen}</td>
                     <td data-label="Destino">{viaje.destino}</td>
-                    <td data-label="Salida">
+                    <td className="trukly-cell--date" data-label="Salida">
                       {formatearFecha(viaje.fecha_salida)}
                     </td>
-                    <td data-label="Llegada estimada">
+                    <td className="trukly-cell--date" data-label="Llegada estimada">
                       {formatearFecha(viaje.fecha_llegada)}
-                    </td><td data-label="Regreso real (QR)">{regresoReal(viaje)}</td>
+                    </td><td className="trukly-cell--date" data-label="Regreso real (QR)">{regresoReal(viaje)}</td>
                     <td data-label="Recorrido">{viaje.recorrido} km</td>
                     <td data-label="Estado">
-                      <span
-                        className={`admin-viajes-badge admin-viajes-badge--${viaje.estado}`}
-                      >
-                        {viaje.estado}
-                      </span>
+                      <StatusBadge state={viaje.estado} />
                     </td>
-                    <td data-label="Acciones">
+                    <td className="trukly-cell--actions" data-label="Acciones">
                       <div className="admin-viajes-actions">
-                        <button
+                        <DashboardAction variant="secondary" compact
                           type="button"
                           className="admin-viajes-btn admin-viajes-btn--view"
                           onClick={() => abrirDetalle(viaje.id_viaje)}
                         >
                           <FaEye />
                           Ver
-                        </button>
+                        </DashboardAction>
 
                         {puedeCancelarse(viaje.estado) && (
-                          <button
+                          <DashboardAction variant="danger" compact
                             type="button"
                             className="admin-viajes-btn admin-viajes-btn--cancel"
                             onClick={() => abrirCancelar(viaje)}
                           >
                             <FaTimesCircle />
                             Cancelar
-                          </button>
+                          </DashboardAction>
                         )}
                       </div>
                     </td>
@@ -345,9 +322,9 @@ function AdminViajesPage() {
           <div className="admin-viajes-modal">
             <div className="admin-viajes-modal__header">
               <h2>Detalle del viaje #{viajeDetalle.id_viaje}</h2>
-              <button type="button" onClick={cerrarModales}>
+              <DashboardAction variant="primary" type="button" onClick={cerrarModales}>
                 x
-              </button>
+              </DashboardAction>
             </div>
 
             <div className="admin-viajes-detail-grid">
@@ -413,13 +390,13 @@ function AdminViajesPage() {
             </div>
 
             <div className="admin-viajes-modal__footer">
-              <button
+              <DashboardAction variant="secondary"
                 type="button"
                 className="admin-viajes-btn admin-viajes-btn--secondary"
                 onClick={cerrarModales}
               >
                 Cerrar
-              </button>
+              </DashboardAction>
             </div>
           </div>
         </div>
@@ -430,9 +407,9 @@ function AdminViajesPage() {
           <div className="admin-viajes-modal">
             <div className="admin-viajes-modal__header">
               <h2>Cancelar viaje #{viajeCancelar.id_viaje}</h2>
-              <button type="button" disabled={guardando} onClick={cerrarModales}>
+              <DashboardAction variant="primary" type="button" disabled={guardando} onClick={cerrarModales}>
                 x
-              </button>
+              </DashboardAction>
             </div>
 
             <FormMessage variant="warning" announce={false}>
@@ -455,23 +432,23 @@ function AdminViajesPage() {
             </label>
 
             <div className="admin-viajes-modal__footer">
-              <button
+              <DashboardAction variant="secondary"
                 type="button"
                 className="admin-viajes-btn admin-viajes-btn--secondary"
                 onClick={cerrarModales}
                 disabled={guardando}
               >
                 Volver
-              </button>
+              </DashboardAction>
 
-              <button
+              <DashboardAction variant="danger"
                 type="button"
                 className="admin-viajes-btn admin-viajes-btn--cancel"
                 onClick={prepararCancelacion}
                 disabled={guardando}
               >
                 {guardando ? "Cancelando..." : "Continuar"}
-              </button>
+              </DashboardAction>
             </div>
           </div>
         </div>

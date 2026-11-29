@@ -1,3 +1,4 @@
+import DashboardAction from "./DashboardAction";
 import FormMessage from "./FormMessage";
 import { useState, useEffect } from "react";
 import { fetchConToken } from "../utils/fetchConToken";
@@ -127,22 +128,22 @@ function NuevoReporteModal({ onCreated, onClose }) {
           {errorNuevo && <FormMessage variant="error">{errorNuevo}</FormMessage>}
 
           <div className="reporte-modal__actions">
-            <button
+            <DashboardAction variant="secondary"
               type="button"
               className="reporte-modal__btn reporte-modal__btn--cancelar"
               onClick={onClose}
               disabled={guardando}
             >
               Cancelar
-            </button>
+            </DashboardAction>
             {viajeActivo && (
-              <button
+              <DashboardAction variant="primary"
                 type="submit"
                 className="reporte-modal__btn reporte-modal__btn--guardar"
                 disabled={guardando}
               >
                 {guardando ? "Enviando…" : "Enviar reporte"}
-              </button>
+              </DashboardAction>
             )}
           </div>
         </form>

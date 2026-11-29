@@ -30,7 +30,7 @@
 [data-theme="dark"] .form-message--success { --message-bg: #183c32; --message-hover: #204b3f; --message-color: #86efac; }
 [data-theme="dark"] .form-message--warning { --message-bg: #42341f; --message-hover: #4f3e24; --message-color: #fcd34d; }
 [data-theme="dark"] .form-message--error { --message-bg: #42272d; --message-hover: #512e35; --message-color: #fca5a5; }
-.app-shell--dashboard .form-message > p,
-.app-shell--dashboard .form-message > p > strong { color: var(--message-color) !important; }
+.app-shell.app-shell--dashboard[data-theme] .form-message > p,
+.app-shell.app-shell--dashboard[data-theme] .form-message > p > strong { color: var(--message-color) !important; }
 .form-message > p { min-width: 0; flex: 1; }
 @media (prefers-reduced-motion: reduce) { .form-message { transition: none; } .form-message:hover { transform: none; } }

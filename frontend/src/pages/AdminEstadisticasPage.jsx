@@ -1,3 +1,9 @@
+import { hoyOperativo } from "../utils/fechaOperativa";
+import DashboardAction from "../components/DashboardAction";
+import AnalyticsLoading from "../components/analytics/AnalyticsLoading";
+import StatisticsOverview from "../components/analytics/StatisticsOverview";
+import MetricCard from "../components/MetricCard";
+import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
 import HorasChoferesPanel from "../components/HorasChoferesPanel";
 import { useEffect, useState } from "react";
@@ -19,8 +25,7 @@ import { fetchConToken } from "../utils/fetchConToken";
 import "./AdminEstadisticasPage.css";
 
 const mesActual = () => {
-  const hoy = new Date();
-  return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}`;
+  return hoyOperativo().slice(0, 7);
 };
 
 const cambiarMes = (mes, desplazamiento) => {
@@ -48,7 +53,7 @@ function Paginacion({ pagina, total, onChange, nombre }) {
   );
 }
 
-function AdminEstadisticasPage() {
+function AdminEstadisticasPage({ request = fetchConToken }) {
   const [vista, setVista] = useState("resumen");
   const [mes, setMes] = useState(mesActual);
   const [estadisticas, setEstadisticas] = useState(null);
@@ -60,7 +65,7 @@ function AdminEstadisticasPage() {
 
   useEffect(() => {
     const controlador = new AbortController();
-    fetchConToken(
+    request(
       `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/admin/estadisticas?mes=${mes}`,
       { method: "GET", signal: controlador.signal }
     ).then((resultado) => {
@@ -76,7 +81,7 @@ function AdminEstadisticasPage() {
       setCargando(false);
     });
     return () => controlador.abort();
-  }, [mes]);
+  }, [mes, request]);
 
   const seleccionarMes = (nuevoMes) => {
     if (!nuevoMes || nuevoMes === mes || nuevoMes > mesActual()) return;
@@ -110,44 +115,6 @@ function AdminEstadisticasPage() {
     if (partes.length !== 3) return fecha;
 
     return `${partes[2]}/${partes[1]}/${partes[0]}`;
-  };
-
-  const getEstadoViajeClass = (estado) => {
-    const estadoNormalizado = (estado || "").toLowerCase().replace(/\s+/g, "-");
-
-    if (estadoNormalizado === "pendiente") {
-      return "estadisticas-badge estadisticas-badge--pendiente";
-    }
-
-    if (estadoNormalizado === "aceptado") {
-      return "estadisticas-badge estadisticas-badge--aceptado";
-    }
-
-    if (estadoNormalizado === "en-curso") {
-      return "estadisticas-badge estadisticas-badge--curso";
-    }
-
-    if (estadoNormalizado === "finalizado") {
-      return "estadisticas-badge estadisticas-badge--finalizado";
-    }
-
-    return "estadisticas-badge estadisticas-badge--cancelado";
-  };
-
-  const getEstadoReporteClass = (estado) => {
-    if (estado === "pendiente") {
-      return "estadisticas-badge estadisticas-badge--pendiente";
-    }
-
-    if (estado === "en revision") {
-      return "estadisticas-badge estadisticas-badge--curso";
-    }
-
-    if (estado === "resuelto") {
-      return "estadisticas-badge estadisticas-badge--finalizado";
-    }
-
-    return "estadisticas-badge estadisticas-badge--cancelado";
   };
 
   const resumen = estadisticas?.resumen || {};
@@ -184,7 +151,7 @@ function AdminEstadisticasPage() {
       value: resumen.reportes_activos ?? 0,
       detail: `${resumen.total_reportes ?? 0} reportes totales`,
       icon: <FaExclamationTriangle />,
-      tone: "orange",
+      tone: "amber",
     },
     {
       label: "Reportes resueltos",
@@ -196,7 +163,7 @@ function AdminEstadisticasPage() {
   ];
 
   return (
-    <section className="estadisticas-page">
+    <section className="estadisticas-page analytics-page">
       <div className="estadisticas-page__heading">
         <div>
           <span>Administración</span>
@@ -224,35 +191,25 @@ function AdminEstadisticasPage() {
           </button>
         </div>
         <strong>{nombreMes}</strong>
-        <button type="button" className="estadisticas-periodo__pdf" onClick={descargarPdf} disabled={cargando || !estadisticas || exportando}>
+        <DashboardAction variant="secondary" type="button" className="estadisticas-periodo__pdf" onClick={descargarPdf} disabled={cargando || !estadisticas || exportando}>
           <FaFilePdf aria-hidden="true" /> {exportando ? "Preparando PDF..." : "Descargar PDF"}
-        </button>
+        </DashboardAction>
       </div>
 
       <p className="estadisticas-periodo__nota">Los estados reflejan la situación actual de los registros del mes seleccionado.</p>
       </div>
 
-      {cargando && <p className="admin-message">Cargando estadísticas...</p>}
+      {cargando && <AnalyticsLoading />}
       {error && <FormMessage variant="error">{error}</FormMessage>}
       {!cargando && estadisticas && (
       <>
 
       <div className="estadisticas-summary">
         {cards.map((card) => (
-          <article
-            key={card.label}
-            className={`estadisticas-summary-card estadisticas-summary-card--${card.tone}`}
-          >
-            <div>
-              <span>{card.label}</span>
-              <strong>{card.value}</strong>
-              <p>{card.detail}</p>
-            </div>
-
-            <div className="estadisticas-summary-card__icon">{card.icon}</div>
-          </article>
+          <MetricCard key={card.label} label={card.label} value={card.value} detail={card.detail} icon={card.icon} tone={card.tone} />
         ))}
       </div>
+      <StatisticsOverview summary={resumen} />
 
       <nav className="estadisticas-vistas" aria-label="Secciones de estadísticas">
         {[
@@ -514,9 +471,9 @@ function AdminEstadisticasPage() {
               No hay viajes registrados.
             </p>
           ) : (
-            <div className="estadisticas-history-list">
+            <ol className="estadisticas-history-list">
               {viajesVisibles.map((viaje) => (
-                <div
+                <li
                   key={viaje.id_viaje}
                   className="estadisticas-history-item"
                 >
@@ -540,12 +497,10 @@ function AdminEstadisticasPage() {
                     </small>
                   </div>
 
-                  <span className={getEstadoViajeClass(viaje.estado)}>
-                    {viaje.estado}
-                  </span>
-                </div>
+                  <StatusBadge state={viaje.estado} />
+                </li>
               ))}
-            </div>
+            </ol>
           )}
           <Paginacion pagina={paginaViajes} total={ultimosViajes.length} onChange={setPaginaViajes} nombre="viajes" />
         </article>
@@ -565,9 +520,9 @@ function AdminEstadisticasPage() {
               No hay reportes registrados.
             </p>
           ) : (
-            <div className="estadisticas-history-list">
+            <ol className="estadisticas-history-list">
               {reportesVisibles.map((reporte) => (
-                <div
+                <li
                   key={reporte.id_reporte}
                   className="estadisticas-history-item"
                 >
@@ -586,12 +541,10 @@ function AdminEstadisticasPage() {
                     <small>{reporte.descripcion}</small>
                   </div>
 
-                  <span className={getEstadoReporteClass(reporte.estado)}>
-                    {reporte.estado}
-                  </span>
-                </div>
+                  <StatusBadge state={reporte.estado} />
+                </li>
               ))}
-            </div>
+            </ol>
           )}
           <Paginacion pagina={paginaReportes} total={ultimosReportes.length} onChange={setPaginaReportes} nombre="reportes" />
         </article>

@@ -1,5 +1,6 @@
 import re
 from datetime import datetime
+from utils.fecha_operativa import limite_operativo_utc
 from math import ceil
 
 from sqlalchemy import or_
@@ -66,7 +67,7 @@ def listar_pagina(id_usuario, parametros):
             fin = datetime(inicio.year + 1, 1, 1) if inicio.month == 12 else datetime(inicio.year, inicio.month + 1, 1)
         except ValueError:
             raise ValueError("El mes debe tener el formato AAAA-MM y ser una fecha válida.")
-        consulta = consulta.filter(NotificacionModel.fecha_hora >= inicio, NotificacionModel.fecha_hora < fin)
+        consulta = consulta.filter(NotificacionModel.fecha_hora >= limite_operativo_utc(inicio.date()), NotificacionModel.fecha_hora < limite_operativo_utc(fin.date()))
 
     total = consulta.count()
     total_paginas = max(1, ceil(total / por_pagina))

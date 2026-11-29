@@ -1,0 +1,27 @@
+/* Shared table presentation; existing mobile card views keep their display rules. */
+.trukly-table-scroll {position:relative;max-width:100%;max-height:min(66vh,600px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#6ab6d0 transparent;border-radius:15px;isolation:isolate}
+.trukly-table-scroll:focus-visible {outline:2px solid #1683bd;outline-offset:3px}
+.app-shell.app-shell--dashboard[data-theme] table.trukly-data-table {width:100%!important;border-collapse:separate!important;border-spacing:0!important;font-size:13px!important;line-height:1.6;color:var(--ui-text)!important;background:var(--ui-surface)!important;border:0!important}
+.app-shell.app-shell--dashboard[data-theme] .trukly-data-table th {position:sticky;top:0;z-index:2;padding:13px 16px!important;background:var(--ui-soft)!important;color:var(--ui-muted)!important;border:0!important;border-bottom:1px solid var(--ui-border)!important;text-align:left;font-size:10px!important;font-weight:750!important;letter-spacing:.055em;text-transform:uppercase;white-space:nowrap;box-shadow:0 1px 0 var(--ui-border)}
+.app-shell.app-shell--dashboard[data-theme] .trukly-data-table td {padding:15px 16px!important;vertical-align:middle!important;border:0!important;border-bottom:1px solid var(--ui-border)!important;background:transparent!important;color:var(--ui-text)!important;font-size:13px!important;line-height:1.65;white-space:normal;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+.app-shell.app-shell--dashboard[data-theme] .trukly-data-table tbody tr {background:var(--ui-surface)!important;transform:none!important;box-shadow:none!important;transition:background .15s ease}
+.app-shell.app-shell--dashboard[data-theme] .trukly-data-table tbody tr:nth-child(even) {background:color-mix(in srgb,var(--ui-soft) 40%,var(--ui-surface))!important}
+.app-shell.app-shell--dashboard[data-theme] .trukly-data-table tbody tr:is(:hover,:focus-within) {background:color-mix(in srgb,#38bdf8 8%,var(--ui-surface))!important;transform:none!important}
+.app-shell.app-shell--dashboard[data-theme] .trukly-data-table tbody tr:last-child td {border-bottom:0!important}
+.app-shell--dashboard .trukly-data-table :is(.acciones-group,.acciones-camion,.acciones-reporte,.admin-table__actions,.mecanico-reportes-acciones) {display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:160px;max-width:280px}
+.trukly-data-table .dashboard-action {vertical-align:middle}
+.app-shell--dashboard .trukly-data-table td.trukly-cell--description {min-width:180px;max-width:340px}
+.app-shell--dashboard .trukly-data-table td.trukly-cell--actions {min-width:190px;max-width:300px}
+.app-shell--dashboard .trukly-data-table td.trukly-cell--actions .dashboard-action {margin:3px 3px 3px 0}
+.app-shell--dashboard .trukly-data-table td.trukly-cell--date {min-width:122px;font-size:12px!important}
+.app-shell--dashboard .trukly-data-table td.trukly-cell--id {font-weight:700!important;color:#0877ad!important;white-space:nowrap}
+[data-theme="dark"] .trukly-data-table td.trukly-cell--id {color:#8edbff!important}
+.app-shell--dashboard :is(.usuario-card-mobile,.camion-card-mobile,.reporte-card-mobile) {border-radius:16px!important;background:var(--ui-surface)!important;border-color:var(--ui-border)!important;box-shadow:0 4px 14px #0b2d4d05!important}
+@media(max-width:760px){.trukly-table-scroll{max-height:none;border-radius:12px}.app-shell.app-shell--dashboard[data-theme] .trukly-data-table td {font-size:12px!important}.app-shell--dashboard .trukly-data-table.op-viajes-table td {padding:11px 13px!important;min-width:0;max-width:none}.app-shell--dashboard .trukly-data-table.op-viajes-table .trukly-cell--actions {flex-wrap:wrap}.app-shell--dashboard .trukly-data-table.op-viajes-table .trukly-cell--actions::before {flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){.app-shell.app-shell--dashboard[data-theme] .trukly-data-table tbody tr {transition:none}}
+
+/* Keep compact state labels intact; dense lists scroll instead of squeezing columns. */
+.app-shell.app-shell--dashboard[data-theme] .trukly-data-table .status-badge {white-space:nowrap!important;overflow-wrap:normal}
+.app-shell--dashboard table.trukly-data-table.usuarios-table {min-width:1280px}
+.app-shell--dashboard table.trukly-data-table:is(.admin-viajes-table,.op-viajes-table) {min-width:1100px}
+@media(max-width:760px){.app-shell--dashboard table.trukly-data-table.op-viajes-table {min-width:0}}

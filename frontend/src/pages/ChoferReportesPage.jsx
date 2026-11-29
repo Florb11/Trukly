@@ -1,3 +1,5 @@
+import DashboardAction from "../components/DashboardAction";
+import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
 import { estadoReporte } from "../utils/estadoReporte";
 import { useState, useEffect } from "react";
@@ -75,18 +77,17 @@ function ChoferReportesPage() {
     return coincideTexto && coincideEstado;
   });
 
-  const getBadgeClass = (estado) => `estado-badge estado-badge--${estadoReporte(estado).clase}`;
   const getEstadoLabel = (estado) => estadoReporte(estado).label;
 
   const renderAcciones = (reporte) => (
     <div className="acciones-group">
-      <button
+      <DashboardAction variant="secondary" compact
         type="button"
         className="btn-accion btn-accion--detalle"
         onClick={() => abrirDetalle(reporte)}
       >
         Ver detalle
-      </button>
+      </DashboardAction>
     </div>
   );
 
@@ -99,13 +100,13 @@ function ChoferReportesPage() {
         </div>
 
         <div className="reportes-page__heading-actions">
-          <button
+          <DashboardAction variant="primary"
             type="button"
             className="btn-nuevo-reporte"
             onClick={abrirNuevoReporte}
           >
             Nuevo reporte
-          </button>
+          </DashboardAction>
           <div className="dashboard-heading-icon" aria-hidden="true">
             <FaClipboardList />
           </div>
@@ -162,35 +163,35 @@ function ChoferReportesPage() {
           </p>
         ) : (
           <>
-            <div className="reportes-table-wrap">
-              <table className="reportes-table">
+            <div tabIndex={0} role="region" aria-label="Desplazar tabla: Mis reportes de falla" className="reportes-table-wrap trukly-table-scroll">
+              <table aria-label="Mis reportes de falla" className="reportes-table trukly-data-table">
                 <thead>
                   <tr>
-                    <th>ID</th>
-                    <th>Fecha y hora</th>
-                    <th>Camión</th>
-                    <th>Descripción</th>
-                    <th>Estado</th>
-                    <th>Fecha resolución</th>
-                    <th>Acciones</th>
+                    <th scope="col">ID</th>
+                    <th scope="col">Fecha y hora</th>
+                    <th scope="col">Camión</th>
+                    <th scope="col">Descripción</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Fecha resolución</th>
+                    <th scope="col">Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
                   {reportesFiltrados.map((reporte) => (
                     <tr key={reporte.id_reporte}>
                       <td>{reporte.id_reporte}</td>
-                      <td>{reporte.fecha_hora}</td>
+                      <td className="trukly-cell--date">{reporte.fecha_hora}</td>
                       <td>Camión {reporte.Camion_id_camion}</td>
-                      <td className="reportes-table__descripcion">
+                      <td className="reportes-table__descripcion trukly-cell--description">
                         {reporte.descripcion}
                       </td>
                       <td>
-                        <span className={getBadgeClass(reporte.estado)}>
+                        <StatusBadge state={reporte.estado}>
                           {getEstadoLabel(reporte.estado)}
-                        </span>
+                        </StatusBadge>
                       </td>
-                      <td>{reporte.fecha_resolucion || "-"}</td>
-                      <td className="reportes-table__acciones">
+                      <td className="trukly-cell--date">{reporte.fecha_resolucion || "-"}</td>
+                      <td className="reportes-table__acciones trukly-cell--actions">
                         {renderAcciones(reporte)}
                       </td>
                     </tr>
@@ -211,9 +212,9 @@ function ChoferReportesPage() {
                         {reporte.fecha_hora}
                       </p>
                     </div>
-                    <span className={getBadgeClass(reporte.estado)}>
+                    <StatusBadge state={reporte.estado}>
                       {getEstadoLabel(reporte.estado)}
-                    </span>
+                    </StatusBadge>
                   </div>
 
                   <div className="reporte-card-mobile__body">
@@ -252,8 +253,6 @@ function ChoferReportesPage() {
         <DetalleReporteModal
           reporte={reporteDetalle}
           onClose={cerrarDetalle}
-          getBadgeClass={getBadgeClass}
-          getEstadoLabel={getEstadoLabel}
         />
       )}
     </section>
