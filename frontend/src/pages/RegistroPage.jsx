@@ -1,13 +1,20 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { FaEye, FaEyeSlash, FaGoogle, FaIdCard, FaShieldAlt, FaTruckMoving } from "react-icons/fa";
+import { FaIdCard, FaShieldAlt, FaTruckMoving } from "react-icons/fa";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
 } from "firebase/auth";
+import "./LoginPage.css";
 import "./RegistroPage.css";
+import "../components/LandingUI.css";
+import FormInput from "../components/FormInput";
+import PasswordInput from "../components/PasswordInput";
+import GoogleSignInButton from "../components/GoogleSignInButton";
+import FormMessage from "../components/FormMessage";
+import { showFormValidation } from "../utils/formValidation";
 import logoTrukly from "../assets/logo-trukly.png";
 import { auth } from "../firebase";
 import { obtenerMensajeAuth } from "../utils/authErrors";
@@ -29,7 +36,6 @@ function RegistroPage() {
   const [error, setError] = useState("");
   const [firebaseTokenGoogle, setFirebaseTokenGoogle] = useState("");
   const [vinculandoGoogle, setVinculandoGoogle] = useState(false);
-  const [mostrarPassword, setMostrarPassword] = useState(false);
   const [registrando, setRegistrando] = useState(false);
   const envioEnCurso = useRef(false);
   const registroConGoogle = !!firebaseTokenGoogle;
@@ -188,15 +194,11 @@ function RegistroPage() {
             <p>Completá tus datos para solicitar acceso a la plataforma.</p>
           </div>
 
-          <button
-            type="button"
-            className="registro-google-button"
+          <GoogleSignInButton
             onClick={handleGoogleRegistro}
-            disabled={vinculandoGoogle || registrando}
-          >
-            <FaGoogle />
-            {vinculandoGoogle ? "Conectando..." : "Continuar con Google"}
-          </button>
+            loading={vinculandoGoogle}
+            disabled={registrando}
+          />
 
           <div className="registro-divider">
             <span>
@@ -206,11 +208,17 @@ function RegistroPage() {
             </span>
           </div>
 
-          <form className="registro-form" onSubmit={handleSubmit}>
+          <div className="auth-messages">
+            <FormMessage variant={registroConGoogle ? "info" : "success"}>{mensaje}</FormMessage>
+            <FormMessage variant="error">{error}</FormMessage>
+          </div>
+
+          <form className="registro-form" onSubmit={handleSubmit} aria-busy={registrando}
+            onInvalid={(event) => showFormValidation(event, (texto) => { setMensaje(""); setError(texto); })}>
             <div className="registro-row">
               <label className="registro-field" htmlFor="nombre">
                 <span>Nombre</span>
-                <input
+                <FormInput
                   type="text"
                   id="nombre"
                   name="nombre"
@@ -221,12 +229,13 @@ function RegistroPage() {
                   value={formulario.nombre}
                   onChange={handleChange}
                   placeholder="Ingresá tu nombre"
+                  autoComplete="given-name"
                 />
               </label>
 
               <label className="registro-field" htmlFor="apellido">
                 <span>Apellido</span>
-                <input
+                <FormInput
                   type="text"
                   id="apellido"
                   name="apellido"
@@ -237,31 +246,36 @@ function RegistroPage() {
                   value={formulario.apellido}
                   onChange={handleChange}
                   placeholder="Ingresá tu apellido"
+                  autoComplete="family-name"
                 />
               </label>
             </div>
 
             <label className="registro-field" htmlFor="username-registro">
               <span>Usuario</span>
-              <input
+              <FormInput
                 type="text"
                 id="username-registro"
                 name="username"
                 value={formulario.username}
                 onChange={handleChange}
                 placeholder="Elegí un nombre de usuario"
+                autoComplete="username"
+                required
               />
             </label>
 
             <label className="registro-field" htmlFor="email-registro">
               <span>Email</span>
-              <input
+              <FormInput
                 type="email"
                 id="email-registro"
                 name="email"
                 value={formulario.email}
                 onChange={handleChange}
                 placeholder="Ingresá tu email"
+                autoComplete="email"
+                required
                 readOnly={registroConGoogle}
               />
             </label>
@@ -269,46 +283,35 @@ function RegistroPage() {
             {!registroConGoogle && (
               <label className="registro-field" htmlFor="password-registro">
                 <span>Contraseña</span>
-                <div className="registro-password-field">
-                  <input
-                    type={mostrarPassword ? "text" : "password"}
-                    id="password-registro"
-                    name="password"
-                    value={formulario.password}
-                    onChange={handleChange}
-                    placeholder="Creá una contraseña"
-                    pattern="(?=.*\d).{8,}"
-                    title="La contraseña debe tener mínimo 8 caracteres y al menos un número."
-                    aria-describedby="password-ayuda"
-                  />
-                  <button
-                    type="button"
-                    className="password-toggle"
-                    onClick={() => setMostrarPassword((visible) => !visible)}
-                    aria-label={mostrarPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-                    aria-pressed={mostrarPassword}
-                  >
-                    {mostrarPassword ? <FaEyeSlash /> : <FaEye />}
-                  </button>
-                </div>
+                <PasswordInput
+                  id="password-registro"
+                  name="password"
+                  value={formulario.password}
+                  onChange={handleChange}
+                  placeholder="Creá una contraseña"
+                  pattern="(?=.*\d).{8,}"
+                  title="La contraseña debe tener mínimo 8 caracteres y al menos un número."
+                  aria-describedby="password-ayuda"
+                  autoComplete="new-password"
+                  required
+                />
                 <small id="password-ayuda" className="registro-ayuda">
                   La contraseña debe tener mínimo 8 caracteres y al menos un número.
                 </small>
               </label>
             )}
 
-            <button type="submit" disabled={registrando || vinculandoGoogle}>
-              {registroConGoogle ? "Solicitar alta con Google" : "Solicitar registro"}
+            <button type="submit" className="landing-pill-button auth-submit" disabled={registrando || vinculandoGoogle}>
+              {registrando ? "Enviando solicitud..." : registroConGoogle ? "Solicitar alta con Google" : "Solicitar registro"}
             </button>
           </form>
 
-          {mensaje && <p className="registro-mensaje exito">{mensaje}</p>}
-          {error && <p className="registro-mensaje error">{error}</p>}
-
-          <p className="registro-info">
+          <div className="registro-info">
+            <FormMessage variant="info" announce={false}>
             Las cuentas de administrador, operador logístico y mecánico son
             creadas internamente por un administrador.
-          </p>
+            </FormMessage>
+          </div>
 
           <p className="auth-switch">
             ¿Ya tenés cuenta? <Link to="/login">Iniciá sesión</Link>

@@ -3,9 +3,6 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   FaBolt,
   FaClipboardList,
-  FaEye,
-  FaEyeSlash,
-  FaGoogle,
   FaMapMarkerAlt,
   FaTools,
 } from "react-icons/fa";
@@ -19,6 +16,12 @@ import {
   setPersistence,
 } from "firebase/auth";
 import "./LoginPage.css";
+import "../components/LandingUI.css";
+import FormInput from "../components/FormInput";
+import PasswordInput from "../components/PasswordInput";
+import GoogleSignInButton from "../components/GoogleSignInButton";
+import FormMessage from "../components/FormMessage";
+import { showFormValidation } from "../utils/formValidation";
 import logoTrukly from "../assets/logo-trukly.png";
 import { useAuth } from "../context/AuthContext";
 import { auth } from "../firebase";
@@ -41,10 +44,10 @@ function LoginPage() {
   const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState("");
   const [googleProcesando, setGoogleProcesando] = useState(false);
+  const [iniciandoSesion, setIniciandoSesion] = useState(false);
   const [recordarSesion, setRecordarSesion] = useState(true);
   const [emailRecuperacion, setEmailRecuperacion] = useState("");
   const [mostrarRecuperacion, setMostrarRecuperacion] = useState(false);
-  const [mostrarPassword, setMostrarPassword] = useState(false);
   const [enviandoRecuperacion, setEnviandoRecuperacion] = useState(false);
   const googleProvider = new GoogleAuthProvider();
 
@@ -122,9 +125,11 @@ function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (iniciandoSesion || googleProcesando) return;
 
     setMensaje("");
     setError("");
+    setIniciandoSesion(true);
     try {
       await iniciarSesionConRespaldo({
         autenticarFirebase: async () => {
@@ -137,6 +142,8 @@ function LoginPage() {
       });
     } catch (error) {
       setError(obtenerMensajeAuth(error, "No se pudo iniciar sesión"));
+    } finally {
+      setIniciandoSesion(false);
     }
   };
 
@@ -240,40 +247,39 @@ function LoginPage() {
             <p>Usá tus credenciales para continuar con la gestión logística.</p>
           </div>
 
-          <form className="auth-form" onSubmit={handleSubmit}>
+          <div className="auth-messages">
+            {sesionExpirada && <FormMessage variant="warning" title="Sesión expirada">Volvé a iniciar sesión para continuar.</FormMessage>}
+            <FormMessage variant="success">{mensaje}</FormMessage>
+            <FormMessage variant="error">{error}</FormMessage>
+          </div>
+
+          <form className="auth-form" onSubmit={handleSubmit} aria-busy={iniciandoSesion}
+            onInvalid={(event) => showFormValidation(event, (texto) => { setMensaje(""); setError(texto); })}>
             <label className="auth-field" htmlFor="email">
               <span>Email</span>
-              <input
+              <FormInput
                 type="email"
                 id="email"
                 name="email"
                 value={formulario.email}
                 onChange={handleChange}
                 placeholder="tu@email.com"
+                autoComplete="email"
+                required
               />
             </label>
 
             <label className="auth-field" htmlFor="password">
               <span>Contraseña</span>
-              <div className="auth-password-field">
-                <input
-                  type={mostrarPassword ? "text" : "password"}
-                  id="password"
-                  name="password"
-                  value={formulario.password}
-                  onChange={handleChange}
-                  placeholder="••••••••"
-                />
-                <button
-                  type="button"
-                  className="password-toggle"
-                  onClick={() => setMostrarPassword((visible) => !visible)}
-                  aria-label={mostrarPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-                  aria-pressed={mostrarPassword}
-                >
-                  {mostrarPassword ? <FaEyeSlash /> : <FaEye />}
-                </button>
-              </div>
+              <PasswordInput
+                id="password"
+                name="password"
+                value={formulario.password}
+                onChange={handleChange}
+                placeholder="••••••••"
+                autoComplete="current-password"
+                required
+              />
             </label>
 
             <div className="auth-options">
@@ -297,24 +303,28 @@ function LoginPage() {
               </button>
             </div>
 
-            <button type="submit">Entrar</button>
+            <button type="submit" className="landing-pill-button auth-submit" disabled={iniciandoSesion || googleProcesando}>
+              {iniciandoSesion ? "Ingresando..." : "Entrar"}
+            </button>
           </form>
 
           {mostrarRecuperacion && (
-            <form className="auth-reset-form" onSubmit={recuperarPassword}>
+            <form className="auth-reset-form" onSubmit={recuperarPassword} aria-busy={enviandoRecuperacion}
+              onInvalid={(event) => showFormValidation(event, (texto) => { setMensaje(""); setError(texto); })}>
               <label className="auth-field" htmlFor="email-recuperacion">
                 <span>Email</span>
-                <input
+                <FormInput
                   type="email"
                   id="email-recuperacion"
                   value={emailRecuperacion}
                   onChange={(e) => setEmailRecuperacion(e.target.value)}
                   placeholder="tu@email.com"
+                  autoComplete="email"
                   required
                 />
               </label>
 
-              <button type="submit" disabled={enviandoRecuperacion}>
+              <button type="submit" className="landing-pill-button auth-submit" disabled={enviandoRecuperacion}>
                 {enviandoRecuperacion ? "Enviando..." : "Enviar recuperación"}
               </button>
             </form>
@@ -324,24 +334,11 @@ function LoginPage() {
             <span>o</span>
           </div>
 
-          <button
-            type="button"
-            className="auth-google-button"
+          <GoogleSignInButton
             onClick={handleGoogleLogin}
-            disabled={googleProcesando}
-          >
-            <FaGoogle />
-            {googleProcesando ? "Conectando..." : "Continuar con Google"}
-          </button>
-
-          {sesionExpirada && (
-            <p className="login-mensaje error">
-              Tu sesión expiró, volvé a iniciar sesión.
-            </p>
-          )}
-
-          {mensaje && <p className="login-mensaje exito">{mensaje}</p>}
-          {error && <p className="login-mensaje error">{error}</p>}
+            loading={googleProcesando}
+            disabled={iniciandoSesion}
+          />
 
           <p className="auth-switch">
             ¿Todavía no tenés cuenta? <Link to="/registro">Solicitá acceso</Link>

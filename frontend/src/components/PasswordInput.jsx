@@ -6,7 +6,7 @@ function PasswordInput(props) {
   const [visible, setVisible] = useState(false);
 
   return (
-    <FormInput {...props} type={visible ? "text" : "password"}>
+    <FormInput {...props} aria-label={props["aria-label"] || "Contraseña"} type={visible ? "text" : "password"}>
       <button type="button" className="form-password-toggle"
         onClick={() => setVisible((current) => !current)}
         aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
