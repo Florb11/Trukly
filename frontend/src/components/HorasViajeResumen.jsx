@@ -1,12 +1,10 @@
+import HorasRegistrosAvisos from "./HorasRegistrosAvisos";
+import { formatearHorario } from "../utils/fechaOperativa";
 import FormMessage from "./FormMessage";
 import { FaClock, FaChevronDown } from "react-icons/fa";
 import "./HorasViajeResumen.css";
 
-const fecha = (valor) => {
-  if (!valor) return "Sin registro";
-  const [dia, hora] = valor.split("T");
-  return `${dia.split("-").reverse().join("/")} · ${hora?.slice(0, 8) || ""}`;
-};
+const fecha = (valor) => formatearHorario(valor, true);
 
 export default function HorasViajeResumen({ horas, compacto = false, destacado = false }) {
   if (!horas) return <article className="horas-resumen"><h2>Horas en viaje</h2><p>La información de horas todavía no está disponible.</p></article>;
@@ -16,7 +14,7 @@ export default function HorasViajeResumen({ horas, compacto = false, destacado =
       <div className="hours-bento__hero"><dt>Horas confirmadas</dt><dd>{horas.duracion}</dd><small>{horas.viajes_confirmados} viajes confirmados · {horas.mes}</small></div>
       <div><dt>Promedio por viaje</dt><dd>{horas.promedio || "Sin datos"}</dd></div>
       <div><dt>Viajes en curso</dt><dd>{horas.viajes_en_curso}</dd></div>
-      <div className="hours-bento__quality"><dt>Control de registros</dt><dd><span>Sin registro <b>{horas.viajes_sin_registro ?? 0}</b></span><span>Incompletos <b>{horas.viajes_incompletos ?? 0}</b></span><span>A revisar <b>{horas.viajes_inconsistentes ?? 0}</b></span></dd></div>
+      <div className="hours-bento__quality"><dt>Control de registros</dt><dd><span>Sin controles QR <b>{horas.viajes_sin_registro ?? 0}</b></span><span>Controles incompletos <b>{horas.viajes_incompletos ?? 0}</b></span><span>Necesitan revisión <b>{horas.viajes_inconsistentes ?? 0}</b></span></dd></div>
     </dl> : <>
     <dl className="horas-resumen__metricas">
       <div><dt>Horas confirmadas</dt><dd>{horas.duracion}</dd></div>
@@ -26,15 +24,14 @@ export default function HorasViajeResumen({ horas, compacto = false, destacado =
     </dl>
     </>}
     <p className="horas-resumen__nota">Tiempo entre salida y regreso, incluidas paradas y descansos. Se suma a cada mes la parte del viaje que le corresponde.</p>
-    {(horas.viajes_sin_registro > 0 || horas.viajes_incompletos > 0 || horas.viajes_inconsistentes > 0) &&
-      <FormMessage variant="warning" announce={false}>Sin registro: {horas.viajes_sin_registro} · Incompletos: {horas.viajes_incompletos} · A revisar: {horas.viajes_inconsistentes}. No suman horas confirmadas.</FormMessage>}
+    <HorasRegistrosAvisos horas={horas} />
     {horas.segundos_superpuestos > 0 && <FormMessage variant="warning" announce={false}>Hay horarios superpuestos: ese tiempo se contó una sola vez.</FormMessage>}
     {!compacto && <details className="horas-resumen__detalle"><summary>Ver viajes y controles del mes <FaChevronDown aria-hidden="true" /></summary>
       <div className="horas-resumen__historial">{(horas.historial || []).map((viaje) =>
         <section key={viaje.id_viaje} className="horas-resumen__viaje">
           <h3>Viaje #{viaje.id_viaje}</h3><p className="horas-resumen__ruta">{viaje.origen} → {viaje.destino}</p>
           <dl className="horas-resumen__controles"><div><dt>Inicio</dt><dd>{fecha(viaje.inicio)}</dd></div><div><dt>Regreso</dt><dd>{fecha(viaje.regreso)}</dd></div></dl>
-          <p className="horas-resumen__duracion">{viaje.estado === "confirmado" ? `${viaje.duracion_mes} en este mes · ${viaje.duracion} en total` : viaje.estado === "en_curso" ? `En curso: ${viaje.transcurrido} al consultar` : viaje.estado === "aceptado" ? "Aceptado · Pendiente de QR de salida; todavía no suma horas" : viaje.estado === "sin_registro" ? "Sin registro horario" : "Registro incompleto o inconsistente: revisar controles"}</p>
+          <p className="horas-resumen__duracion">{viaje.estado === "confirmado" ? `${viaje.duracion_mes} en este mes · ${viaje.duracion} en total` : viaje.estado === "en_curso" ? `En curso: ${viaje.transcurrido} al consultar` : viaje.estado === "aceptado" ? "Aceptado · Pendiente de QR de salida; todavía no suma horas" : viaje.estado === "sin_registro" ? "Sin controles QR registrados · Sin horas confirmadas" : "Registro incompleto o inconsistente: revisar controles"}</p>
         </section>)}{!horas.historial?.length && <p>No hay viajes para este período.</p>}</div>
     </details>}
   </article>;

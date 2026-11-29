@@ -2,12 +2,12 @@
   min-height: 100%;
   padding: 28px;
   background: #f6f7fb;
-  --mecanico-dark: #063f36;
-  --mecanico-deep: #052e27;
-  --mecanico-main: #0f766e;
-  --mecanico-soft: #d9fbe8;
-  --mecanico-soft-strong: #baf3d1;
-  --mecanico-border: #b8e8d1;
+  --mecanico-dark: var(--ui-text, #192338);
+  --mecanico-deep: var(--ui-text, #192338);
+  --mecanico-main: var(--trukly-heading-accent, #087fba);
+  --mecanico-soft: var(--trukly-heading-soft, #e4f4fc);
+  --mecanico-soft-strong: var(--trukly-heading-hover, #cdeaf9);
+  --mecanico-border: var(--ui-border, #e3e9f2);
 }
 
 .mecanico-mantenimiento-header {
@@ -54,7 +54,7 @@
   height: 66px;
   color: var(--mecanico-main);
   font-size: 2rem;
-  background: #ecfdf5;
+  background: var(--mecanico-soft);
   border-radius: 12px;
   box-shadow: none;
 }
@@ -213,51 +213,6 @@
 .mecanico-mantenimiento-status--fuera-de-servicio {
   color: #b42318;
   background: #ffe9e7;
-}
-
-.mecanico-mantenimiento-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 34px;
-  height: 30px;
-  padding: 0 10px;
-  font-size: 0.82rem;
-  font-weight: 800;
-  border-radius: 999px;
-}
-
-.mecanico-mantenimiento-count--pending {
-  color: #9a6700;
-  background: #fff3cc;
-}
-
-.mecanico-mantenimiento-count--resolved {
-  color: #147a43;
-  background: #e5faef;
-}
-
-.mecanico-mantenimiento-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 13px;
-  color: #ffffff;
-  font-size: 0.84rem;
-  font-weight: 800;
-  cursor: pointer;
-  background: #078457;
-  border: none;
-  border-radius: 12px;
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease;
-}
-
-.mecanico-mantenimiento-action:hover {
-  background: #056343;
-  transform: translateY(-1px);
 }
 
 .mecanico-mantenimiento-empty {

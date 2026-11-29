@@ -316,7 +316,7 @@ function AdminUsuariosPage() {
             </DashboardAction>
 
             {(usuario.estado === "pendiente" || usuario.estado === "inactivo") && (
-                <DashboardAction variant="primary" compact
+                <DashboardAction variant="success" compact
                     type="button"
                     className="btn-accion btn-accion--activar"
                     onClick={() => setConfirmacionEstado({ usuario, estado: "activo" })}
@@ -373,7 +373,7 @@ function AdminUsuariosPage() {
 
     return (
         <section className="usuarios-page">
-            <div className="usuarios-page__heading">
+            <div className="usuarios-page__heading trukly-page-heading">
                 <div className="usuarios-page__heading-text">
                     <span>Administración</span>
                     <h1>Gestión de usuarios</h1>

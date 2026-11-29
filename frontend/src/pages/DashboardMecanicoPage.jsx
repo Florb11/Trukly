@@ -84,7 +84,7 @@ function DashboardMecanicoPage({ request = fetchConToken }) {
 
   return (
     <section className="mecanico-dashboard analytics-page">
-      <div className="mecanico-dashboard__header">
+      <div className="mecanico-dashboard__header trukly-page-heading">
         <div>
           <span>Panel de mecánico</span>
           <p className="mecanico-dashboard__welcome dashboard-welcome">

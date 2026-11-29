@@ -61,7 +61,7 @@ function ChoferEstadisticasPage({ request = fetchConToken }) {
 
   return (
     <section className="ch-stats-page analytics-page">
-      <div className="ch-stats-heading">
+      <div className="ch-stats-heading trukly-page-heading">
         <div>
           <span>Chofer</span>
           <h1>Mis estadísticas</h1>

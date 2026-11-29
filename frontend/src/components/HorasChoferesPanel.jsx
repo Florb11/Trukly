@@ -1,14 +1,11 @@
+import HorasRegistrosAvisos from "./HorasRegistrosAvisos";
+import { formatearHorario } from "../utils/fechaOperativa";
 import StatusBadge from "./StatusBadge";
 import FormMessage from "./FormMessage";
 import { useState } from "react";
 import { FaClock, FaSearch, FaUser, FaChevronDown } from "react-icons/fa";
 
-const fechaControl = (valor) => {
-  if (!valor) return "Sin registro";
-  const [fecha, hora] = valor.split("T");
-  const [anio, mes, dia] = fecha.split("-");
-  return `${dia}/${mes}/${anio} · ${hora?.slice(0, 8) || ""}`;
-};
+const fechaControl = (valor) => formatearHorario(valor, true);
 
 const duracionExacta = (segundos) => {
   if (segundos == null) return "Sin confirmar";
@@ -30,13 +27,12 @@ export default function HorasChoferesPanel({ choferes, nombreMes }) {
     <p className="estadisticas-horas__nota"><FaClock aria-hidden="true" /> Se cuenta el tiempo entre controles, incluidas paradas y descansos. Cada mes incluye su parte del viaje.</p>
     {!choferes ? <p className="estadisticas-feedback">Información pendiente de actualizar en el servidor.</p> : !visibles.length ? <p className="estadisticas-feedback">{filas.length ? "No hay choferes que coincidan con los filtros." : "No hay choferes registrados."}</p> :
       <div className="estadisticas-horas__lista">{visibles.map((chofer) => {
-        const incidencias = chofer.viajes_sin_registro + chofer.viajes_incompletos + chofer.viajes_inconsistentes;
         return <article className="estadisticas-chofer" key={chofer.id_usuario}>
           <div className="estadisticas-chofer__cabecera"><div className="estadisticas-chofer__identidad"><span className="estadisticas-chofer__avatar"><FaUser aria-hidden="true" /></span><div><h3>{chofer.nombre} {chofer.apellido}</h3><p>{conActividad(chofer) ? `${chofer.viajes_confirmados} viajes confirmados` : "Sin actividad en este mes"}</p></div></div>
             {chofer.viajes_en_curso > 0 && <StatusBadge state="en curso">{chofer.viajes_en_curso} en curso</StatusBadge>}
           </div>
           <dl className="estadisticas-chofer__metricas"><div><dt>Horas confirmadas</dt><dd>{chofer.duracion}</dd></div><div><dt>Promedio por viaje</dt><dd>{chofer.promedio || "Sin datos"}</dd></div></dl>
-          {incidencias > 0 && <FormMessage variant="warning" announce={false}>Sin registro: {chofer.viajes_sin_registro} · Incompletos: {chofer.viajes_incompletos} · A revisar: {chofer.viajes_inconsistentes}. No suman al total.</FormMessage>}
+          <HorasRegistrosAvisos horas={chofer} />
           {chofer.segundos_superpuestos > 0 && <FormMessage variant="warning" announce={false}>Hay horarios superpuestos; ese tiempo se cuenta una sola vez.</FormMessage>}
           {conActividad(chofer) && <details className="estadisticas-horas-detalle">
             <summary>Ver viajes y controles <FaChevronDown aria-hidden="true" /></summary>

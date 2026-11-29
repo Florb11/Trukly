@@ -181,7 +181,7 @@ function DashboardAdminPage({ title = "Panel de administrador", request = fetchC
 
   return (
     <section className="admin-dashboard analytics-page">
-      <div className="admin-dashboard__heading">
+      <div className="admin-dashboard__heading trukly-page-heading">
         <div>
           <span>Administración</span>
           <p className="dashboard-welcome">Bienvenido, {usuario?.nombre || usuario?.username || "administrador"}</p>
@@ -260,7 +260,7 @@ function DashboardAdminPage({ title = "Panel de administrador", request = fetchC
                           <StatusBadge state={usuario.estado} />
                         </td>
                         <td className="trukly-cell--actions">
-                          <DashboardAction variant="primary" compact
+                          <DashboardAction variant="success" compact
                             type="button"
                             className="admin-table__action"
                             onClick={() => activarUsuario(usuario.id_usuario)}

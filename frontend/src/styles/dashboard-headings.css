@@ -1,0 +1,64 @@
+/* Brand accents shared by section headings; semantic statuses keep their own palette. */
+.app-shell.app-shell--dashboard[data-theme] {
+  --trukly-heading-accent: #087fba;
+  --trukly-heading-soft: #e4f4fc;
+  --trukly-heading-hover: #cdeaf9;
+}
+.app-shell.app-shell--dashboard[data-theme="dark"] {
+  --trukly-heading-accent: #8edbff;
+  --trukly-heading-soft: #19384b;
+  --trukly-heading-hover: #234b62;
+}
+.app-shell.app-shell--dashboard[data-theme] .trukly-page-heading {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;
+  margin:0 0 24px!important;padding:4px 0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;color:var(--ui-text)!important;
+}
+.app-shell.app-shell--dashboard[data-theme] .trukly-page-heading > div:first-child {min-width:0;flex:1 1 280px}
+.app-shell.app-shell--dashboard[data-theme] :is(.trukly-page-heading,.nc-page__heading) h1,
+.app-shell.app-shell--dashboard[data-theme] .profile-cover h1 {
+  margin:6px 0 0!important;font-size:30px!important;line-height:1.2!important;font-weight:750!important;letter-spacing:-.025em;
+}
+.app-shell.app-shell--dashboard[data-theme] :is(.trukly-page-heading,.nc-page__heading) h1 {color:var(--ui-text)!important}
+.app-shell.app-shell--dashboard[data-theme] .trukly-page-heading > div:first-child > span:first-child,
+.app-shell.app-shell--dashboard[data-theme] .nc-eyebrow {
+  display:block;color:var(--trukly-heading-accent)!important;font-size:11px!important;font-weight:700!important;line-height:1.5;letter-spacing:.07em!important;text-transform:uppercase;
+}
+.app-shell.app-shell--dashboard[data-theme] .trukly-page-heading > div:first-child > p,
+.app-shell.app-shell--dashboard[data-theme] .nc-page__title > div > p {
+  margin:10px 0 0!important;max-width:720px;color:var(--ui-muted)!important;font-size:14px!important;line-height:1.7!important;font-weight:400!important;
+}
+.app-shell.app-shell--dashboard[data-theme] .trukly-page-heading .dashboard-welcome {
+  margin:6px 0 0!important;color:var(--ui-muted)!important;font-size:14px!important;line-height:1.5!important;font-weight:400!important;
+}
+.app-shell.app-shell--dashboard[data-theme] :is(.dashboard-heading-actions,.reportes-page__heading-actions) {display:flex;align-items:center;gap:14px}
+.app-shell.app-shell--dashboard[data-theme] :is(.dashboard-heading-icon,.reportes-page__heading-icon,.admin-viajes-header__icon,.mantenimiento-page__icon,.estadisticas-page__heading-icon,.mecanico-dashboard__header-icon,.mecanico-mantenimiento-header__icon,.mecanico-reportes-header__icon,.ch-stats-heading__icon,.op-stats-heading__icon,.nc-page__heading-icon) {
+  display:grid;place-items:center;width:64px!important;height:64px!important;min-width:64px!important;flex:0 0 64px!important;border-radius:18px!important;
+  color:var(--trukly-heading-accent)!important;background:var(--trukly-heading-soft)!important;border:0!important;box-shadow:none!important;font-size:26px!important;
+}
+.app-shell.app-shell--dashboard[data-theme] :is(.dashboard-heading-icon,.reportes-page__heading-icon,.admin-viajes-header__icon,.mantenimiento-page__icon,.estadisticas-page__heading-icon,.mecanico-dashboard__header-icon,.mecanico-mantenimiento-header__icon,.mecanico-reportes-header__icon,.ch-stats-heading__icon,.op-stats-heading__icon,.nc-page__heading-icon) svg {
+  width:26px!important;height:26px!important;color:inherit!important;
+}
+.app-shell.app-shell--dashboard[data-theme] .notification-prompt__icon {color:var(--trukly-heading-accent)!important;background:var(--trukly-heading-soft)!important}
+.app-shell.app-shell--dashboard[data-theme] .notification-prompt__icon svg {color:inherit!important}
+/* Report detail dialogs share the blue accent and theme surfaces used by trip detail. */
+.app-shell.app-shell--dashboard[data-theme] :is(.detalle-reporte-modal,.det-rep-modal) {color:var(--ui-text)!important;background:var(--ui-surface)!important;border-radius:16px!important;display:flex;flex-direction:column;max-height:calc(100dvh - 36px);overflow:hidden}
+.app-shell.app-shell--dashboard[data-theme] .det-rep-modal {border-top:4px solid var(--trukly-heading-accent)!important}
+.app-shell.app-shell--dashboard[data-theme] :is(.detalle-reporte-header,.det-rep-header,.detalle-reporte-footer,.det-rep-footer) {background:var(--ui-soft)!important;border-color:var(--ui-border)!important}
+.app-shell.app-shell--dashboard[data-theme] .detalle-reporte-header {border-top:4px solid var(--trukly-heading-accent)!important}
+.app-shell.app-shell--dashboard[data-theme] :is(.detalle-reporte-header,.det-rep-header) > div > span {color:var(--trukly-heading-accent)!important;font-size:11px!important;font-weight:700!important;letter-spacing:.07em}
+.app-shell.app-shell--dashboard[data-theme] :is(.detalle-reporte-header,.det-rep-header) h2 {color:var(--ui-text)!important;font-size:24px!important;font-weight:750!important}
+.app-shell.app-shell--dashboard[data-theme] :is(.detalle-reporte-item,.detalle-reporte-description,.det-rep-grid > div,.det-rep-description) {background:var(--ui-soft)!important;border-color:var(--ui-border)!important}
+.app-shell.app-shell--dashboard[data-theme] :is(.detalle-reporte-header p,.det-rep-header p,.detalle-reporte-item > span:not(.status-badge),.det-rep-grid > div > span:not(.status-badge)) {color:var(--ui-muted)!important}
+.app-shell.app-shell--dashboard[data-theme] :is(.detalle-reporte-section h3,.det-rep-section h3,.detalle-reporte-item p,.det-rep-grid p,.detalle-reporte-description p,.det-rep-description p) {color:var(--ui-text)!important}
+.app-shell.app-shell--dashboard[data-theme] :is(.detalle-reporte-close,.det-rep-close) {background:var(--trukly-heading-soft)!important;color:var(--trukly-heading-accent)!important}
+.app-shell.app-shell--dashboard[data-theme] :is(.detalle-reporte-close,.det-rep-close):hover {background:var(--trukly-heading-hover)!important;color:var(--trukly-heading-accent)!important}
+.app-shell.app-shell--dashboard[data-theme] :is(.detalle-reporte-close,.det-rep-close):focus-visible {outline:2px solid var(--trukly-heading-accent);outline-offset:3px}
+@media(max-width:680px){
+  .app-shell.app-shell--dashboard[data-theme] :is(.trukly-page-heading,.nc-page__heading) h1,
+  .app-shell.app-shell--dashboard[data-theme] .profile-cover h1 {font-size:26px!important}
+  .app-shell.app-shell--dashboard[data-theme] .trukly-page-heading {gap:14px}
+}
+
+.app-shell.app-shell--dashboard[data-theme] :is(.detalle-reporte-header,.det-rep-header,.detalle-reporte-footer,.det-rep-footer) {flex-shrink:0}
+.app-shell.app-shell--dashboard[data-theme] :is(.detalle-reporte-body,.det-rep-body) {min-height:0;overflow-y:auto;overscroll-behavior:contain}

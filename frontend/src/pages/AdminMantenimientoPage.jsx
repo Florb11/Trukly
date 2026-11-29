@@ -68,7 +68,7 @@ function AdminMantenimientoPage() {
 
   return (
     <section className="mantenimiento-page">
-      <div className="mantenimiento-page__heading">
+      <div className="mantenimiento-page__heading trukly-page-heading">
         <div>
           <span>Administración</span>
           <h1>Mantenimiento</h1>

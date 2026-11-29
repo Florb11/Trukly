@@ -73,7 +73,7 @@ function ViajesTruckerPage({ title = "Panel del chofer" }) {
 
   return (
     <section className="chofer-page">
-      <div className="chofer-page__header">
+      <div className="chofer-page__header trukly-page-heading">
         <div>
           <span>Dashboard</span>
           <h1>{title}</h1>
@@ -143,7 +143,7 @@ function ViajesTruckerPage({ title = "Panel del chofer" }) {
                           Ver detalle
                         </DashboardAction>
                         {estadoLower === "pendiente" && (
-                          <DashboardAction variant="primary" compact
+                          <DashboardAction variant="success" compact
                             type="button"
                             className="chofer-btn-accion chofer-btn-accion--aceptar"
                             disabled={accionando === viaje.id_viaje}

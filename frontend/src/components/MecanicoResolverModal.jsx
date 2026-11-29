@@ -55,7 +55,7 @@ function MecanicoResolverModal({
               Cancelar
             </DashboardAction>
 
-            <DashboardAction variant="primary"
+            <DashboardAction variant="success"
               type="submit"
               className="mecanico-action-btn"
               disabled={resolviendo}

@@ -164,7 +164,7 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
 
   return (
     <section className="estadisticas-page analytics-page">
-      <div className="estadisticas-page__heading">
+      <div className="estadisticas-page__heading trukly-page-heading">
         <div>
           <span>Administración</span>
           <h1>Estadísticas e historiales</h1>

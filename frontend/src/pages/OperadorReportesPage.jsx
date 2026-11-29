@@ -51,7 +51,7 @@ function OperadorReportesPage() {
 
   return (
     <section className="op-reportes-page">
-      <div className="op-reportes-heading">
+      <div className="op-reportes-heading trukly-page-heading">
         <div>
           <span>Operador logístico</span>
           <h1>Reportes de falla</h1>

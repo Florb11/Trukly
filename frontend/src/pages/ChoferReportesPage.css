@@ -448,3 +448,7 @@
 .reportes-page .estado-badge--en-reparacion::before { background: #2563eb; }
 .reportes-page .estado-badge--desconocido { background: #f1f5f9; color: #475569; }
 .reportes-page .estado-badge--desconocido::before { background: #64748b; }
+
+/* Empty results use the shared, theme-aware information message. */
+.reportes-card > .form-message {margin:16px 24px}
+@media(max-width:600px){.reportes-card > .form-message {margin:14px 16px}}

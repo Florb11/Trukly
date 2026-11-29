@@ -206,7 +206,7 @@ function AdminReportesPage() {
 
     return (
         <section className="reportes-page">
-            <div className="reportes-page__heading">
+            <div className="reportes-page__heading trukly-page-heading">
                 <div className="reportes-page__heading-text">
                     <span className="admin-page__label">Administración</span>
                     <h1>Reportes de falla</h1>

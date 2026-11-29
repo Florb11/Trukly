@@ -1,8 +1,11 @@
 /* The landing-page pill treatment, sized for operational actions. */
 .dashboard-action { --button-bg:#0b79b0; --button-text:#fff; --button-border:#0b79b0; --button-hover:#08618e; --button-shadow:#0b79b024; }
 .dashboard-action--secondary { --button-bg:var(--ui-surface,#fff); --button-text:#08618e; --button-border:var(--ui-border,#cbdde9); --button-hover:#edf8fe; --button-shadow:#0b79b00c; }
+.dashboard-action--success { --button-bg:#087b54; --button-text:#fff; --button-border:#087b54; --button-hover:#066344; --button-shadow:#087b5424; }
+.dashboard-action--warning { --button-bg:#fff4d6; --button-text:#815000; --button-border:#e9bd60; --button-hover:#ffe8ae; --button-shadow:#81500014; }
 .dashboard-action--danger { --button-bg:#fff1f2; --button-text:#b4233e; --button-border:#fecdd3; --button-hover:#ffe4e8; --button-shadow:#b4233e14; }
 [data-theme="dark"] .dashboard-action--secondary { --button-bg:var(--ui-soft,#223144); --button-text:#a8e2ff; --button-border:#40536a; --button-hover:#193c54; }
+[data-theme="dark"] .dashboard-action--warning { --button-bg:#3b3020; --button-text:#ffd080; --button-border:#88642e; --button-hover:#514026; }
 [data-theme="dark"] .dashboard-action--danger { --button-bg:#3c2732; --button-text:#ffb4c1; --button-border:#714151; --button-hover:#512c3b; }
 .dashboard-action,
 .app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action,
@@ -20,7 +23,7 @@
 .dashboard-action:hover:not(:disabled):not([aria-disabled="true"]),
 .app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action:hover:not(:disabled):not([aria-disabled="true"]),
 .nc-popover[data-theme] :is(button,a).dashboard-action:hover:not(:disabled):not([aria-disabled="true"]) {
-  background:var(--button-hover)!important;box-shadow:0 7px 16px var(--button-shadow)!important;transform:translateY(-2px)!important;
+  background:var(--button-hover)!important;color:var(--button-text)!important;border-color:var(--button-border)!important;box-shadow:0 7px 16px var(--button-shadow)!important;transform:translateY(-2px)!important;
 }
 .dashboard-action:focus-visible {outline:2px solid #1683bd!important;outline-offset:4px!important}
 .dashboard-action:disabled,.dashboard-action[aria-disabled="true"] {opacity:.5!important;cursor:not-allowed!important;transform:none!important;box-shadow:none!important}
@@ -28,6 +31,12 @@
 .app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action--compact,
 .nc-popover[data-theme] :is(button,a).dashboard-action--compact,
 .dashboard-action--compact {min-height:32px!important;padding:7px 12px!important;font-size:10px!important;letter-spacing:.025em!important;gap:6px!important;box-shadow:none!important}
+.app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action :is(span,svg),
+.nc-popover[data-theme] .dashboard-action :is(span,svg),
+.dashboard-action :is(span,svg) {color:inherit!important}
+.app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action span,
+.nc-popover[data-theme] .dashboard-action span,
+.dashboard-action span {font:inherit!important;letter-spacing:inherit!important}
 .dashboard-action > svg {width:14px!important;height:14px!important;flex:0 0 14px;color:inherit!important}
 .dashboard-action:active:not(:disabled) {transform:none!important}
 @media(prefers-reduced-motion:reduce){.dashboard-action,.app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action {transition:none!important}.app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action:hover:not(:disabled):not([aria-disabled="true"]),.dashboard-action:hover:not(:disabled):not([aria-disabled="true"]) {transform:none!important}}

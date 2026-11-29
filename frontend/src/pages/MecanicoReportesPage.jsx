@@ -166,7 +166,7 @@ function MecanicoReportesPage() {
 
   return (
     <section className="mecanico-reportes-page">
-      <div className="mecanico-reportes-header">
+      <div className="mecanico-reportes-header trukly-page-heading">
         <div>
           <span>Reportes</span>
           <h1>Reportes asignados</h1>
@@ -272,7 +272,7 @@ function MecanicoReportesPage() {
                     </td>
                     <td className="trukly-cell--actions">
                       {["pendiente", "en revision"].includes(reporte.estado) ? (
-                        <DashboardAction variant="primary" compact
+                        <DashboardAction variant="success" compact
                           type="button"
                           className="mecanico-action-btn"
                           onClick={() => abrirModalResolver(reporte)}
