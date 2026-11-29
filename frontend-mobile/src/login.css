@@ -1,6 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
 
-/* Login-only presentation: the operational mobile screens keep their own theme. */
+/* Shared access screens; operational mobile screens keep their own theme. */
 .mobile-login {
   --login-accent:#087db7;--login-accent-soft:#e3f4fc;--login-focus:#168bc6;
   min-height:100svh;align-content:start;gap:20px;padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));
@@ -67,3 +67,16 @@
 @media(min-width:760px){.mobile-login {padding-block:32px;gap:24px}.mobile-login .login-brand h1{font-size:38px}}
 @media(max-width:360px){.mobile-login {padding-inline:16px}.mobile-login .login-card{padding:20px}.login-journey{height:130px}}
 @media(prefers-reduced-motion:reduce){.mobile-login *,.mobile-login *::before,.mobile-login *::after {animation:none!important;transition:none!important}}
+
+/* Registration uses the same access form, colors and theme as login. */
+.mobile-register .login-card-title {margin-bottom:18px}
+.mobile-register-notice {display:flex;align-items:flex-start;gap:9px;padding:12px;margin:0 0 18px;border:1px solid var(--ui-border);border-radius:12px;background:var(--login-accent-soft);color:var(--ui-text);font-size:12px;line-height:1.6}
+.mobile-register-notice > svg {width:16px;height:16px;flex:0 0 16px;margin-top:2px;color:var(--login-accent)}
+.mobile-register .login-divider {margin-bottom:8px}
+.mobile-register-hint {margin:8px 0 0;font-size:11px;line-height:1.6;color:var(--ui-muted)}
+.mobile-register input[readonly] {color:var(--ui-muted);background:var(--ui-soft)}
+.mobile-register-linked {display:flex;align-items:center;gap:8px;color:var(--login-accent);font-size:12px;line-height:1.6}
+.mobile-register-success {padding:20px 16px;text-align:center;border:1px solid var(--ui-border);border-radius:16px;background:var(--login-accent-soft)}
+.mobile-register-success > svg {width:36px;height:36px;color:var(--login-accent)}
+.mobile-register-success h3 {margin:12px 0 8px;font-size:17px;color:var(--ui-text)}
+.mobile-register-success p {margin:0;color:var(--ui-muted);font-size:13px;line-height:1.7}
