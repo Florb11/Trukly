@@ -50,6 +50,9 @@
   line-height: 1.25;
 }
 
+.dashboard-topbar__title { min-width: 0; }
+.dashboard-topbar__title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .dashboard-menu-btn {
   display: none;
   width: 42px;
@@ -60,6 +63,7 @@
   background: #ffffff;
   cursor: pointer;
   place-items: center;
+  flex-shrink: 0;
 }
 
 .dashboard-content {
@@ -92,4 +96,8 @@
   .dashboard-content {
     padding: 26px 18px;
   }
+}
+
+@media (max-width: 620px) {
+  .dashboard-topbar { gap: 10px; padding-inline: 16px; }
 }

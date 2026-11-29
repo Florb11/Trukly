@@ -5,6 +5,8 @@ import { FaBars, FaMoon, FaSun } from "react-icons/fa";
 import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
 import DashboardSidebar from "./components/DashboardSidebar";
+import NotificationCenter from "./components/notifications/NotificationCenter";
+import { NotificationsProvider } from "./context/NotificationsProvider";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { useAuth } from "./context/AuthContext";
 
@@ -104,6 +106,7 @@ function AppContent() {
   if (esDashboard) {
     return (
       <ProtectedRoute rolPermitido={rolPermitido}>
+        <NotificationsProvider key={usuario?.id_usuario}>
         <div
           className={[
             "app-shell",
@@ -131,10 +134,11 @@ function AppContent() {
                 <FaBars />
               </button>
 
-              <div>
+              <div className="dashboard-topbar__title">
                 <span>Trukly</span>
                 <strong>{tituloPanel}</strong>
               </div>
+              <NotificationCenter key={location.pathname} theme={theme} />
               <button
                 className="dashboard-theme-toggle"
                 type="button"
@@ -299,6 +303,7 @@ function AppContent() {
             </main>
           </div>
         </div>
+        </NotificationsProvider>
       </ProtectedRoute>
     );
   }

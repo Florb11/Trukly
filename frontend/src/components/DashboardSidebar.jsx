@@ -1,5 +1,4 @@
 import FotoPerfil from "./FotoPerfil";
-import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   FaBell,
@@ -16,7 +15,7 @@ import {
   FaRoute,
 } from "react-icons/fa";
 import { useAuth } from "../context/AuthContext";
-import { fetchConToken } from "../utils/fetchConToken";
+import { useNotifications } from "../context/NotificationsContext";
 import logoTrukly from "../assets/logo-truklynav.png";
 import "./DashboardSidebar.css";
 
@@ -241,7 +240,8 @@ const menusPorRol = {
 function DashboardSidebar({ isOpen, onClose }) {
   const { usuario, logout } = useAuth();
   const navigate = useNavigate();
-  const [notificacionesSinLeer, setNotificacionesSinLeer] = useState(0);
+  const { resumen } = useNotifications();
+  const notificacionesSinLeer = resumen.sin_leer;
 
   const rol = usuario?.rol || "chofer";
   const menu = menusPorRol[rol] || menusPorRol.chofer;
@@ -251,66 +251,6 @@ function DashboardSidebar({ isOpen, onClose }) {
   const fotoPerfil = usuario?.foto_perfil
     ? new URL(usuario.foto_perfil, API_URL).href
     : null;
-
-  useEffect(() => {
-    let componenteActivo = true;
-
-    const cargarNotificacionesSinLeer = async () => {
-      if (!usuario) {
-        setNotificacionesSinLeer(0);
-        return;
-      }
-
-      try {
-        const resultado = await fetchConToken(
-          `${API_URL}/api/notificaciones`,
-          { method: "GET" }
-        );
-
-        if (!resultado || !componenteActivo) return;
-
-        const { respuesta, data } = resultado;
-
-        if (!respuesta.ok) {
-          setNotificacionesSinLeer(0);
-          return;
-        }
-
-        const notificaciones = data.notificaciones || [];
-        const sinLeer = notificaciones.filter(
-          (notificacion) => !notificacion.leida
-        );
-
-        setNotificacionesSinLeer(sinLeer.length);
-      } catch {
-        if (componenteActivo) {
-          setNotificacionesSinLeer(0);
-        }
-      }
-    };
-
-    cargarNotificacionesSinLeer();
-    const intervalo = window.setInterval(
-      cargarNotificacionesSinLeer,
-      30000
-    );
-
-    window.addEventListener(
-      "notificacionesActualizadas",
-      cargarNotificacionesSinLeer
-    );
-    window.addEventListener("focus", cargarNotificacionesSinLeer);
-
-    return () => {
-      componenteActivo = false;
-      window.clearInterval(intervalo);
-      window.removeEventListener(
-        "notificacionesActualizadas",
-        cargarNotificacionesSinLeer
-      );
-      window.removeEventListener("focus", cargarNotificacionesSinLeer);
-    };
-  }, [usuario, API_URL]);
 
   const handleLogout = async () => {
     await logout();
@@ -371,9 +311,9 @@ function DashboardSidebar({ isOpen, onClose }) {
                       <span className="sidebar__item-label">{item.label}</span>
                       {item.label === "Notificaciones" &&
                         notificacionesSinLeer > 0 && (
-                          <span className="sidebar__notification-badge">
-                            {notificacionesSinLeer > 9
-                              ? "9+"
+                          <span className="sidebar__notification-badge" title={`${notificacionesSinLeer} notificaciones sin leer`}>
+                            {notificacionesSinLeer > 99
+                              ? "99+"
                               : notificacionesSinLeer}
                           </span>
                         )}

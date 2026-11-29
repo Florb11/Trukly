@@ -1,0 +1,48 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { FiBell, FiCheck, FiChevronDown, FiExternalLink, FiShield, FiTool, FiTruck } from "react-icons/fi";
+import { notificationCategory, notificationTime } from "../../utils/notifications";
+
+const icons = { Viajes: FiTruck, Reportes: FiTool, Licencia: FiShield, Sistema: FiBell };
+
+function NotificationRow({ item, onRead, busy = false, compact = false, onNavigate }) {
+  const [expanded, setExpanded] = useState(false);
+  const category = notificationCategory(item.tipo);
+  const Icon = icons[category];
+
+  return (
+    <li className={`nc-row${item.leida ? " nc-row--read" : " nc-row--unread"}${compact ? " nc-row--compact" : ""}`}>
+      <span className="nc-row__icon" aria-hidden="true"><Icon /></span>
+      <div className="nc-row__body">
+        <button type="button" className="nc-row__toggle" aria-expanded={expanded}
+          aria-controls={`notification-detail-${compact ? "preview-" : ""}${item.id_notificacion}`}
+          onClick={() => setExpanded((value) => !value)}>
+          <span className="nc-row__title">{item.titulo}
+            {!item.leida && <span className="nc-row__dot" aria-label="Sin leer" />}
+            <FiChevronDown className="nc-row__chevron" aria-hidden="true" />
+          </span>
+          {!expanded && <span className="nc-row__preview">{item.mensaje}</span>}
+        </button>
+        <div className="nc-row__meta">
+          <span>{category}</span><span aria-hidden="true">·</span>
+          <time dateTime={item.fecha_iso || undefined} title={item.fecha_hora || ""}>{notificationTime(item)}</time>
+          {item.leida && <span className="nc-row__read-label"><FiCheck aria-hidden="true" />Leída</span>}
+        </div>
+        {expanded && (
+          <div className="nc-row__detail" id={`notification-detail-${compact ? "preview-" : ""}${item.id_notificacion}`}>
+            <p>{item.mensaje}</p>
+            {item.accion_url && <Link className="nc-detail-link" to={item.accion_url} onClick={onNavigate}><FiExternalLink aria-hidden="true" />Ver detalle</Link>}
+          </div>
+        )}
+      </div>
+      {!item.leida && (
+        <button type="button" className="nc-icon-button nc-row__read" onClick={() => onRead(item)} disabled={busy}
+          aria-label={`Marcar como leída: ${item.titulo}`} title="Marcar como leída">
+          <FiCheck aria-hidden="true" />
+        </button>
+      )}
+    </li>
+  );
+}
+
+export default NotificationRow;
