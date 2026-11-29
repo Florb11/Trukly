@@ -142,7 +142,7 @@ function DetalleViajeModal({ viaje: viajeInicial, onClose }) {
         </div>
 
         <div className="detalle-modal-footer">
-          <DashboardAction variant="secondary" className="detalle-btn-cerrar" onClick={onClose}>
+          <DashboardAction action="close" variant="secondary" className="detalle-btn-cerrar" onClick={onClose}>
             Cerrar
           </DashboardAction>
         </div>

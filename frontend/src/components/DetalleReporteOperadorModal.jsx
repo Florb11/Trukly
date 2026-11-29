@@ -49,7 +49,7 @@ function DetalleReporteOperadorModal({ reporte, onClose }) {
         </div>
 
         <div className="det-rep-footer">
-          <DashboardAction variant="secondary" type="button" className="det-rep-btn" onClick={onClose}>Cerrar</DashboardAction>
+          <DashboardAction action="close" variant="secondary" type="button" className="det-rep-btn" onClick={onClose}>Cerrar</DashboardAction>
         </div>
       </div>
     </div>

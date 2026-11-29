@@ -160,11 +160,11 @@ function EditarUsuarioModal({
                     )}
 
                     <div className="usuarios-modal__actions">
-                        <DashboardAction variant="secondary" type="button" onClick={onClose}>
+                        <DashboardAction action="back" variant="secondary" type="button" onClick={onClose}>
                             Cancelar
                         </DashboardAction>
 
-                        <DashboardAction variant="primary" type="submit">
+                        <DashboardAction action="save" variant="primary" type="submit">
                             Guardar cambios
                         </DashboardAction>
                     </div>

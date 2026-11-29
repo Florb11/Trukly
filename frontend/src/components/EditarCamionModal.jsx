@@ -116,7 +116,7 @@ function EditarCamionModal({
                     </div>
 
                     <div className="editar-camion-footer">
-                        <DashboardAction variant="secondary"
+                        <DashboardAction action="back" variant="secondary"
                             type="button"
                             className="editar-camion-btn editar-camion-btn--cancelar"
                             onClick={onClose}
@@ -124,7 +124,7 @@ function EditarCamionModal({
                             Cancelar
                         </DashboardAction>
 
-                        <DashboardAction variant="secondary"
+                        <DashboardAction action="save" variant="secondary"
                             type="submit"
                             className="editar-camion-btn editar-camion-btn--guardar"
                         >

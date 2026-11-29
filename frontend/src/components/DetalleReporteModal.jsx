@@ -103,7 +103,7 @@ function DetalleReporteModal({ reporte: reporteInicial, onClose }) {
                 </div>
 
                 <div className="detalle-reporte-footer">
-                    <DashboardAction variant="secondary"
+                    <DashboardAction action="close" variant="secondary"
                         type="button"
                         className="detalle-reporte-btn"
                         onClick={onClose}

@@ -1,40 +1,54 @@
-/* The landing-page pill treatment, sized for operational actions. */
-.dashboard-action { --button-bg:#0b79b0; --button-text:#fff; --button-border:#0b79b0; --button-hover:#08618e; --button-shadow:#0b79b024; }
-.dashboard-action--secondary { --button-bg:var(--ui-surface,#fff); --button-text:#08618e; --button-border:var(--ui-border,#cbdde9); --button-hover:#edf8fe; --button-shadow:#0b79b00c; }
-.dashboard-action--success { --button-bg:#087b54; --button-text:#fff; --button-border:#087b54; --button-hover:#066344; --button-shadow:#087b5424; }
-.dashboard-action--warning { --button-bg:#f4bb4f; --button-text:#512d05; --button-border:#d49620; --button-hover:#e9a932; --button-shadow:#81500024; }
-.dashboard-action--danger { --button-bg:#c02b48; --button-text:#fff; --button-border:#c02b48; --button-hover:#a8203b; --button-shadow:#b4233e24; }
-[data-theme="dark"] .dashboard-action--secondary { --button-bg:var(--ui-soft,#223144); --button-text:#a8e2ff; --button-border:#40536a; --button-hover:#193c54; }
+/* Shared operational actions. Darker gradient stops keep white labels readable. */
+.dashboard-action { --button-top:#2876ae; --button-bottom:#2266ad; --button-glow:#2266ad30; --button-shine:#ffffff45; }
+.dashboard-action--secondary { --button-top:#62728a; --button-bottom:#4b5d77; --button-glow:#4b5d7730; }
+.dashboard-action--success { --button-top:#128362; --button-bottom:#08795d; --button-glow:#08795d30; }
+.dashboard-action--warning { --button-top:#805bc9; --button-bottom:#6d48c6; --button-glow:#6d48c630; }
+.dashboard-action--danger { --button-top:#c34865; --button-bottom:#b63150; --button-glow:#b6315030; }
+[data-theme="dark"] .dashboard-action { --button-shine:#ffffff30; --button-shadow-base:#00000035; }
 .dashboard-action,
 .app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action,
 .nc-popover[data-theme] :is(button,a).dashboard-action {
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
-  min-height:40px!important;min-width:0!important;height:auto!important;max-width:100%;width:auto;
-  padding:11px 20px!important;border:1px solid var(--button-border)!important;border-radius:999px!important;
-  background:var(--button-bg)!important;color:var(--button-text)!important;
-  box-shadow:0 4px 10px var(--button-shadow)!important;
-  font-family:inherit!important;font-size:11px!important;font-weight:750!important;line-height:1.45!important;
-  text-transform:uppercase!important;letter-spacing:.055em!important;text-decoration:none!important;text-align:center;
-  white-space:normal!important;overflow-wrap:anywhere;cursor:pointer;transform:none!important;
-  transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  box-sizing:border-box;min-height:36px!important;min-width:0!important;height:auto!important;max-width:100%;width:auto;
+  padding:8px 12px!important;border:1px solid var(--button-bottom)!important;border-radius:8px!important;
+  background:linear-gradient(180deg,var(--button-top),var(--button-bottom))!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 var(--button-shine),0 2px 4px var(--button-shadow-base,#00000015),0 3px 8px var(--button-glow)!important;
+  font-family:inherit!important;font-size:12px!important;font-weight:600!important;line-height:18px!important;
+  text-transform:none!important;letter-spacing:normal!important;text-decoration:none!important;text-align:center;
+  white-space:nowrap!important;overflow-wrap:normal;cursor:pointer;transform:none!important;filter:none!important;
+  transition:transform 180ms ease,filter 180ms ease,box-shadow 180ms ease!important;
 }
 .dashboard-action:hover:not(:disabled):not([aria-disabled="true"]),
 .app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action:hover:not(:disabled):not([aria-disabled="true"]),
 .nc-popover[data-theme] :is(button,a).dashboard-action:hover:not(:disabled):not([aria-disabled="true"]) {
-  background:var(--button-hover)!important;color:var(--button-text)!important;border-color:var(--button-border)!important;box-shadow:0 7px 16px var(--button-shadow)!important;transform:translateY(-2px)!important;
+  background:linear-gradient(180deg,var(--button-top),var(--button-bottom))!important;color:#fff!important;
+  border-color:var(--button-bottom)!important;filter:brightness(1.02)!important;transform:translateY(-2px)!important;
+  box-shadow:inset 0 1px 0 #ffffff65,0 5px 12px var(--button-glow)!important;
 }
-.dashboard-action:focus-visible {outline:2px solid #1683bd!important;outline-offset:4px!important}
-.dashboard-action:disabled,.dashboard-action[aria-disabled="true"] {opacity:.5!important;cursor:not-allowed!important;transform:none!important;box-shadow:none!important}
+.dashboard-action:focus-visible {outline:2px solid #a78bfa!important;outline-offset:3px!important}
+.dashboard-action:disabled,.dashboard-action[aria-disabled="true"] {opacity:.45!important;cursor:not-allowed!important;transform:none!important;filter:none!important;box-shadow:none!important}
 .dashboard-action[aria-busy="true"] {cursor:wait!important}
 .app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action--compact,
 .nc-popover[data-theme] :is(button,a).dashboard-action--compact,
-.dashboard-action--compact {min-height:32px!important;padding:7px 12px!important;font-size:10px!important;letter-spacing:.025em!important;gap:6px!important;box-shadow:none!important}
+.dashboard-action--compact {min-height:34px!important;font-size:11px!important;line-height:16px!important}
 .app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action :is(span,svg),
 .nc-popover[data-theme] .dashboard-action :is(span,svg),
 .dashboard-action :is(span,svg) {color:inherit!important}
 .app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action span,
 .nc-popover[data-theme] .dashboard-action span,
-.dashboard-action span {font:inherit!important;letter-spacing:inherit!important}
-.dashboard-action > svg {width:14px!important;height:14px!important;flex:0 0 14px;color:inherit!important}
-.dashboard-action:active:not(:disabled) {transform:none!important}
-@media(prefers-reduced-motion:reduce){.dashboard-action,.app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action {transition:none!important}.app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action:hover:not(:disabled):not([aria-disabled="true"]),.dashboard-action:hover:not(:disabled):not([aria-disabled="true"]) {transform:none!important}}
+.dashboard-action span {font:inherit!important;letter-spacing:inherit!important;text-transform:none!important}
+.dashboard-action > svg {width:14px!important;height:14px!important;flex:0 0 14px;stroke-width:1.7!important;color:inherit!important}
+.dashboard-action:active:not(:disabled):not([aria-disabled="true"]),
+.app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action:active:not(:disabled):not([aria-disabled="true"]),
+.nc-popover[data-theme] :is(button,a).dashboard-action:active:not(:disabled):not([aria-disabled="true"]) {transform:translateY(1px) scale(.98)!important;box-shadow:inset 0 2px 5px #00000025!important}
+.dashboard-action__loading {animation:dashboard-action-spin 1s linear infinite}
+@keyframes dashboard-action-spin {to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){
+  .dashboard-action,.app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action,.nc-popover[data-theme] :is(button,a).dashboard-action {transition:none!important;transform:none!important}
+  .dashboard-action:hover,.dashboard-action:active,.app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action:is(:hover,:active),.nc-popover[data-theme] :is(button,a).dashboard-action:is(:hover,:active) {transform:none!important}
+  .dashboard-action__loading {animation:none}
+}
+
+/* Match the operational selectors so legacy role rules cannot restore shadows. */
+.app-shell.app-shell--dashboard[data-theme] .dashboard-action.dashboard-action:is(:disabled,[aria-disabled="true"]),
+.nc-popover[data-theme] :is(button,a).dashboard-action:is(:disabled,[aria-disabled="true"]) {opacity:.45!important;cursor:not-allowed!important;transform:none!important;filter:none!important;box-shadow:none!important}

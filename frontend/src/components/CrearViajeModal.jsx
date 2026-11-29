@@ -71,8 +71,8 @@ function CrearViajeModal({
               <div className="viaje-modal__route-top">
                 <span>Mapa de la ruta</span>
                 <div className="viaje-modal__map-mode" role="group" aria-label="Punto a ajustar en el mapa">
-                  <DashboardAction variant="primary" type="button" className={puntoMapa === "origen" ? "is-active" : ""} onClick={() => onPuntoMapaChange("origen")}>Origen</DashboardAction>
-                  <DashboardAction variant="primary" type="button" className={puntoMapa === "destino" ? "is-active" : ""} onClick={() => onPuntoMapaChange("destino")}>Destino</DashboardAction>
+                  <button type="button" className={puntoMapa === "origen" ? "is-active" : ""} onClick={() => onPuntoMapaChange("origen")}>Origen</button>
+                  <button type="button" className={puntoMapa === "destino" ? "is-active" : ""} onClick={() => onPuntoMapaChange("destino")}>Destino</button>
                 </div>
               </div>
               <Suspense fallback={<div className="viaje-modal__map" />}>
@@ -182,7 +182,7 @@ function CrearViajeModal({
           {(error || errorRecursos) && <FormMessage variant="error">{error || errorRecursos}</FormMessage>}
 
           <div className="viaje-modal__actions">
-            <DashboardAction variant="secondary"
+            <DashboardAction action="back" variant="secondary"
               type="button"
               className="viaje-modal__btn viaje-modal__btn--cancelar"
               onClick={onClose}
@@ -190,7 +190,7 @@ function CrearViajeModal({
               Cancelar
             </DashboardAction>
 
-            <DashboardAction variant="primary"
+            <DashboardAction action="create" variant="primary"
               type="submit"
               className="viaje-modal__btn viaje-modal__btn--guardar"
               disabled={guardando || cargandoRuta || cargandoLugarMapa || cargandoRecursos || Boolean(errorRecursos) || !geoapifyConfigurado || !ruta || !choferes.length || !camiones.length}

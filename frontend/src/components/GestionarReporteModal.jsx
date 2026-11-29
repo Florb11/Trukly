@@ -131,8 +131,8 @@ function GestionarReporteModal({ reporte, onClose, onActualizado }) {
         </div>
 
         <div className="gestionar-footer">
-          <DashboardAction variant="secondary" type="button" className="gestionar-btn gestionar-btn--cancelar" onClick={onClose}>Cancelar</DashboardAction>
-          <DashboardAction variant="primary"
+          <DashboardAction action="back" variant="secondary" type="button" className="gestionar-btn gestionar-btn--cancelar" onClick={onClose}>Cancelar</DashboardAction>
+          <DashboardAction action="status" variant="primary"
             type="button"
             className="gestionar-btn gestionar-btn--guardar"
             onClick={tab === "estado" ? guardarEstado : asignarMecanico}

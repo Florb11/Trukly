@@ -9,15 +9,7 @@ import CargasViajeDetalle from "../components/CargasViajeDetalle";
 import HistorialViaje from "../components/HistorialViaje";
 import { useSearchParams } from "react-router-dom";
 import { useCallback, useEffect, useState } from "react";
-import {
-  FaEye,
-  FaTimesCircle,
-  FaRoute,
-  FaClipboardList,
-  FaTruck,
-  FaUser,
-  FaMapMarkerAlt,
-} from "react-icons/fa";
+import { FaTimesCircle, FaRoute, FaClipboardList, FaTruck, FaUser, FaMapMarkerAlt } from "react-icons/fa";
 import { fetchConToken } from "../utils/fetchConToken";
 import "./AdminViajesPage.css";
 
@@ -288,22 +280,22 @@ function AdminViajesPage() {
                     </td>
                     <td className="trukly-cell--actions" data-label="Acciones">
                       <div className="admin-viajes-actions">
-                        <DashboardAction variant="secondary" compact
+                        <DashboardAction action="view" variant="secondary" compact
                           type="button"
                           className="admin-viajes-btn admin-viajes-btn--view"
                           onClick={() => abrirDetalle(viaje.id_viaje)}
                         >
-                          <FaEye />
+
                           Ver
                         </DashboardAction>
 
                         {puedeCancelarse(viaje.estado) && (
-                          <DashboardAction variant="danger" compact
+                          <DashboardAction action="cancel" variant="danger" compact
                             type="button"
                             className="admin-viajes-btn admin-viajes-btn--cancel"
                             onClick={() => abrirCancelar(viaje)}
                           >
-                            <FaTimesCircle />
+
                             Cancelar
                           </DashboardAction>
                         )}
@@ -322,9 +314,7 @@ function AdminViajesPage() {
           <div className="admin-viajes-modal">
             <div className="admin-viajes-modal__header">
               <h2>Detalle del viaje #{viajeDetalle.id_viaje}</h2>
-              <DashboardAction variant="primary" type="button" onClick={cerrarModales}>
-                x
-              </DashboardAction>
+              <DashboardAction action="close" variant="primary" type="button" onClick={cerrarModales}>Cerrar</DashboardAction>
             </div>
 
             <div className="admin-viajes-detail-grid">
@@ -390,7 +380,7 @@ function AdminViajesPage() {
             </div>
 
             <div className="admin-viajes-modal__footer">
-              <DashboardAction variant="secondary"
+              <DashboardAction action="close" variant="secondary"
                 type="button"
                 className="admin-viajes-btn admin-viajes-btn--secondary"
                 onClick={cerrarModales}
@@ -407,9 +397,7 @@ function AdminViajesPage() {
           <div className="admin-viajes-modal">
             <div className="admin-viajes-modal__header">
               <h2>Cancelar viaje #{viajeCancelar.id_viaje}</h2>
-              <DashboardAction variant="primary" type="button" disabled={guardando} onClick={cerrarModales}>
-                x
-              </DashboardAction>
+              <DashboardAction action="close" variant="primary" type="button" disabled={guardando} onClick={cerrarModales}>Cerrar</DashboardAction>
             </div>
 
             <FormMessage variant="warning" announce={false}>
@@ -432,7 +420,7 @@ function AdminViajesPage() {
             </label>
 
             <div className="admin-viajes-modal__footer">
-              <DashboardAction variant="secondary"
+              <DashboardAction action="back" variant="secondary"
                 type="button"
                 className="admin-viajes-btn admin-viajes-btn--secondary"
                 onClick={cerrarModales}
@@ -441,7 +429,7 @@ function AdminViajesPage() {
                 Volver
               </DashboardAction>
 
-              <DashboardAction variant="danger"
+              <DashboardAction action="cancel" variant="danger"
                 type="button"
                 className="admin-viajes-btn admin-viajes-btn--cancel"
                 onClick={prepararCancelacion}

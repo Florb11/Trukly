@@ -129,14 +129,14 @@ function OperadorReportesPage() {
                     <td>{reporte.Mecanico_Usuario_idUsuario ? `${reporte.Mecanico_Usuario_idUsuario}` : "-"}</td>
                     <td className="trukly-cell--actions">
                       <div className="op-reportes-actions">
-                        <DashboardAction variant="secondary" compact
+                        <DashboardAction action="view" variant="secondary" compact
                           type="button"
                           className="op-btn-reporte op-btn-reporte--detalle"
                           onClick={() => setReporteDetalle(reporte)}
                         >
                           Ver detalle
                         </DashboardAction>
-                        <DashboardAction variant="primary" compact
+                        <DashboardAction action="manage" variant="primary" compact
                           type="button"
                           className="op-btn-reporte op-btn-reporte--gestionar" disabled={["cancelado", "resuelto"].includes(reporte.estado)}
                           onClick={() => setReporteGestionar(reporte)}

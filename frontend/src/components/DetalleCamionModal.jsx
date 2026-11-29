@@ -68,7 +68,7 @@ function DetalleCamionModal({ camion, onClose }) {
                 </div>
 
                 <div className="detalle-camion-footer">
-                    <DashboardAction variant="secondary"
+                    <DashboardAction action="close" variant="secondary"
                         type="button"
                         className="detalle-camion-btn"
                         onClick={onClose}

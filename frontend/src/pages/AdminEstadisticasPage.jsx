@@ -7,20 +7,7 @@ import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
 import HorasChoferesPanel from "../components/HorasChoferesPanel";
 import { useEffect, useState } from "react";
-import {
-  FaChartBar,
-  FaClock,
-  FaChevronLeft,
-  FaChevronRight,
-  FaClipboardCheck,
-  FaExclamationTriangle,
-  FaFilePdf,
-  FaRoute,
-  FaTruck,
-  FaTruckLoading,
-  FaUserCog,
-  FaUsers,
-} from "react-icons/fa";
+import { FaChartBar, FaClock, FaChevronLeft, FaChevronRight, FaClipboardCheck, FaExclamationTriangle, FaRoute, FaTruck, FaTruckLoading, FaUserCog, FaUsers } from "react-icons/fa";
 import { fetchConToken } from "../utils/fetchConToken";
 import "./AdminEstadisticasPage.css";
 
@@ -191,8 +178,8 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
           </button>
         </div>
         <strong>{nombreMes}</strong>
-        <DashboardAction variant="secondary" type="button" className="estadisticas-periodo__pdf" onClick={descargarPdf} disabled={cargando || !estadisticas || exportando}>
-          <FaFilePdf aria-hidden="true" /> {exportando ? "Preparando PDF..." : "Descargar PDF"}
+        <DashboardAction action="download" variant="secondary" type="button" className="estadisticas-periodo__pdf" onClick={descargarPdf} disabled={cargando || !estadisticas || exportando}>
+           {exportando ? "Preparando PDF..." : "Descargar PDF"}
         </DashboardAction>
       </div>
 

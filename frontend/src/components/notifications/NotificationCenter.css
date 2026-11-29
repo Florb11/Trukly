@@ -133,3 +133,8 @@
 @keyframes nc-loading-pulse { to { opacity: .4; } }
 @media (max-width: 620px) { .nc-row { padding: 16px 14px; gap: 10px; grid-template-columns: 32px minmax(0, 1fr) 30px; } .nc-row__icon { width: 32px; height: 32px; border-radius: 10px; font-size: 16px; } .nc-row__title { font-size: 13px; } .nc-row__actions { flex-direction: column; gap: 6px; } .nc-row__actions .nc-icon-button { width: 30px; height: 30px; } .nc-tabs > button { padding-inline: 9px; gap: 6px; } .nc-undo { gap: 7px; padding: 10px; } }
 @media (prefers-reduced-motion: reduce) { .nc-popover, .nc-row__detail, .nc-skeleton__row :is(span, i) { animation: none; } .nc-bell > svg, .nc-row__chevron, .nc-row { transition: none; } }
+
+/* Explicit notification actions keep their labels, including in the bell preview. */
+.nc-row--compact {grid-template-columns:32px minmax(0,1fr)}
+.nc-row--compact .nc-row__actions {grid-column:2;flex-direction:row;flex-wrap:wrap;justify-content:flex-start}
+@media(max-width:760px){.nc-row {grid-template-columns:32px minmax(0,1fr)}.nc-row .nc-row__actions {grid-column:2;flex-direction:row;flex-wrap:wrap;justify-content:flex-start}}

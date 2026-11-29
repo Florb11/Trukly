@@ -300,7 +300,7 @@ function AdminReportesPage() {
                                             </td>
                                             <td className="trukly-cell--actions">
                                                 <div className="reportes-actions">
-                                                    <DashboardAction variant="secondary" compact
+                                                    <DashboardAction action="view" variant="secondary" compact
                                                         type="button"
                                                         className="btn-reporte btn-reporte--detalle"
                                                         onClick={() => abrirDetalleReporte(reporte)}
@@ -308,7 +308,7 @@ function AdminReportesPage() {
                                                         Ver detalle
                                                     </DashboardAction>
 
-                                                    <DashboardAction variant="primary" compact
+                                                    <DashboardAction action="status" variant="primary" compact
                                                         type="button"
                                                         className="btn-reporte btn-reporte--estado" disabled={["cancelado", "resuelto"].includes(reporte.estado)}
                                                         onClick={() => abrirCambiarEstadoReporte(reporte)}
@@ -362,7 +362,7 @@ function AdminReportesPage() {
                                     </div>
 
                                     <div className="reporte-card-mobile__actions">
-                                        <DashboardAction variant="secondary" compact
+                                        <DashboardAction action="view" variant="secondary" compact
                                             type="button"
                                             className="btn-reporte btn-reporte--detalle"
                                             onClick={() => abrirDetalleReporte(reporte)}
@@ -370,7 +370,7 @@ function AdminReportesPage() {
                                             Ver detalle
                                         </DashboardAction>
 
-                                        <DashboardAction variant="primary" compact
+                                        <DashboardAction action="status" variant="primary" compact
                                             type="button"
                                             className="btn-reporte btn-reporte--estado" disabled={["cancelado", "resuelto"].includes(reporte.estado)}
                                             onClick={() => abrirCambiarEstadoReporte(reporte)}

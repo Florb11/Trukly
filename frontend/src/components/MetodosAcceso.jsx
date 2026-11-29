@@ -158,7 +158,7 @@ export default function MetodosAcceso({ perfil, solicitar, onActualizado }) {
       {errorConsulta && (
         <>
           <FormMessage variant="error">{errorConsulta}</FormMessage>
-          <DashboardAction variant="secondary" type="button" onClick={() => ejecutar(cargarAcceso)} disabled={ocupado}>Reintentar</DashboardAction>
+          <DashboardAction action="retry" variant="secondary" type="button" onClick={() => ejecutar(cargarAcceso)} disabled={ocupado}>Reintentar</DashboardAction>
         </>
       )}
       {!accesoListo && !errorConsulta && <p role="status">Cargando métodos de acceso...</p>}
@@ -171,15 +171,15 @@ export default function MetodosAcceso({ perfil, solicitar, onActualizado }) {
           {error && <FormMessage variant="error">{error}</FormMessage>}
           {!accion && (
             <div className="metodos-acceso__lista">
-              <article className="metodos-acceso__metodo"><span className="metodos-acceso__icono"><FiLock aria-hidden="true" /></span><div className="metodos-acceso__informacion"><h3>Correo y contraseña</h3><p>{tienePassword || perfil.password_local ? "Tu contraseña está configurada para ingresar." : "Todavía no configuraste una contraseña."}</p><StatusBadge state={tienePassword || perfil.password_local ? "habilitado" : "sin configurar"} /></div><div className="metodos-acceso__opciones">{google && !tienePassword && <DashboardAction variant="primary" compact type="button" onClick={() => abrir("configurar")}>{nombres.configurar}</DashboardAction>}{puedeCambiarPassword && <DashboardAction variant="primary" compact type="button" onClick={() => abrir("password")}>{nombres.password}</DashboardAction>}</div></article>
+              <article className="metodos-acceso__metodo"><span className="metodos-acceso__icono"><FiLock aria-hidden="true" /></span><div className="metodos-acceso__informacion"><h3>Correo y contraseña</h3><p>{tienePassword || perfil.password_local ? "Tu contraseña está configurada para ingresar." : "Todavía no configuraste una contraseña."}</p><StatusBadge state={tienePassword || perfil.password_local ? "habilitado" : "sin configurar"} /></div><div className="metodos-acceso__opciones">{google && !tienePassword && <DashboardAction action="edit" variant="primary" compact type="button" onClick={() => abrir("configurar")}>{nombres.configurar}</DashboardAction>}{puedeCambiarPassword && <DashboardAction action="edit" variant="primary" compact type="button" onClick={() => abrir("password")}>{nombres.password}</DashboardAction>}</div></article>
               <article className="metodos-acceso__metodo"><span className="metodos-acceso__icono metodos-acceso__icono--google"><img src={googleLogo} alt="" width="22" height="22" /></span><div className="metodos-acceso__informacion"><h3>Google</h3><p>{google ? perfil.email : "Conectá tu cuenta de Google para ingresar."}</p><StatusBadge state={google ? "vinculado" : googlePendiente ? "vinculacion pendiente" : "sin vincular"} /></div><div className="metodos-acceso__opciones">{tienePassword && <>{(google || googlePendiente) && <GoogleSignInButton onClick={() => abrir("desvincular")}>{googlePendiente ? "Quitar vínculo pendiente" : nombres.desvincular}</GoogleSignInButton>}{!google && <GoogleSignInButton onClick={() => abrir("vincular")}>{nombres.vincular}</GoogleSignInButton>}</>}</div></article>
-              <article className="metodos-acceso__metodo"><span className="metodos-acceso__icono"><FiMail aria-hidden="true" /></span><div className="metodos-acceso__informacion"><h3>Correo de acceso</h3><p>{perfil.email || "Sin correo registrado"}</p><small>Usamos esta dirección para identificar tu cuenta.</small></div><div className="metodos-acceso__opciones">{puedeCambiarCorreo && <DashboardAction variant="primary" compact type="button" onClick={() => abrir("correo")}>{nombres.correo}</DashboardAction>}</div></article>
+              <article className="metodos-acceso__metodo"><span className="metodos-acceso__icono"><FiMail aria-hidden="true" /></span><div className="metodos-acceso__informacion"><h3>Correo de acceso</h3><p>{perfil.email || "Sin correo registrado"}</p><small>Usamos esta dirección para identificar tu cuenta.</small></div><div className="metodos-acceso__opciones">{puedeCambiarCorreo && <DashboardAction action="edit" variant="primary" compact type="button" onClick={() => abrir("correo")}>{nombres.correo}</DashboardAction>}</div></article>
             </div>
           )}
           {accion === "correo" && puedeCambiarCorreo && (
             <>
               <CambiarCorreoFirebase perfil={perfil} pedir={pedir} onActualizado={onActualizado} />
-              <DashboardAction variant="secondary" type="button" onClick={() => abrir("")}>Volver a métodos de acceso</DashboardAction>
+              <DashboardAction action="back" variant="secondary" type="button" onClick={() => abrir("")}>Volver a métodos de acceso</DashboardAction>
             </>
           )}
           {accion && accion !== "correo" && (
@@ -213,9 +213,9 @@ export default function MetodosAcceso({ perfil, solicitar, onActualizado }) {
                 {confirmaConGoogle ? (
                   <GoogleSignInButton type="submit" loading={ocupado}>{textoEnvio}</GoogleSignInButton>
                 ) : (
-                  <DashboardAction variant="primary" type="submit" className="metodos-acceso__principal" disabled={ocupado}>{textoEnvio}</DashboardAction>
+                  <DashboardAction action="save" variant="primary" type="submit" className="metodos-acceso__principal" disabled={ocupado}>{textoEnvio}</DashboardAction>
                 )}
-                <DashboardAction variant="secondary" type="button" onClick={() => abrir("")} disabled={ocupado}>Cancelar</DashboardAction>
+                <DashboardAction action="back" variant="secondary" type="button" onClick={() => abrir("")} disabled={ocupado}>Cancelar</DashboardAction>
               </div>
             </form>
           )}

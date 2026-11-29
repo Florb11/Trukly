@@ -62,8 +62,8 @@ function CancelarViajeModal({ viaje, onClose, onActualizado }) {
         </div>
 
         <div className="cancelar-modal__footer">
-          <DashboardAction variant="secondary" className="cancelar-modal__btn cancelar-modal__btn--volver" onClick={onClose}>Volver</DashboardAction>
-          <DashboardAction variant="danger" className="cancelar-modal__btn cancelar-modal__btn--confirmar" onClick={confirmar}>Confirmar cancelación</DashboardAction>
+          <DashboardAction action="back" variant="secondary" className="cancelar-modal__btn cancelar-modal__btn--volver" onClick={onClose}>Volver</DashboardAction>
+          <DashboardAction action="cancel" variant="danger" className="cancelar-modal__btn cancelar-modal__btn--confirmar" onClick={confirmar}>Confirmar cancelación</DashboardAction>
         </div>
       </div>
     </div>

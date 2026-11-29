@@ -3,12 +3,7 @@ import DashboardAction from "../components/DashboardAction";
 import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
-import {
-  FaEye,
-  FaSearch,
-  FaTools,
-  FaTruck,
-} from "react-icons/fa";
+import { FaSearch, FaTools, FaTruck } from "react-icons/fa";
 import { fetchConToken } from "../utils/fetchConToken";
 import MecanicoMantenimientoModal from "../components/MecanicoMantenimientoModal";
 import "./MecanicoMantenimientoPage.css";
@@ -228,14 +223,14 @@ function MecanicoMantenimientoPage() {
                     </td>
 
                     <td className="trukly-cell--actions" data-label="Acción">
-                      <DashboardAction variant="secondary" compact
+                      <DashboardAction action="view" variant="secondary" compact
                         type="button"
                         className="mecanico-mantenimiento-action"
                         onClick={() =>
                           verMantenimiento(camion.id_camion)
                         }
                       >
-                        <FaEye />
+
                         Ver mantenimiento
                       </DashboardAction>
                     </td>

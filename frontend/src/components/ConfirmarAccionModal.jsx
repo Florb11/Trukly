@@ -41,6 +41,6 @@ export default function ConfirmarAccionModal({ titulo, descripcion, identidad, d
     <div className="confirmar-accion__identidad">{identidad}</div>
     <p className="confirmar-accion__efecto">{detalle}</p>
     {error && <FormMessage variant="error">{error}</FormMessage>}
-    <footer><DashboardAction variant="secondary" type="button" ref={cancelar} disabled={guardando} onClick={onClose}>Cancelar</DashboardAction><DashboardAction variant={peligro ? "danger" : "success"} type="button" className="confirmar-accion__confirmar" disabled={guardando} onClick={confirmar}>{guardando ? "Guardando..." : textoConfirmar}</DashboardAction></footer>
+    <footer><DashboardAction action="back" variant="secondary" type="button" ref={cancelar} disabled={guardando} onClick={onClose}>Cancelar</DashboardAction><DashboardAction variant={peligro ? "danger" : "success"} type="button" className="confirmar-accion__confirmar" disabled={guardando} onClick={confirmar}>{guardando ? "Guardando..." : textoConfirmar}</DashboardAction></footer>
   </section></div>;
 }
