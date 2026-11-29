@@ -1,5 +1,5 @@
 import "./HeroSection.css";
-import heroVideo from "../assets/hero-trukly.mp4";
+import HeroDashboardPreview from "./HeroDashboardPreview";
 
 function HeroSection() {
   return (
@@ -8,12 +8,15 @@ function HeroSection() {
         <div className="hero-content">
           <span className="hero-badge">Gestión logística para flotas</span>
 
-          <h1>Operá tus viajes, camiones y reportes sin perder el control.</h1>
+          <h1>
+            Tu flota conectada.
+            <span>Tu operación bajo control.</span>
+          </h1>
 
           <p>
-            Trukly centraliza la operación diaria: asignaciones, estados de
-            viaje, choferes, unidades y fallas mecánicas en una experiencia
-            simple para equipos en movimiento.
+            Organizá tus viajes, coordiná choferes y camiones y seguí cada
+            reporte desde un mismo panel. Todo lo que necesitás para mantener
+            tu operación en movimiento.
           </p>
 
           <div className="hero-actions">
@@ -27,8 +30,8 @@ function HeroSection() {
 
           <div className="hero-stats" aria-label="Resumen de funcionalidades">
             <div>
-              <strong>24/7</strong>
-              <span>Seguimiento operativo</span>
+              <strong>Viajes</strong>
+              <span>De principio a fin</span>
             </div>
             <div>
               <strong>4 roles</strong>
@@ -41,22 +44,7 @@ function HeroSection() {
           </div>
         </div>
 
-        <div className="hero-media">
-          <video
-            src={heroVideo}
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="hero-video"
-          />
-
-          <div className="hero-media-card">
-            <span>Estado de flota</span>
-            <strong>Viajes activos</strong>
-            <p>Choferes, camiones y reportes en una sola vista.</p>
-          </div>
-        </div>
+        <HeroDashboardPreview />
       </div>
     </section>
   );
