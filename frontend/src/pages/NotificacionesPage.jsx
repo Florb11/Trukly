@@ -15,7 +15,7 @@ function NotificacionesPage() {
   const [feedback, setFeedback] = useState({ text: "", error: false });
   const activeFilterRef = useRef(null);
   const listRef = useRef(null);
-  const { resumen, ocupados, marcandoTodas, actualizar, marcarComoLeida, marcarTodasComoLeidas } = useNotifications();
+  const { resumen, error: summaryError, ocupados, marcandoTodas, actualizar, marcarComoLeida, marcarTodasComoLeidas } = useNotifications();
   const { datos, cargando, error } = useNotificationsList(filters);
   useEffect(() => { listRef.current?.scrollTo({ top: 0 }); }, [filters]);
   const pagination = datos?.paginacion || { pagina: 1, por_pagina: filters.por_pagina, total: 0, total_paginas: 1 };
@@ -69,14 +69,14 @@ function NotificacionesPage() {
         </div>
       </header>
 
-      {(error || feedback.text) && <FormMessage variant={error || feedback.error ? "error" : "success"}>{error || feedback.text}</FormMessage>}
+      {(error || summaryError || feedback.text) && <FormMessage variant={error || summaryError || feedback.error ? "error" : "success"}>{error || summaryError || feedback.text}</FormMessage>}
 
       <div className="nc-inbox">
         <div className="nc-inbox__tabs">
           <div className="nc-tabs" role="group" aria-label="Estado de las notificaciones">
-            {tabs.map((tab) => <button type="button" key={tab.value} ref={tab.value === filters.estado ? activeFilterRef : undefined} aria-pressed={filters.estado === tab.value} onClick={() => changeFilter("estado", tab.value)}>{tab.label}<span className={tab.value === "sin_leer" && tab.count > 0 ? "nc-count nc-count--unread" : "nc-count"}>{tab.count.toLocaleString("es-AR")}</span></button>)}
+            {tabs.map((tab) => <button type="button" key={tab.value} ref={tab.value === filters.estado ? activeFilterRef : undefined} aria-pressed={filters.estado === tab.value} onClick={() => changeFilter("estado", tab.value)}>{tab.label}<span className={tab.value === "sin_leer" && tab.count > 0 ? "nc-count nc-count--unread" : "nc-count"} aria-label={tab.count === null ? "Conteo no disponible" : undefined}>{tab.count?.toLocaleString("es-AR") ?? "—"}</span></button>)}
           </div>
-          <span className="nc-inbox__summary">{resumen.sin_leer ? `${resumen.sin_leer} sin leer` : "Todo al día"}</span>
+          <span className="nc-inbox__summary">{resumen.sin_leer === null ? summaryError ? "Conteo no disponible" : "Consultando contadores…" : resumen.sin_leer ? `${resumen.sin_leer} sin leer` : "Todo al día"}</span>
         </div>
 
         <div className="nc-filters">

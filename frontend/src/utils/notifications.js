@@ -6,7 +6,7 @@ export function notificationCategory(tipo = "") {
 }
 
 export function notificationDate(item) {
-  const fecha = new Date(item.fecha_iso || "");
+  const fecha = new Date(item.fecha_iso || item.fecha_hora?.replace(" ", "T") || "");
   return Number.isNaN(fecha.getTime()) ? null : fecha;
 }
 
