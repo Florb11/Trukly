@@ -1,6 +1,7 @@
 import { relojOperativo, ZONA_OPERATIVA } from "../utils/fechaOperativa";
 import { useEffect, useState } from "react";
-import { FaArrowLeft, FaMapMarkerAlt, FaSignInAlt, FaSignOutAlt, FaTruck } from "react-icons/fa";
+import { FiArrowLeft, FiArrowUpRight, FiArrowDownLeft, FiClock, FiMapPin, FiTruck } from "react-icons/fi";
+import "../components/MobileWorkspace.css";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../utils/api";
 
@@ -39,35 +40,35 @@ export default function HistorialPage() {
   ));
 
   return (
-    <section className="page-stack">
-      <header className="page-heading history-heading">
-        <Link to="/viajes" aria-label="Volver a viajes"><FaArrowLeft /></Link>
-        <div><span>TRAZABILIDAD</span><h1>Historial</h1><p>Ingresos y salidas registrados.</p></div>
+    <section className="page-stack mobile-workspace mobile-history">
+      <header className="page-heading history-heading mobile-workspace-heading">
+        <Link to="/viajes" aria-label="Volver a viajes"><FiArrowLeft aria-hidden="true" /></Link>
+        <div><span>TRAZABILIDAD</span><h1>Mis movimientos</h1><p>Cada salida y regreso, en un solo lugar.</p></div>
       </header>
 
-      <div className="segmented">
-        <button className={filtro === "todos" ? "active" : ""} onClick={() => setFiltro("todos")}>Todos</button>
-        <button className={filtro === "ingreso" ? "active" : ""} onClick={() => setFiltro("ingreso")}>Salida</button>
-        <button className={filtro === "salida" ? "active" : ""} onClick={() => setFiltro("salida")}>Regreso</button>
+      <div className="segmented" aria-label="Filtrar movimientos">
+        <button type="button" aria-pressed={filtro === "todos"} className={filtro === "todos" ? "active" : ""} onClick={() => setFiltro("todos")}>Todos</button>
+        <button type="button" aria-pressed={filtro === "ingreso"} className={filtro === "ingreso" ? "active" : ""} onClick={() => setFiltro("ingreso")}>Salida</button>
+        <button type="button" aria-pressed={filtro === "salida"} className={filtro === "salida" ? "active" : ""} onClick={() => setFiltro("salida")}>Regreso</button>
       </div>
 
-      {error && <p className="feedback error">{error}</p>}
-      {cargando ? <p className="empty">Cargando movimientos...</p> : visibles.length === 0 ? (
+      {error && <p className="feedback error" role="alert">{error}</p>}
+      {cargando ? <p className="empty" role="status">Cargando movimientos...</p> : visibles.length === 0 ? (
         <p className="empty">Todavía no hay movimientos registrados.</p>
       ) : (
         <div className="history-list">
           {visibles.map((registro) => {
             const esIngreso = registro.tipo_registro === "ingreso";
             const fecha = formatearFecha(registro.fecha_hora);
-            const Icono = esIngreso ? FaSignInAlt : FaSignOutAlt;
+            const Icono = esIngreso ? FiArrowUpRight : FiArrowDownLeft;
             return (
               <article key={registro.id_registro} className={esIngreso ? "check-in" : "check-out"}>
-                <div className="history-icon"><Icono /></div>
+                <div className="history-icon"><Icono aria-hidden="true" /></div>
                 <div className="history-content">
-                  <div className="history-top"><span>{esIngreso ? "Salida" : "Regreso"}</span><time>{fecha.hora}</time></div>
+                  <div className="history-top"><span>{esIngreso ? "Salida" : "Regreso"}</span><time className="mobile-history-time"><FiClock aria-hidden="true" />{fecha.hora}</time></div>
                   <h2>Viaje #{registro.id_viaje}</h2>
-                  <p><FaMapMarkerAlt /> {registro.origen} → {registro.destino}</p>
-                  <div className="history-meta"><span><FaTruck /> Camión #{registro.id_camion}</span><time>{fecha.fecha}</time></div>
+                  <p><FiMapPin aria-hidden="true" /> {registro.origen} → {registro.destino}</p>
+                  <div className="history-meta"><span><FiTruck aria-hidden="true" /> Camión #{registro.id_camion}</span><time>{fecha.fecha}</time></div>
                   {registro.observacion && <blockquote>{registro.observacion}</blockquote>}
                 </div>
               </article>

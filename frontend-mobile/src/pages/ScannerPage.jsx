@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { FaCamera, FaCheckCircle, FaKeyboard, FaQrcode, FaStop } from "react-icons/fa";
+import { FiArrowRight, FiCamera, FiCheck, FiCheckCircle, FiEdit3, FiInfo, FiNavigation, FiSquare, FiX } from "react-icons/fi";
+import { FaQrcode } from "react-icons/fa";
+import MobileAction, { MobileStatus } from "../components/MobileAction";
 import { apiFetch } from "../utils/api";
 
 function extraerIdViaje(valor) {
@@ -146,16 +148,25 @@ export default function ScannerPage() {
 
   const tipo = seleccionado?.estado?.toLowerCase() === "aceptado" ? "Salida de la empresa" : "Regreso a la empresa";
   return (
-    <section className="page-stack">
-      <header className="page-heading"><span>CONTROL DE VIAJE</span><h1>Escanear QR</h1><p>Aceptá el viaje en Mis viajes antes de registrar la salida. El regreso se registra con el segundo QR.</p></header>
-      {feedback && <p className={`feedback ${feedback.type}`}>{feedback.type === "ok" && <FaCheckCircle />} {feedback.text}</p>}
+    <section className="page-stack mobile-workspace mobile-scanner">
+      <header className="page-heading mobile-workspace-heading"><span>CONTROL DE VIAJE</span><h1>Registrá tu recorrido</h1><p>Escaneá el QR para registrar tu salida o tu regreso.</p></header>
+      <p className="feedback info mobile-scanner-guide"><FiInfo aria-hidden="true" /><span>Primero aceptá tu asignación en Mis viajes. Cada control queda asociado a tu viaje.</span></p>
+      {feedback && !seleccionado && <p className={`feedback ${feedback.type}`} role={feedback.type === "error" ? "alert" : "status"}>{feedback.type === "ok" && <FiCheckCircle aria-hidden="true" />} {feedback.text}</p>}
       <article className="scanner-card">
-        <div className={`camera ${escaneando ? "active" : ""}`}><video ref={videoRef} muted playsInline />{!escaneando && <div><FaQrcode /><strong>Cámara apagada</strong><span>Activala frente al código QR.</span></div>}<i /></div>
-        <button className="button primary wide" onClick={escaneando ? detenerCamara : abrirCamara}>{escaneando ? <><FaStop /> Detener cámara</> : <><FaCamera /> Abrir cámara</>}</button>
-        <div className="manual-code"><label htmlFor="codigo"><FaKeyboard /> Ingreso manual</label><div><input id="codigo" inputMode="numeric" value={codigo} onChange={(event) => setCodigo(event.target.value)} placeholder="ID del viaje" /><button onClick={() => validarCodigo(codigo)}>Validar</button></div></div>
+        <header className="mobile-scanner-card-heading"><span><FaQrcode aria-hidden="true" />Lector QR</span><small><i className={escaneando ? "is-active" : ""} />{escaneando ? "Cámara activa" : "Cámara apagada"}</small></header>
+        <div className={`camera ${escaneando ? "active" : ""}`}><video ref={videoRef} muted playsInline aria-label="Vista de la cámara para escanear QR" />{!escaneando && <div><span className="mobile-scanner-camera-icon"><FaQrcode aria-hidden="true" /></span><strong>Enfocá el código QR</strong><span>Activá la cámara para comenzar.</span></div>}<i aria-hidden="true" /></div>
+        <MobileAction type="button" tone={escaneando ? "danger" : "primary"} icon={escaneando ? FiSquare : FiCamera} className="mobile-action-wide" onClick={escaneando ? detenerCamara : abrirCamara}>{escaneando ? "Detener cámara" : "Abrir cámara"}</MobileAction>
+        <p className="mobile-scanner-camera-hint">Mantené el código dentro del recuadro.</p>
+        <div className="manual-code"><label htmlFor="codigo"><FiEdit3 aria-hidden="true" />¿Preferís ingresar el código?</label><p>Escribí el ID de tu viaje para validarlo.</p><div><input id="codigo" inputMode="numeric" value={codigo} onChange={(event) => setCodigo(event.target.value)} placeholder="ID del viaje" /><MobileAction type="button" icon={FiCheck} onClick={() => validarCodigo(codigo)}>Validar</MobileAction></div></div>
       </article>
-      {empresaValidada && <article className="available-card"><div className="section-title"><div><FaQrcode /><span>EMPRESA PRINCIPAL</span></div><b>{disponibles.length}</b></div>{disponibles.length === 0 ? <p className="empty compact">No tenés viajes para registrar.</p> : disponibles.filter((viaje) => !disponibles.some((item) => item.estado?.toLowerCase() === "en curso") || viaje.estado?.toLowerCase() === "en curso").map((viaje) => <button key={viaje.id_viaje} onClick={() => setSeleccionado(viaje)}><span>Viaje #{viaje.id_viaje}</span><strong>{viaje.origen} → {viaje.destino}</strong><small>{viaje.estado?.toLowerCase() === "aceptado" ? "Registrar salida" : "Registrar regreso"}</small></button>)}</article>}
-      {seleccionado && <div className="modal-backdrop" onMouseDown={() => !procesando && setSeleccionado(null)}><div className="modal-sheet" role="dialog" aria-modal="true" onMouseDown={(event) => event.stopPropagation()}><span>{tipo}</span><h2>Confirmar {tipo.toLowerCase()}</h2><p>Viaje #{seleccionado.id_viaje}<br /><strong>{seleccionado.origen} → {seleccionado.destino}</strong></p>{feedback?.type === "error" && <p role="alert" className="feedback error">{feedback.text}</p>}<label>Observación opcional<textarea maxLength="100" value={observacion} onChange={(event) => setObservacion(event.target.value)} /></label><div><button className="button secondary" disabled={procesando} onClick={() => setSeleccionado(null)}>Cancelar</button><button className="button primary" onClick={confirmar} disabled={procesando}>{procesando ? "Guardando..." : "Confirmar"}</button></div></div></div>}
+      {empresaValidada && <article className="available-card"><header className="mobile-scanner-available-heading"><div><span>EMPRESA PRINCIPAL</span><h2>Elegí tu viaje</h2></div><span>{disponibles.length} habilitados</span></header>{disponibles.length === 0 ? <p className="empty compact">No tenés viajes para registrar.</p> : disponibles.filter((viaje) => !disponibles.some((item) => item.estado?.toLowerCase() === "en curso") || viaje.estado?.toLowerCase() === "en curso").map((viaje) => <button type="button" className="mobile-scanner-trip" key={viaje.id_viaje} onClick={() => setSeleccionado(viaje)}><span className="mobile-scanner-trip-top"><span>Viaje #{viaje.id_viaje}</span><MobileStatus state={viaje.estado} /></span><strong><FiNavigation aria-hidden="true" />{viaje.origen} → {viaje.destino}</strong><small>{viaje.estado?.toLowerCase() === "aceptado" ? "Registrar salida" : "Registrar regreso"}<FiArrowRight aria-hidden="true" /></small></button>)}</article>}
+      {seleccionado && <div className="modal-backdrop" onMouseDown={() => !procesando && setSeleccionado(null)}><div className="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="scanner-confirm-title" onMouseDown={(event) => event.stopPropagation()}>
+        <span>CONTROL DE VIAJE</span><h2 id="scanner-confirm-title">Confirmar {tipo.toLowerCase()}</h2>
+        <div className="mobile-scanner-confirm-trip"><span>Viaje #{seleccionado.id_viaje}</span><strong>{seleccionado.origen} → {seleccionado.destino}</strong><MobileStatus state={seleccionado.estado} /></div>
+        {feedback?.type === "error" && <p role="alert" className="feedback error">{feedback.text}</p>}
+        <label>Observación opcional<textarea maxLength="100" value={observacion} onChange={(event) => setObservacion(event.target.value)} placeholder="¿Querés agregar algo sobre este control?" aria-describedby="scanner-observation-hint" /></label><p id="scanner-observation-hint" className="mobile-workspace-note">Hasta 100 caracteres.</p>
+        <div><MobileAction type="button" tone="neutral" icon={FiX} disabled={procesando} onClick={() => setSeleccionado(null)}>Cancelar</MobileAction><MobileAction type="button" tone="success" icon={FiCheck} onClick={confirmar} disabled={procesando} aria-busy={procesando}>{procesando ? "Guardando..." : "Confirmar"}</MobileAction></div>
+      </div></div>}
     </section>
   );
 }
