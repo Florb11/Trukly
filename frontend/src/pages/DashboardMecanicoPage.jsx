@@ -1,3 +1,4 @@
+import { reportesMasRecientes } from "../utils/ordenChofer";
 import DashboardAction from "../components/DashboardAction";
 import ReportActivity from "../components/analytics/ReportActivity";
 import BentoPanel from "../components/analytics/BentoPanel";
@@ -66,7 +67,7 @@ function DashboardMecanicoPage({ request = fetchConToken }) {
     (reporte) => reporte.estado === "resuelto"
   ).length;
 
-  const ultimosReportesAbiertos = reportes
+  const ultimosReportesAbiertos = reportesMasRecientes(reportes)
     .filter((reporte) => ["pendiente", "en revision"].includes(reporte.estado))
     .slice(0, 3);
 

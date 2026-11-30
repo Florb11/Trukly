@@ -4,71 +4,72 @@ import FormMessage from "./FormMessage";
 import { useState, useEffect } from "react";
 import "./GestionarReporteModal.css";
 import { fetchConToken } from "../utils/fetchConToken";
+import { operacionGestionReporte } from "../utils/gestionReporte";
 
 function GestionarReporteModal({ reporte, onClose, onActualizado }) {
   const [mecanicos, setMecanicos] = useState([]);
   const [tab, setTab] = useState("estado");
   const [nuevoEstado, setNuevoEstado] = useState(reporte.estado || "pendiente");
-  const [idMecanico, setIdMecanico] = useState("");
+  const [idMecanico, setIdMecanico] = useState(String(reporte.Mecanico_Usuario_idUsuario || ""));
   const [error, setError] = useState("");
+  const [guardando, setGuardando] = useState(false);
 
   useEffect(() => {
+    let vigente = true;
+    const cargarMecanicos = async () => {
+      try {
+        const resultado = await fetchConToken(`${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/operador/mecanicos`, { method: "GET" });
+        if (!resultado || !vigente) return;
+        const { respuesta, data } = resultado;
+        if (!respuesta.ok) throw new Error(data.mensaje || "No pudimos cargar los mecánicos activos.");
+        setMecanicos(Array.isArray(data) ? data : []);
+      } catch (err) {
+        if (vigente) setError(err.message || "No pudimos cargar los mecánicos activos.");
+      }
+    };
     cargarMecanicos();
+    return () => { vigente = false; };
   }, []);
 
-  const cargarMecanicos = async () => {
-    try {
-      const resultado = await fetchConToken(`${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/operador/mecanicos`, { method: "GET" });
-      if (!resultado) return;
-      const { respuesta, data } = resultado;
-      if (!respuesta.ok) return;
-      setMecanicos(Array.isArray(data) ? data : []);
-    } catch (err) {
-      console.error("Error cargando mecánicos:", err);
-    }
-  };
-
-  const guardarEstado = async () => {
+  const guardar = async () => {
+    if (guardando) return;
     setError("");
     try {
+      const { ruta, datos } = operacionGestionReporte({ tab, estado: nuevoEstado, idMecanico });
+      setGuardando(true);
       const resultado = await fetchConToken(
-        `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/reportes/${reporte.id_reporte}/estado`,
+        `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/reportes/${reporte.id_reporte}/${ruta}`,
         {
           method: "PUT",
-          body: JSON.stringify({ estado: nuevoEstado }),
+          body: JSON.stringify(datos),
         }
       );
       if (!resultado) return;
       const { respuesta, data } = resultado;
-      if (!respuesta.ok) throw new Error(data.mensaje || "Error al cambiar estado");
+      if (!respuesta.ok) throw new Error(data.mensaje || "No pudimos guardar los cambios del reporte.");
       onActualizado();
     } catch (err) {
       setError(err.message);
+    } finally {
+      setGuardando(false);
     }
   };
 
-  const asignarMecanico = async () => {
-    if (!idMecanico) {
-      setError("Seleccioná un mecánico.");
-      return;
-    }
-    setError("");
-    try {
-      const resultado = await fetchConToken(
-        `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/reportes/${reporte.id_reporte}/asignar-mecanico`,
-        {
-          method: "PUT",
-          body: JSON.stringify({ Mecanico_Usuario_idUsuario: Number(idMecanico) }),
-        }
-      );
-      if (!resultado) return;
-      const { respuesta, data } = resultado;
-      if (!respuesta.ok) throw new Error(data.mensaje || "Error al asignar mecánico");
-      onActualizado();
-    } catch (err) {
-      setError(err.message);
-    }
-  };
+  const selectorMecanico = (
+    <div className="gestionar-field">
+      <label htmlFor="gestion-reporte-mecanico">Seleccioná un mecánico</label>
+      <select id="gestion-reporte-mecanico" value={idMecanico} disabled={guardando}
+        onChange={(e) => { setIdMecanico(e.target.value); setError(""); }}>
+        <option value="">-- Elegir mecánico --</option>
+        {mecanicos.map((m) => (
+          <option key={m.id_usuario} value={m.id_usuario}>
+            #{m.id_usuario} — {m.nombre} {m.apellido} ({m.especialidad})
+          </option>
+        ))}
+      </select>
+      <p>Al guardar, el mecánico quedará asignado y el reporte pasará a En revisión.</p>
+    </div>
+  );
 
   return (
     <div className="gestionar-backdrop">
@@ -79,12 +80,13 @@ function GestionarReporteModal({ reporte, onClose, onActualizado }) {
             <h2>Reporte #{reporte.id_reporte}</h2>
             <p>Estado actual: <StatusBadge state={reporte.estado} /></p>
           </div>
-          <button aria-label="Cerrar" type="button" className="gestionar-close" onClick={onClose}>×</button>
+          <button aria-label="Cerrar" type="button" className="gestionar-close" disabled={guardando} onClick={onClose}>×</button>
         </div>
 
         <div className="gestionar-tabs">
           <button
             type="button"
+            disabled={guardando}
             className={`gestionar-tab ${tab === "estado" ? "gestionar-tab--active" : ""}`}
             onClick={() => { setTab("estado"); setError(""); }}
           >
@@ -92,6 +94,7 @@ function GestionarReporteModal({ reporte, onClose, onActualizado }) {
           </button>
           <button
             type="button"
+            disabled={guardando}
             className={`gestionar-tab ${tab === "mecanico" ? "gestionar-tab--active" : ""}`}
             onClick={() => { setTab("mecanico"); setError(""); }}
           >
@@ -105,7 +108,7 @@ function GestionarReporteModal({ reporte, onClose, onActualizado }) {
           {tab === "estado" && (
             <div className="gestionar-field">
               <label>Nuevo estado</label>
-              <select value={nuevoEstado} onChange={(e) => setNuevoEstado(e.target.value)}>
+              <select value={nuevoEstado} disabled={guardando} onChange={(e) => { setNuevoEstado(e.target.value); setError(""); }}>
                 {!reporte.Mecanico_Usuario_idUsuario && (
                   <option value="pendiente">Pendiente</option>
                 )}
@@ -115,29 +118,18 @@ function GestionarReporteModal({ reporte, onClose, onActualizado }) {
             </div>
           )}
 
-          {tab === "mecanico" && (
-            <div className="gestionar-field">
-              <label>Seleccioná un mecánico</label>
-              <select value={idMecanico} onChange={(e) => setIdMecanico(e.target.value)}>
-                <option value="">-- Elegir mecánico --</option>
-                {mecanicos.map((m) => (
-                  <option key={m.id_usuario} value={m.id_usuario}>
-                    #{m.id_usuario} — {m.nombre} {m.apellido} ({m.especialidad})
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+          {(tab === "mecanico" || nuevoEstado === "en revision") && selectorMecanico}
         </div>
 
         <div className="gestionar-footer">
-          <DashboardAction action="back" variant="secondary" type="button" className="gestionar-btn gestionar-btn--cancelar" onClick={onClose}>Cancelar</DashboardAction>
+          <DashboardAction action="back" variant="secondary" type="button" className="gestionar-btn gestionar-btn--cancelar" disabled={guardando} onClick={onClose}>Cancelar</DashboardAction>
           <DashboardAction action="status" variant="primary"
             type="button"
             className="gestionar-btn gestionar-btn--guardar"
-            onClick={tab === "estado" ? guardarEstado : asignarMecanico}
+            disabled={guardando}
+            onClick={guardar}
           >
-            {tab === "estado" ? "Guardar estado" : "Asignar mecánico"}
+            {guardando ? "Guardando…" : tab === "estado" ? "Guardar estado" : "Asignar mecánico"}
           </DashboardAction>
         </div>
       </div>

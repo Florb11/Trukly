@@ -78,6 +78,8 @@
 }
 
 .gestionar-field { display: flex; flex-direction: column; gap: 8px; }
+.gestionar-field + .gestionar-field { margin-top: 18px; }
+.gestionar-field p { margin: 0; font-size: 13px; line-height: 1.5; }
 
 .gestionar-field label {
   font-size: 11px;

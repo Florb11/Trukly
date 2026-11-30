@@ -1,3 +1,5 @@
+import PaginacionTabla from "../components/PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
 import { useState, useMemo, useEffect } from "react";
@@ -46,6 +48,8 @@ function OperadorCamionesPage() {
       return coincideTexto && coincideEstado;
     });
   }, [camiones, busqueda, filtroEstado]);
+
+  const tabla = useTablaPaginada(camionesFiltrados, { id: "id_camion", filtros: [busqueda, filtroEstado] });
 
   return (
     <section className="op-camiones-page">
@@ -105,7 +109,7 @@ function OperadorCamionesPage() {
                 </tr>
               </thead>
               <tbody>
-                {camionesFiltrados.map((camion) => (
+                {tabla.filas.map((camion) => (
                   <tr key={camion.id_camion}>
                     <td className="operator-table__id trukly-cell--id">{camion.id_camion}</td>
                     <td>{camion.matricula}</td>
@@ -122,6 +126,7 @@ function OperadorCamionesPage() {
             </table>
           </div>
         )}
+        {!(cargando || errorCarga) && <PaginacionTabla tabla={tabla} nombre="camiones" />}
       </article>
     </section>
   );

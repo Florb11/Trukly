@@ -1,3 +1,5 @@
+import PaginacionTabla from "../components/PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import { hoyOperativo } from "../utils/fechaOperativa";
 import DashboardAction from "../components/DashboardAction";
 import AnalyticsLoading from "../components/analytics/AnalyticsLoading";
@@ -20,20 +22,6 @@ const cambiarMes = (mes, desplazamiento) => {
   return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}`;
 };
 
-const TAMANIO_PAGINA = 10;
-
-function Paginacion({ pagina, total, onChange, nombre }) {
-  const totalPaginas = Math.ceil(total / TAMANIO_PAGINA);
-  if (totalPaginas <= 1) return null;
-  return (
-    <nav className="op-stats-pagination" aria-label={`Páginas de ${nombre}`}>
-      <button type="button" onClick={() => onChange(pagina - 1)} disabled={pagina === 1} aria-label="Página anterior"><FaChevronLeft /></button>
-      <span>Página {pagina} de {totalPaginas}</span>
-      <button type="button" onClick={() => onChange(pagina + 1)} disabled={pagina === totalPaginas} aria-label="Página siguiente"><FaChevronRight /></button>
-    </nav>
-  );
-}
-
 function OperadorEstadisticasPage({ request = fetchConToken }) {
   const [mes, setMes] = useState(mesActual);
   const [alcance, setAlcance] = useState("todos");
@@ -41,8 +29,6 @@ function OperadorEstadisticasPage({ request = fetchConToken }) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [exportando, setExportando] = useState(false);
-  const [paginaViajes, setPaginaViajes] = useState(1);
-  const [paginaReportes, setPaginaReportes] = useState(1);
 
   useEffect(() => {
     const controlador = new AbortController();
@@ -69,8 +55,6 @@ function OperadorEstadisticasPage({ request = fetchConToken }) {
     setMes(nuevoMes);
     setCargando(true);
     setError("");
-    setPaginaViajes(1);
-    setPaginaReportes(1);
   };
 
   const descargarPdf = async () => {
@@ -99,8 +83,8 @@ function OperadorEstadisticasPage({ request = fetchConToken }) {
   const ultimosReportes = estadisticas?.ultimos_reportes || [];
   const choferesTop = estadisticas?.choferes_mas_usados || [];
   const camionesTop = estadisticas?.camiones_mas_usados || [];
-  const viajesVisibles = ultimosViajes.slice((paginaViajes - 1) * TAMANIO_PAGINA, paginaViajes * TAMANIO_PAGINA);
-  const reportesVisibles = ultimosReportes.slice((paginaReportes - 1) * TAMANIO_PAGINA, paginaReportes * TAMANIO_PAGINA);
+  const tablaViajes = useTablaPaginada(ultimosViajes, { id: "id_viaje", filtros: [mes, alcance] });
+  const tablaReportes = useTablaPaginada(ultimosReportes, { id: "id_reporte", fecha: "fecha_hora", filtros: [mes, alcance] });
   const [anio, numeroMes] = mes.split("-").map(Number);
   const nombreMes = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" }).format(new Date(anio, numeroMes - 1, 1));
 
@@ -128,7 +112,7 @@ function OperadorEstadisticasPage({ request = fetchConToken }) {
           {[["todos", "Toda la operación"], ["mios", "Creados por mí"]].map(([valor, texto]) => (
             <button key={valor} type="button" aria-pressed={alcance === valor}
               className={`op-viajes-tab ${alcance === valor ? "op-viajes-tab--active" : ""}`}
-              onClick={() => { if (alcance !== valor) { setAlcance(valor); setCargando(true); setError(""); setPaginaViajes(1); setPaginaReportes(1); } }}>{texto}</button>
+              onClick={() => { if (alcance !== valor) { setAlcance(valor); setCargando(true); setError(""); } }}>{texto}</button>
           ))}
         </div>
         <div className="op-stats-periodo__selector">
@@ -219,7 +203,7 @@ function OperadorEstadisticasPage({ request = fetchConToken }) {
             <p className="op-stats-empty">No hay viajes registrados.</p>
           ) : (
             <ol className="op-stats-history">
-              {viajesVisibles.map((viaje) => (
+              {tablaViajes.filas.map((viaje) => (
                 <li key={viaje.id_viaje} className="op-stats-history__item">
                   <div className="op-stats-history__icon"><FaTruckLoading /></div>
                   <div className="op-stats-history__content">
@@ -232,7 +216,7 @@ function OperadorEstadisticasPage({ request = fetchConToken }) {
               ))}
             </ol>
           )}
-          <Paginacion pagina={paginaViajes} total={ultimosViajes.length} onChange={setPaginaViajes} nombre="viajes" />
+          <PaginacionTabla tabla={tablaViajes} nombre="viajes" />
         </article>
 
         <article className="op-stats-section">
@@ -244,7 +228,7 @@ function OperadorEstadisticasPage({ request = fetchConToken }) {
             <p className="op-stats-empty">No hay reportes registrados.</p>
           ) : (
             <ol className="op-stats-history">
-              {reportesVisibles.map((reporte) => (
+              {tablaReportes.filas.map((reporte) => (
                 <li key={reporte.id_reporte} className="op-stats-history__item">
                   <div className="op-stats-history__icon"><FaExclamationTriangle /></div>
                   <div className="op-stats-history__content">
@@ -257,7 +241,7 @@ function OperadorEstadisticasPage({ request = fetchConToken }) {
               ))}
             </ol>
           )}
-          <Paginacion pagina={paginaReportes} total={ultimosReportes.length} onChange={setPaginaReportes} nombre="reportes" />
+          <PaginacionTabla tabla={tablaReportes} nombre="reportes" />
         </article>
       </div>
       </>}

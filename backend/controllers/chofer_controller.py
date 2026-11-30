@@ -3,7 +3,7 @@ from services.viaje_asignaciones_service import obtener_asignaciones
 from services.horas_viaje_service import horas_chofer, limites_mes, tipos_control
 from services.notificacion_service import NotificacionService
 from services.viaje_notificacion_service import notificar_aceptacion_operador
-from services.viaje_cambios_service import registrar, snapshot
+from services.viaje_cambios_service import registrar, snapshot, fechas_asignacion
 
 from flask import g, jsonify, request
 from src.Camion import Camion
@@ -138,6 +138,16 @@ class ChoferController:
         from controllers.reporte_controller import ReporteController
         chofer = g.chofer_actual
         try:
+            if "pagina" in request.args:
+                from services.reportes_chofer_listado import paginar_reportes_chofer
+                try:
+                    reportes, paginacion = paginar_reportes_chofer(chofer.id_usuario, request.args)
+                except ValueError as error:
+                    return jsonify({"mensaje": str(error)}), 400
+                return jsonify({
+                    "reportes": [ReporteController.preparar_respuesta_reporte(reporte) for reporte in reportes],
+                    "paginacion": paginacion,
+                }), 200
             reportes = chofer.obtener_mis_reportes(ReporteModel.query)
             return jsonify([
                 ReporteController.preparar_respuesta_reporte(reporte)
@@ -155,6 +165,7 @@ class ChoferController:
 
         try:
             viajes = chofer.obtener_mis_viajes(ViajeModel.query)
+            asignaciones = fechas_asignacion(viajes, chofer.id_usuario)
             ids_camiones = {viaje.Camion_id_camion for viaje in viajes}
             camiones = {
                 camion.id_camion: camion.to_dict()
@@ -166,6 +177,8 @@ class ChoferController:
             respuesta = []
             for viaje in viajes:
                 datos_viaje = viaje.to_dict()
+                fecha_asignacion = asignaciones.get(viaje.id_viaje)
+                datos_viaje["fecha_asignacion"] = iso_utc(fecha_asignacion) if fecha_asignacion else None
                 datos_viaje.update(obtener_asignaciones(viaje))
                 datos_viaje["camion"] = camiones.get(
                     viaje.Camion_id_camion

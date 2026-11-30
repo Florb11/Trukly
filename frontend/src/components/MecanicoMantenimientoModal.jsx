@@ -1,3 +1,5 @@
+import PaginacionTabla from "./PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import MetricCard from "./MetricCard";
 import MaintenanceCount from "./MaintenanceCount";
 import { useEffect, useRef } from "react";
@@ -44,6 +46,11 @@ function MecanicoMantenimientoModal({
       previousFocus?.focus();
     };
   }, [abierto, onCerrar]);
+  const camion = detalle?.camion;
+  const reportesPendientes = detalle?.reportes_pendientes || [];
+  const reparacionesRealizadas = detalle?.reparaciones_realizadas || [];
+  const pendientes = useTablaPaginada(reportesPendientes, { id: "id_reporte", fecha: "fecha_hora", porPagina: 10, filtros: [abierto, camion?.id_camion] });
+  const realizadas = useTablaPaginada(reparacionesRealizadas, { id: "id_reporte", fecha: "fecha_resolucion", porPagina: 10, filtros: [abierto, camion?.id_camion] });
   if (!abierto) return null;
 
   const formatearFecha = (fecha) => {
@@ -69,10 +76,6 @@ function MecanicoMantenimientoModal({
       onCerrar();
     }
   };
-
-  const camion = detalle?.camion;
-  const reportesPendientes = detalle?.reportes_pendientes || [];
-  const reparacionesRealizadas = detalle?.reparaciones_realizadas || [];
 
   return (
     <div
@@ -146,7 +149,7 @@ function MecanicoMantenimientoModal({
                       Este camión no tiene reparaciones pendientes.
                     </p>
                   ) : (
-                    reportesPendientes.map((reporte) => (
+                    pendientes.filas.map((reporte) => (
                       <article
                         className="mecanico-mantenimiento-modal__report"
                         key={reporte.id_reporte}
@@ -169,6 +172,7 @@ function MecanicoMantenimientoModal({
                     ))
                   )}
                 </div>
+                <PaginacionTabla tabla={pendientes} nombre="reportes pendientes" />
               </section>
 
               <section className="mecanico-mantenimiento-modal__section">
@@ -187,7 +191,7 @@ function MecanicoMantenimientoModal({
                       Todavía no hay reparaciones registradas.
                     </p>
                   ) : (
-                    reparacionesRealizadas.map((reporte) => (
+                    realizadas.filas.map((reporte) => (
                       <article
                         className="mecanico-mantenimiento-modal__report mecanico-mantenimiento-modal__report--resolved"
                         key={reporte.id_reporte}
@@ -219,6 +223,7 @@ function MecanicoMantenimientoModal({
                     ))
                   )}
                 </div>
+                <PaginacionTabla tabla={realizadas} nombre="reparaciones" />
               </section>
             </div>
           </>

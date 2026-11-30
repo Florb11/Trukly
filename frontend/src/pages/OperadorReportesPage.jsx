@@ -1,3 +1,5 @@
+import PaginacionTabla from "../components/PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import DashboardAction from "../components/DashboardAction";
 import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
@@ -17,10 +19,6 @@ function OperadorReportesPage() {
   const [reporteDetalle, setReporteDetalle] = useState(null);
   const [reporteGestionar, setReporteGestionar] = useState(null);
 
-  useEffect(() => {
-    cargarReportes();
-  }, []);
-
   const cargarReportes = async () => {
     try {
       setCargando(true);
@@ -37,6 +35,11 @@ function OperadorReportesPage() {
     }
   };
 
+  useEffect(() => {
+    const tarea = window.setTimeout(cargarReportes, 0);
+    return () => window.clearTimeout(tarea);
+  }, []);
+
   const reportesFiltrados = reportes.filter((r) => {
     const texto = busqueda.trim().toLowerCase();
     const coincideEstado = filtroEstado === "todos" || r.estado === filtroEstado;
@@ -48,6 +51,8 @@ function OperadorReportesPage() {
       r.Chofer_Usuario_idUsuario?.toString().includes(texto);
     return coincideTexto && coincideEstado;
   });
+
+  const tabla = useTablaPaginada(reportesFiltrados, { id: "id_reporte", filtros: [busqueda, filtroEstado], fecha: "fecha_hora" });
 
   return (
     <section className="op-reportes-page">
@@ -118,7 +123,7 @@ function OperadorReportesPage() {
                 </tr>
               </thead>
               <tbody>
-                {reportesFiltrados.map((reporte) => (
+                {tabla.filas.map((reporte) => (
                   <tr key={reporte.id_reporte}>
                     <td>{reporte.id_reporte}</td>
                     <td className="trukly-cell--date">{reporte.fecha_hora}</td>
@@ -151,6 +156,7 @@ function OperadorReportesPage() {
             </table>
           </div>
         )}
+        {!(cargando || error) && <PaginacionTabla tabla={tabla} nombre="reportes" />}
       </article>
 
       {reporteDetalle && (

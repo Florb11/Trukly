@@ -1,3 +1,5 @@
+import PaginacionTabla from "../components/PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import MetricCard from "../components/MetricCard";
 import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
@@ -66,6 +68,8 @@ function AdminMantenimientoPage() {
     (reporte) => reporte.estado !== "resuelto" && reporte.estado !== "cancelado"
   );
 
+  const tabla = useTablaPaginada(reportesActivos, { id: "id_reporte", filtros: [], fecha: "fecha_hora" });
+
   return (
     <section className="mantenimiento-page">
       <div className="mantenimiento-page__heading trukly-page-heading">
@@ -123,7 +127,7 @@ function AdminMantenimientoPage() {
                     </thead>
 
                     <tbody>
-                      {reportesActivos.map((reporte) => (
+                      {tabla.filas.map((reporte) => (
                         <tr key={reporte.id_reporte}>
                           <td>#{reporte.id_reporte}</td>
                           <td className="trukly-cell--date">{reporte.fecha_hora}</td>
@@ -153,7 +157,7 @@ function AdminMantenimientoPage() {
                 </div>
 
                 <div className="mantenimiento-cards-mobile">
-                  {reportesActivos.map((reporte) => (
+                  {tabla.filas.map((reporte) => (
                     <article
                       key={reporte.id_reporte}
                       className="mantenimiento-card-mobile"
@@ -194,6 +198,7 @@ function AdminMantenimientoPage() {
                 </div>
               </>
             )}
+            <PaginacionTabla tabla={tabla} nombre="reportes activos" />
           </article>
         </>
       )}

@@ -1,3 +1,5 @@
+import PaginacionTabla from "../components/PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import { hoyOperativo } from "../utils/fechaOperativa";
 import DashboardAction from "../components/DashboardAction";
 import AnalyticsLoading from "../components/analytics/AnalyticsLoading";
@@ -21,25 +23,6 @@ const cambiarMes = (mes, desplazamiento) => {
   return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}`;
 };
 
-const TAMANIO_PAGINA = 10;
-
-function Paginacion({ pagina, total, onChange, nombre }) {
-  const totalPaginas = Math.ceil(total / TAMANIO_PAGINA);
-  if (totalPaginas <= 1) return null;
-
-  return (
-    <nav className="estadisticas-pagination" aria-label={`Páginas de ${nombre}`}>
-      <button type="button" onClick={() => onChange(pagina - 1)} disabled={pagina === 1} aria-label="Página anterior">
-        <FaChevronLeft />
-      </button>
-      <span>Página {pagina} de {totalPaginas}</span>
-      <button type="button" onClick={() => onChange(pagina + 1)} disabled={pagina === totalPaginas} aria-label="Página siguiente">
-        <FaChevronRight />
-      </button>
-    </nav>
-  );
-}
-
 function AdminEstadisticasPage({ request = fetchConToken }) {
   const [vista, setVista] = useState("resumen");
   const [mes, setMes] = useState(mesActual);
@@ -47,8 +30,6 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [exportando, setExportando] = useState(false);
-  const [paginaViajes, setPaginaViajes] = useState(1);
-  const [paginaReportes, setPaginaReportes] = useState(1);
 
   useEffect(() => {
     const controlador = new AbortController();
@@ -75,8 +56,6 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
     setMes(nuevoMes);
     setCargando(true);
     setError("");
-    setPaginaViajes(1);
-    setPaginaReportes(1);
   };
 
   const descargarPdf = async () => {
@@ -113,8 +92,8 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
   const camionesMasReportes = estadisticas?.camiones_mas_reportes || [];
   const ultimosViajes = estadisticas?.ultimos_viajes || [];
   const ultimosReportes = estadisticas?.ultimos_reportes || [];
-  const viajesVisibles = ultimosViajes.slice((paginaViajes - 1) * TAMANIO_PAGINA, paginaViajes * TAMANIO_PAGINA);
-  const reportesVisibles = ultimosReportes.slice((paginaReportes - 1) * TAMANIO_PAGINA, paginaReportes * TAMANIO_PAGINA);
+  const tablaViajes = useTablaPaginada(ultimosViajes, { id: "id_viaje", filtros: [mes] });
+  const tablaReportes = useTablaPaginada(ultimosReportes, { id: "id_reporte", fecha: "fecha_hora", filtros: [mes] });
   const [anio, numeroMes] = mes.split("-").map(Number);
   const nombreMes = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" }).format(new Date(anio, numeroMes - 1, 1));
 
@@ -459,7 +438,7 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
             </p>
           ) : (
             <ol className="estadisticas-history-list">
-              {viajesVisibles.map((viaje) => (
+              {tablaViajes.filas.map((viaje) => (
                 <li
                   key={viaje.id_viaje}
                   className="estadisticas-history-item"
@@ -489,7 +468,7 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
               ))}
             </ol>
           )}
-          <Paginacion pagina={paginaViajes} total={ultimosViajes.length} onChange={setPaginaViajes} nombre="viajes" />
+          <PaginacionTabla tabla={tablaViajes} nombre="viajes" />
         </article>
 
         <article className="estadisticas-card">
@@ -508,7 +487,7 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
             </p>
           ) : (
             <ol className="estadisticas-history-list">
-              {reportesVisibles.map((reporte) => (
+              {tablaReportes.filas.map((reporte) => (
                 <li
                   key={reporte.id_reporte}
                   className="estadisticas-history-item"
@@ -533,7 +512,7 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
               ))}
             </ol>
           )}
-          <Paginacion pagina={paginaReportes} total={ultimosReportes.length} onChange={setPaginaReportes} nombre="reportes" />
+          <PaginacionTabla tabla={tablaReportes} nombre="reportes" />
         </article>
       </div>
       </section>}

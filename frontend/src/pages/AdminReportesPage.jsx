@@ -1,3 +1,5 @@
+import PaginacionTabla from "../components/PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import DashboardAction from "../components/DashboardAction";
 import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
@@ -204,6 +206,8 @@ function AdminReportesPage() {
         return coincideBusqueda && coincideEstado;
     });
 
+    const tabla = useTablaPaginada(reportesFiltrados, { id: "id_reporte", filtros: [busqueda, filtroEstado], fecha: "fecha_hora" });
+
     return (
         <section className="reportes-page">
             <div className="reportes-page__heading trukly-page-heading">
@@ -283,7 +287,7 @@ function AdminReportesPage() {
                                 </thead>
 
                                 <tbody>
-                                    {reportesFiltrados.map((reporte) => (
+                                    {tabla.filas.map((reporte) => (
                                         <tr key={reporte.id_reporte}>
                                             <td>#{reporte.id_reporte}</td>
                                             <td className="trukly-cell--date">{reporte.fecha_hora}</td>
@@ -324,7 +328,7 @@ function AdminReportesPage() {
                         </div>
 
                         <div className="reportes-cards-mobile">
-                            {reportesFiltrados.map((reporte) => (
+                            {tabla.filas.map((reporte) => (
                                 <div key={reporte.id_reporte} className="reporte-card-mobile">
                                     <div className="reporte-card-mobile__header">
                                         <div>
@@ -383,6 +387,7 @@ function AdminReportesPage() {
                         </div>
                     </>
                 )}
+                {!(cargandoReportes || errorReportes) && <PaginacionTabla tabla={tabla} nombre="reportes" />}
             </article>
 
             {reporteDetalle && (

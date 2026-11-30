@@ -15,6 +15,7 @@ import { useAuth } from "../context/AuthContext";
 import DashboardBarChart from "../components/dashboard/DashboardBarChart";
 import "./DashboardTruckerPage.css";
 import { fetchConToken } from "../utils/fetchConToken";
+import { viajesMasRecientes } from "../utils/ordenChofer";
 import { buildWeeklyActivityFromItems } from "../utils/activityChart";
 
 function DashboardTruckerPage({ title = "Panel del chofer", request = fetchConToken }) {
@@ -60,7 +61,6 @@ function DashboardTruckerPage({ title = "Panel del chofer", request = fetchConTo
     (v) => v.estado?.toLowerCase() === "cancelado",
   ).length;
 
-
   const getChoferStats = () => [
     {
       label: "Viajes totales",
@@ -104,9 +104,7 @@ function DashboardTruckerPage({ title = "Panel del chofer", request = fetchConTo
     (viaje) => viaje.fecha_salida,
   );
 
-  const ultimosViajes = [...viajes]
-    .sort((a, b) => new Date(b.fecha_salida) - new Date(a.fecha_salida))
-    .slice(0, 5);
+  const ultimosViajes = viajesMasRecientes(viajes).slice(0, 5);
 
   return (
     <section className="admin-dashboard admin-dashboard--chofer analytics-page">

@@ -1,3 +1,5 @@
+import PaginacionTabla from "../components/PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import DashboardAction from "../components/DashboardAction";
 import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
@@ -251,6 +253,7 @@ function AdminUsuariosPage() {
             }
 
             setUsuarios((prev) => [...prev, data.usuario]);
+            tabla.irAPagina(1);
             setMensajeUsuarios(data.mensaje || "Usuario registrado correctamente");
             cerrarNuevoUsuario();
         } catch (error) {
@@ -371,6 +374,8 @@ function AdminUsuariosPage() {
         return coincideBusqueda && coincideRol && coincideEstado;
     });
 
+    const tabla = useTablaPaginada(usuariosFiltrados, { id: "id_usuario", filtros: [busqueda, filtroRol, filtroEstado] });
+
     return (
         <section className="usuarios-page">
             <div className="usuarios-page__heading trukly-page-heading">
@@ -483,7 +488,7 @@ function AdminUsuariosPage() {
                                 </thead>
 
                                 <tbody>
-                                    {usuariosFiltrados.map((usuario) => (
+                                    {tabla.filas.map((usuario) => (
                                         <tr key={usuario.id_usuario}>
                                             <td>#{usuario.id_usuario}</td>
                                             <td>{usuario.username}</td>
@@ -505,7 +510,7 @@ function AdminUsuariosPage() {
                         </div>
 
                         <div className="usuarios-cards-mobile">
-                            {usuariosFiltrados.map((usuario) => (
+                            {tabla.filas.map((usuario) => (
                                 <div key={usuario.id_usuario} className="usuario-card-mobile">
                                     <div className="usuario-card-mobile__header">
                                         <div>
@@ -545,6 +550,7 @@ function AdminUsuariosPage() {
                         </div>
                     </>
                 )}
+                {!(cargandoUsuarios || errorUsuarios) && <PaginacionTabla tabla={tabla} nombre="usuarios" />}
             </article>
 
             {mostrarModalNuevo && (

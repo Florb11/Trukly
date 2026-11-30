@@ -1,3 +1,4 @@
+import PaginacionTabla from "../components/PaginacionTabla";
 import DashboardAction from "../components/DashboardAction";
 import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
@@ -10,34 +11,49 @@ import "./ChoferReportesPage.css";
 import { fetchConToken } from "../utils/fetchConToken";
 
 function ChoferReportesPage() {
-  // 2. Inicializamos con un array vacío [] para evitar que el .filter() rompa la pantalla
   const [reportes, setReportes] = useState([]);
   const [reporteDetalle, setReporteDetalle] = useState(null);
   const [mostrarModalNuevo, setMostrarModalNuevo] = useState(false);
   const [mensajeReportes, setMensajeReportes] = useState("");
   const [busqueda, setBusqueda] = useState("");
   const [filtroEstado, setFiltroEstado] = useState("todos");
-
-  const cargarReportes = async () => {
-    try {
-      const resultado = await fetchConToken(
-        `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/choferes/mis-reportes`,
-        { method: "GET" },
-      );
-      if (!resultado) return;
-      const { respuesta, data } = resultado;
-      if (!respuesta.ok)
-        throw new Error(data.mensaje || "Error al obtener los reportes");
-      setReportes(Array.isArray(data) ? data : []);
-    } catch (error) {
-      console.error("Error cargando reportes:", error);
-    }
-  };
+  const [desde, setDesde] = useState("");
+  const [hasta, setHasta] = useState("");
+  const [pagina, setPagina] = useState(1);
+  const [paginacion, setPaginacion] = useState({ pagina: 1, por_pagina: 20, total: 0, total_paginas: 1 });
+  const [cargando, setCargando] = useState(true);
+  const [errorCarga, setErrorCarga] = useState("");
+  const [recarga, setRecarga] = useState(0);
 
   useEffect(() => {
-    const tarea = window.setTimeout(cargarReportes, 0);
-    return () => window.clearTimeout(tarea);
-  }, []);
+    const controlador = new AbortController();
+    const tarea = window.setTimeout(async () => {
+      setErrorCarga("");
+      try {
+        const parametros = new URLSearchParams({ pagina: String(pagina), buscar: busqueda, estado: filtroEstado, desde, hasta });
+        const resultado = await fetchConToken(
+          `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/choferes/mis-reportes?${parametros}`,
+          { method: "GET", signal: controlador.signal },
+        );
+        if (!resultado || controlador.signal.aborted) return;
+        const { respuesta, data } = resultado;
+        if (!respuesta.ok) throw new Error(data.mensaje || "No pudimos cargar tus reportes.");
+        if (!Array.isArray(data.reportes) || !data.paginacion) throw new Error("No pudimos cargar el listado paginado. Volvé a intentarlo.");
+        setReportes(data.reportes);
+        setPaginacion(data.paginacion);
+      } catch (error) {
+        if (!controlador.signal.aborted) { setErrorCarga(error.message); setReportes([]); }
+      } finally {
+        if (!controlador.signal.aborted) setCargando(false);
+      }
+    }, 250);
+    return () => { window.clearTimeout(tarea); controlador.abort(); };
+  }, [pagina, busqueda, filtroEstado, desde, hasta, recarga]);
+
+  const cambiarFiltro = (actualizar, valor) => { setCargando(true); setPagina(1); actualizar(valor); };
+  const actualizarReportes = () => { setCargando(true); setRecarga((valor) => valor + 1); };
+  const cambiarPagina = (valor) => { setCargando(true); setPagina(valor); };
+  const hayFiltros = Boolean(busqueda.trim() || filtroEstado !== "todos" || desde || hasta);
 
   const abrirDetalle = (reporte) => {
     setReporteDetalle(reporte);
@@ -60,22 +76,9 @@ function ChoferReportesPage() {
   const confirmarNuevoReporte = () => {
     setMensajeReportes("Reporte creado correctamente.");
     cerrarNuevoReporte();
-    cargarReportes();
+    setPagina(1);
+    actualizarReportes();
   };
-
-  const reportesFiltrados = reportes.filter((r) => {
-    const texto = busqueda.toLowerCase();
-    const coincideTexto =
-      r.id_reporte?.toString().includes(texto) ||
-      r.descripcion?.toLowerCase().includes(texto) ||
-      r.estado?.toLowerCase().includes(texto) ||
-      r.Camion_id_camion?.toString().includes(texto);
-
-    const coincideEstado =
-      filtroEstado === "todos" || estadoReporte(r.estado).valor === filtroEstado;
-
-    return coincideTexto && coincideEstado;
-  });
 
   const getEstadoLabel = (estado) => estadoReporte(estado).label;
 
@@ -126,7 +129,8 @@ function ChoferReportesPage() {
               type="text"
               id="busqueda"
               value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
+              maxLength={120}
+              onChange={(e) => cambiarFiltro(setBusqueda, e.target.value)}
               placeholder="Buscar por ID, descripción, camión..."
             />
           </div>
@@ -136,7 +140,7 @@ function ChoferReportesPage() {
             <select
               id="filtroEstado"
               value={filtroEstado}
-              onChange={(e) => setFiltroEstado(e.target.value)}
+              onChange={(e) => cambiarFiltro(setFiltroEstado, e.target.value)}
             >
               <option value="todos">Todos</option>
               <option value="pendiente">Pendiente</option>
@@ -144,6 +148,14 @@ function ChoferReportesPage() {
               <option value="resuelto">Resuelto</option>
               <option value="cancelado">Cancelado</option>
             </select>
+          </div>
+          <div className="reportes-filtro-busqueda">
+            <label htmlFor="reportes-desde">Desde</label>
+            <input id="reportes-desde" type="date" value={desde} onChange={(e) => cambiarFiltro(setDesde, e.target.value)} />
+          </div>
+          <div className="reportes-filtro-busqueda">
+            <label htmlFor="reportes-hasta">Hasta</label>
+            <input id="reportes-hasta" type="date" value={hasta} onChange={(e) => cambiarFiltro(setHasta, e.target.value)} />
           </div>
         </div>
 
@@ -153,11 +165,13 @@ function ChoferReportesPage() {
           </FormMessage>
         )}
 
-        {reportes.length === 0 ? (
+        {errorCarga && <FormMessage variant="error">{errorCarga}<DashboardAction action="retry" variant="secondary" compact onClick={actualizarReportes}>Volver a intentar</DashboardAction></FormMessage>}
+
+        {cargando ? <p className="reportes-carga" role="status">Cargando reportes…</p> : errorCarga ? null : reportes.length === 0 && !hayFiltros ? (
           <FormMessage variant="info" title="Sin reportes" announce={false}>
             No tenés reportes registrados.
           </FormMessage>
-        ) : reportesFiltrados.length === 0 ? (
+        ) : reportes.length === 0 ? (
           <FormMessage variant="info" title="Sin coincidencias" announce={false}>
             No se encontraron reportes con esos filtros.
           </FormMessage>
@@ -177,7 +191,7 @@ function ChoferReportesPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {reportesFiltrados.map((reporte) => (
+                  {reportes.map((reporte) => (
                     <tr key={reporte.id_reporte}>
                       <td>{reporte.id_reporte}</td>
                       <td className="trukly-cell--date">{reporte.fecha_hora}</td>
@@ -201,7 +215,7 @@ function ChoferReportesPage() {
             </div>
 
             <div className="reportes-cards-mobile">
-              {reportesFiltrados.map((reporte) => (
+              {reportes.map((reporte) => (
                 <div key={reporte.id_reporte} className="reporte-card-mobile">
                   <div className="reporte-card-mobile__header">
                     <div>
@@ -240,6 +254,11 @@ function ChoferReportesPage() {
             </div>
           </>
         )}
+        {!errorCarga && <PaginacionTabla nombre="reportes" cargando={cargando} tabla={{
+          pagina: paginacion.pagina, total: paginacion.total, totalPaginas: paginacion.total_paginas,
+          desde: paginacion.total ? (paginacion.pagina - 1) * paginacion.por_pagina + 1 : 0,
+          hasta: Math.min(paginacion.pagina * paginacion.por_pagina, paginacion.total), irAPagina: cambiarPagina,
+        }} />}
       </article>
 
       {mostrarModalNuevo && (

@@ -21,3 +21,19 @@ def registrar(viaje, id_usuario, accion, antes=None, detalle=None):
     nombre = f"{usuario.nombre} {usuario.apellido}".strip() if usuario else "Usuario"
     db.session.add(ViajeCambioModel(id_viaje=viaje.id_viaje, id_usuario=id_usuario,
         actor_nombre=nombre, accion=accion, datos={"cambios": cambios, **(detalle or {})}))
+
+
+def fechas_asignacion(viajes, id_chofer):
+    """Última creación/reasignación a este chofer, sin confundirla con la salida."""
+    ids = [viaje.id_viaje for viaje in viajes]
+    if not ids:
+        return {}
+    cambios = ViajeCambioModel.query.filter(
+        ViajeCambioModel.id_viaje.in_(ids)
+    ).order_by(ViajeCambioModel.fecha_hora.desc(), ViajeCambioModel.id_cambio.desc()).all()
+    fechas = {}
+    for cambio in cambios:
+        asignacion = (cambio.datos or {}).get("cambios", {}).get("Chofer_Usuario_idUsuario", {})
+        if str(asignacion.get("despues")) == str(id_chofer) and cambio.id_viaje not in fechas:
+            fechas[cambio.id_viaje] = cambio.fecha_hora
+    return fechas

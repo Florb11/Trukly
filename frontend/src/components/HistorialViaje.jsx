@@ -1,3 +1,5 @@
+import PaginacionTabla from "./PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import { formatearHorario } from "../utils/fechaOperativa";
 import DashboardAction from "./DashboardAction";
 import FormMessage from "./FormMessage";
@@ -29,16 +31,18 @@ export default function HistorialViaje({ idViaje }) {
     }).catch(() => { if (!controller.signal.aborted) setError("No se pudo cargar el historial."); });
     return () => controller.abort();
   }, [idViaje, intento]);
+  const tabla = useTablaPaginada(cambios || [], { id: "id_cambio", fecha: "fecha_hora", filtros: [idViaje] });
   return <section className="historial-viaje">
     <h3>Historial de cambios</h3>
     {error ? <FormMessage variant="error">{error} <DashboardAction action="retry" variant="secondary" type="button" onClick={() => { setError(""); setIntento((n) => n + 1); }}>Reintentar</DashboardAction></FormMessage>
       : cambios === null ? <p>Cargando historial...</p>
       : !cambios.length ? <p>No hay cambios registrados. Los cambios anteriores a esta función no están disponibles.</p>
-      : <ol>{cambios.map((c) => <li key={c.id_cambio}>
+      : <ol>{tabla.filas.map((c) => <li key={c.id_cambio}>
           <strong>{c.actor_nombre}</strong><span>{acciones[c.accion] || c.accion}</span>
           <time dateTime={c.fecha_hora} title="Hora de Argentina (UTC−3)">{formatearHorario(c.fecha_hora, true)}</time>
           {c.datos.motivo && <p>Motivo: {c.datos.motivo}</p>}
           {c.accion === "viaje_editado" && <p>Campos actualizados: {Object.keys(c.datos.cambios).map((campo) => campos[campo]).filter(Boolean).join(", ") || "Sin modificaciones"}.</p>}
         </li>)}</ol>}
+    {!error && cambios !== null && <PaginacionTabla tabla={tabla} nombre="cambios" />}
   </section>;
 }

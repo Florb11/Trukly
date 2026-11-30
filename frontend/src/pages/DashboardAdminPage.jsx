@@ -1,3 +1,5 @@
+import PaginacionTabla from "../components/PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import DashboardAction from "../components/DashboardAction";
 import AnalyticsLoading from "../components/analytics/AnalyticsLoading";
 import BentoPanel from "../components/analytics/BentoPanel";
@@ -179,6 +181,8 @@ function DashboardAdminPage({ title = "Panel de administrador", request = fetchC
 
   const estadoGeneral = getEstadoGeneral();
 
+  const tabla = useTablaPaginada(usuariosPendientes, { id: "id_usuario", filtros: [] });
+
   return (
     <section className="admin-dashboard analytics-page">
       <div className="admin-dashboard__heading trukly-page-heading">
@@ -250,7 +254,7 @@ function DashboardAdminPage({ title = "Panel de administrador", request = fetchC
                   </thead>
 
                   <tbody>
-                    {usuariosPendientes.map((usuario) => (
+                    {tabla.filas.map((usuario) => (
                       <tr key={usuario.id_usuario}>
                         <td>{usuario.username}</td>
                         <td>{usuario.nombre}</td>
@@ -274,6 +278,7 @@ function DashboardAdminPage({ title = "Panel de administrador", request = fetchC
                 </table>
               </div>
             )}
+            {!(cargandoResumen || errorResumen) && <PaginacionTabla tabla={tabla} nombre="usuarios pendientes" />}
           </article>
         </>
       )}

@@ -1,3 +1,5 @@
+import PaginacionTabla from "../components/PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import DashboardAction from "../components/DashboardAction";
 import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
@@ -156,6 +158,8 @@ function MecanicoReportesPage() {
     }
   };
 
+  const tabla = useTablaPaginada(reportesFiltrados, { id: "id_reporte", filtros: [textoBusqueda, filtroEstado, filtroCamion], fecha: "fecha_hora" });
+
   if (cargando) {
     return (
       <section className="mecanico-reportes-page">
@@ -252,7 +256,7 @@ function MecanicoReportesPage() {
               </thead>
 
               <tbody>
-                {reportesFiltrados.map((reporte) => (
+                {tabla.filas.map((reporte) => (
                   <tr key={reporte.id_reporte}>
                     <td>#{reporte.id_reporte}</td>
                     <td className="trukly-cell--date">{reporte.fecha_hora}</td>
@@ -293,6 +297,8 @@ function MecanicoReportesPage() {
           </>
         )}
       </div>
+
+        {!(cargando || error) && <PaginacionTabla tabla={tabla} nombre="reportes" />}
 
       <MecanicoResolverModal
         reporte={reporteSeleccionado}
