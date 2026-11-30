@@ -312,12 +312,12 @@ function AdminReportesPage() {
                                                         Ver detalle
                                                     </DashboardAction>
 
-                                                    <DashboardAction action="status" variant="primary" compact
+                                                    <DashboardAction action="manage" variant="primary" compact
                                                         type="button"
                                                         className="btn-reporte btn-reporte--estado" disabled={["cancelado", "resuelto"].includes(reporte.estado)}
                                                         onClick={() => abrirCambiarEstadoReporte(reporte)}
                                                     >
-                                                        Cambiar estado
+                                                        Gestionar
                                                     </DashboardAction>
                                                 </div>
                                             </td>
@@ -374,12 +374,12 @@ function AdminReportesPage() {
                                             Ver detalle
                                         </DashboardAction>
 
-                                        <DashboardAction action="status" variant="primary" compact
+                                        <DashboardAction action="manage" variant="primary" compact
                                             type="button"
                                             className="btn-reporte btn-reporte--estado" disabled={["cancelado", "resuelto"].includes(reporte.estado)}
                                             onClick={() => abrirCambiarEstadoReporte(reporte)}
                                         >
-                                            Cambiar estado
+                                            Gestionar
                                         </DashboardAction>
                                     </div>
                                 </div>
