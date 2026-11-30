@@ -1,3 +1,5 @@
+import PaginacionTabla from "../components/PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import DashboardAction from "../components/DashboardAction";
 import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
@@ -146,6 +148,7 @@ function AdminCamionesPage() {
             }
 
             setCamiones((prev) => [...prev, data.camion]);
+            tabla.irAPagina(1);
             cerrarNuevoCamion();
         } catch (error) {
             setErrorNuevo(error.message);
@@ -324,6 +327,8 @@ function AdminCamionesPage() {
         </div>
     );
 
+    const tabla = useTablaPaginada(camionesFiltrados, { id: "id_camion", filtros: [busqueda, filtroEstado] });
+
     return (
         <section className="camiones-page">
             <div className="camiones-page__heading trukly-page-heading">
@@ -413,7 +418,7 @@ function AdminCamionesPage() {
                                 </thead>
 
                                 <tbody>
-                                    {camionesFiltrados.map((camion) => (
+                                    {tabla.filas.map((camion) => (
                                         <tr key={camion.id_camion}>
                                             <td>#{camion.id_camion}</td>
                                             <td>{camion.matricula}</td>
@@ -432,7 +437,7 @@ function AdminCamionesPage() {
                         </div>
 
                         <div className="camiones-cards-mobile">
-                            {camionesFiltrados.map((camion) => (
+                            {tabla.filas.map((camion) => (
                                 <div key={camion.id_camion} className="camion-card-mobile">
                                     <div className="camion-card-mobile__header">
                                         <div>
@@ -468,6 +473,7 @@ function AdminCamionesPage() {
                         </div>
                     </>
                 )}
+                {!(cargandoCamiones || errorCamiones) && <PaginacionTabla tabla={tabla} nombre="camiones" />}
             </article>
 
             {camionDetalle && (

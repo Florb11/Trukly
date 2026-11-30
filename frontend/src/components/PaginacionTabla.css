@@ -1,0 +1,29 @@
+.trukly-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 20px;
+  border-top: 1px solid #dce7f2;
+  color: #466480;
+  font-size: 13px;
+}
+.trukly-pagination nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.trukly-pagination button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 36px; padding: 7px 12px; border: 1px solid #cbddec;
+  border-radius: 12px; background: #f5faff; color: #066e9f;
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.trukly-pagination button:hover:not(:disabled) { background: #e0f2ff; border-color: #219ed3; }
+.trukly-pagination button:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+.trukly-pagination button:disabled { opacity: .45; cursor: default; }
+[data-theme="dark"] .trukly-pagination { border-color: #334155; color: #b7cce0; }
+[data-theme="dark"] .trukly-pagination button { background: #162b3b; border-color: #36566d; color: #a1dcff; }
+[data-theme="dark"] .trukly-pagination button:hover:not(:disabled) { background: #1b3d53; border-color: #38bdf8; }
+@media (max-width: 600px) {
+  .trukly-pagination { flex-direction: column; align-items: stretch; padding: 14px; }
+  .trukly-pagination nav { justify-content: space-between; gap: 8px; }
+  .trukly-pagination button { min-height: 40px; padding-inline: 9px; }
+}

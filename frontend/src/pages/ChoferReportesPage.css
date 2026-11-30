@@ -106,7 +106,7 @@
 
 .reportes-filtros {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
   gap: 16px;
   padding: 20px 24px 22px;
   background: #fafafa;
@@ -451,4 +451,6 @@
 
 /* Empty results use the shared, theme-aware information message. */
 .reportes-card > .form-message {margin:16px 24px}
+.reportes-carga { padding: 24px; margin: 0; }
+@media (max-width: 1100px) and (min-width: 769px) { .reportes-filtros { grid-template-columns: 1fr 1fr; } }
 @media(max-width:600px){.reportes-card > .form-message {margin:14px 16px}}

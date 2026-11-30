@@ -1,3 +1,5 @@
+import PaginacionTabla from "../components/PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
 import { useState, useMemo, useEffect } from "react";
@@ -47,6 +49,8 @@ function OperadorChoferesPage() {
       return coincideTexto && coincideEstado;
     });
   }, [choferes, busqueda, filtroEstado]);
+
+  const tabla = useTablaPaginada(choferesFiltrados, { id: "id_usuario", filtros: [busqueda, filtroEstado] });
 
   return (
     <section className="op-choferes-page">
@@ -106,7 +110,7 @@ function OperadorChoferesPage() {
                 </tr>
               </thead>
               <tbody>
-                {choferesFiltrados.map((chofer) => (
+                {tabla.filas.map((chofer) => (
                   <tr key={chofer.id_usuario}>
                     <td className="operator-table__id trukly-cell--id">{chofer.id_usuario}</td>
                     <td>{chofer.nombre}</td>
@@ -123,6 +127,7 @@ function OperadorChoferesPage() {
             </table>
           </div>
         )}
+        {!(cargando || errorCarga) && <PaginacionTabla tabla={tabla} nombre="choferes" />}
       </article>
     </section>
   );

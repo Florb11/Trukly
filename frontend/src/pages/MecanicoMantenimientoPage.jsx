@@ -1,3 +1,5 @@
+import PaginacionTabla from "../components/PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import MaintenanceCount from "../components/MaintenanceCount";
 import DashboardAction from "../components/DashboardAction";
 import StatusBadge from "../components/StatusBadge";
@@ -52,7 +54,8 @@ function MecanicoMantenimientoPage() {
   };
 
   useEffect(() => {
-    cargarCamiones();
+    const tarea = window.setTimeout(cargarCamiones, 0);
+    return () => window.clearTimeout(tarea);
   }, []);
 
   const normalizarTexto = (texto) => {
@@ -110,6 +113,8 @@ function MecanicoMantenimientoPage() {
     setDetalleMantenimiento(null);
     setErrorDetalle("");
   };
+
+  const tabla = useTablaPaginada(camionesFiltrados, { id: "camion.id_camion", filtros: [busqueda] });
 
   if (cargando) {
     return (
@@ -184,7 +189,7 @@ function MecanicoMantenimientoPage() {
                 </td>
               </tr>
             ) : (
-              camionesFiltrados.map((item) => {
+              tabla.filas.map((item) => {
                 const camion = item.camion;
 
                 return (
@@ -241,6 +246,8 @@ function MecanicoMantenimientoPage() {
           </tbody>
         </table>
       </div>
+
+        {!(cargando || error) && <PaginacionTabla tabla={tabla} nombre="camiones" />}
 
       <MecanicoMantenimientoModal
         abierto={modalAbierto}

@@ -1,3 +1,5 @@
+import PaginacionTabla from "./PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import HorasRegistrosAvisos from "./HorasRegistrosAvisos";
 import { formatearHorario } from "../utils/fechaOperativa";
 import FormMessage from "./FormMessage";
@@ -7,6 +9,7 @@ import "./HorasViajeResumen.css";
 const fecha = (valor) => formatearHorario(valor, true);
 
 export default function HorasViajeResumen({ horas, compacto = false, destacado = false }) {
+  const tabla = useTablaPaginada(horas?.historial || [], { id: "id_viaje", filtros: [horas?.mes] });
   if (!horas) return <article className="horas-resumen"><h2>Horas en viaje</h2><p>La información de horas todavía no está disponible.</p></article>;
   return <article className={`horas-resumen${destacado ? " horas-resumen--bento" : ""}`}>
     <header className="horas-resumen__heading"><div><h2>Horas en viaje</h2><p>Período: {horas.mes}</p></div><FaClock aria-hidden="true" /></header>
@@ -27,12 +30,13 @@ export default function HorasViajeResumen({ horas, compacto = false, destacado =
     <HorasRegistrosAvisos horas={horas} />
     {horas.segundos_superpuestos > 0 && <FormMessage variant="warning" announce={false}>Hay horarios superpuestos: ese tiempo se contó una sola vez.</FormMessage>}
     {!compacto && <details className="horas-resumen__detalle"><summary>Ver viajes y controles del mes <FaChevronDown aria-hidden="true" /></summary>
-      <div className="horas-resumen__historial">{(horas.historial || []).map((viaje) =>
+      <div className="horas-resumen__historial">{tabla.filas.map((viaje) =>
         <section key={viaje.id_viaje} className="horas-resumen__viaje">
           <h3>Viaje #{viaje.id_viaje}</h3><p className="horas-resumen__ruta">{viaje.origen} → {viaje.destino}</p>
           <dl className="horas-resumen__controles"><div><dt>Inicio</dt><dd>{fecha(viaje.inicio)}</dd></div><div><dt>Regreso</dt><dd>{fecha(viaje.regreso)}</dd></div></dl>
           <p className="horas-resumen__duracion">{viaje.estado === "confirmado" ? `${viaje.duracion_mes} en este mes · ${viaje.duracion} en total` : viaje.estado === "en_curso" ? `En curso: ${viaje.transcurrido} al consultar` : viaje.estado === "aceptado" ? "Aceptado · Pendiente de QR de salida; todavía no suma horas" : viaje.estado === "sin_registro" ? "Sin controles QR registrados · Sin horas confirmadas" : "Registro incompleto o inconsistente: revisar controles"}</p>
         </section>)}{!horas.historial?.length && <p>No hay viajes para este período.</p>}</div>
+      <PaginacionTabla tabla={tabla} nombre="viajes y controles" />
     </details>}
   </article>;
 }

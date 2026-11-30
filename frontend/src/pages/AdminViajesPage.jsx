@@ -1,3 +1,5 @@
+import PaginacionTabla from "../components/PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import AdminViajesDialog from "../components/AdminViajesDialog";
 import DashboardAction from "../components/DashboardAction";
 import MetricCard from "../components/MetricCard";
@@ -196,6 +198,8 @@ function AdminViajesPage() {
     return ["pendiente", "aceptado"].includes(estadoNormalizado);
   };
 
+  const tabla = useTablaPaginada(viajes, { id: "id_viaje", filtros: [] });
+
   return (
     <section className="admin-viajes-page">
       <div className="admin-viajes-header trukly-page-heading">
@@ -264,7 +268,7 @@ function AdminViajesPage() {
               </thead>
 
               <tbody>
-                {viajes.map((viaje) => (
+                {tabla.filas.map((viaje) => (
                   <tr key={viaje.id_viaje}>
                     <td data-label="#">#{viaje.id_viaje}</td>
                     <td data-label="Origen">{viaje.origen}</td>
@@ -308,6 +312,7 @@ function AdminViajesPage() {
             </table>
           </div>
         )}
+        {!(cargando || error) && <PaginacionTabla tabla={tabla} nombre="viajes" />}
       </article>
 
       {viajeDetalle && <AdminViajesDialog id="admin-trip-detail" title={`Viaje #${viajeDetalle.id_viaje}`} kicker="Detalle de operación" onClose={cerrarModales}

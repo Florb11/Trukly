@@ -27,3 +27,8 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
+
+# Documentación y exportaciones locales (no se publican en el repositorio).
+/docs/
+/tmp/
+/frontend/THIRD_PARTY_NOTICES.md

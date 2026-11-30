@@ -1,8 +1,11 @@
+import PaginacionTabla from "../components/PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import DashboardAction from "../components/DashboardAction";
 import MetricCard from "../components/MetricCard";
 import StatusBadge from "../components/StatusBadge";
 import FormMessage from "../components/FormMessage";
 import { regresoReal } from "../utils/regresoReal";
+import { viajesMasRecientes } from "../utils/ordenChofer";
 import { useEffect, useState } from "react";
 import { FaClipboardList, FaCheckCircle, FaClock, FaRoute } from "react-icons/fa";
 import DetalleViajeModal from "../components/DetalleViajeModal";
@@ -35,7 +38,7 @@ function ViajesTruckerPage({ title = "Panel del chofer" }) {
         throw new Error(data.mensaje || data.msg || "Error al cargar viajes");
       }
 
-      setViajes(Array.isArray(data) ? data : []);
+      setViajes(viajesMasRecientes(Array.isArray(data) ? data : []));
     } catch (error) {
       setErrorViajes(error.message);
       setViajes([]);
@@ -71,6 +74,8 @@ function ViajesTruckerPage({ title = "Panel del chofer" }) {
   const viajesPendientes = viajes.filter((v) => v.estado?.toLowerCase() === "pendiente").length;
   const viajesFinalizados = viajes.filter((v) => v.estado?.toLowerCase() === "finalizado").length;
 
+  const tabla = useTablaPaginada(viajes, { id: "id_viaje", filtros: [], fecha: "fecha_asignacion" });
+
   return (
     <section className="chofer-page">
       <div className="chofer-page__header trukly-page-heading">
@@ -102,7 +107,7 @@ function ViajesTruckerPage({ title = "Panel del chofer" }) {
       <article className="chofer-table-card">
         <div className="chofer-table-card__header">
           <h2>Mis viajes asignados</h2>
-          <span>Esta semana</span>
+          <span>Más recientes primero</span>
         </div>
 
         {cargandoViajes ? (
@@ -123,7 +128,7 @@ function ViajesTruckerPage({ title = "Panel del chofer" }) {
                 </tr>
               </thead>
               <tbody>
-                {viajes.map((viaje) => {
+                {tabla.filas.map((viaje) => {
                   const estadoLower = viaje.estado?.toLowerCase();
                   return (
                     <tr key={viaje.id_viaje}>
@@ -163,6 +168,7 @@ function ViajesTruckerPage({ title = "Panel del chofer" }) {
             </table>
           </div>
         )}
+        {!(cargandoViajes || errorViajes) && <PaginacionTabla tabla={tabla} nombre="viajes" />}
       </article>
 
       {viajeDetalle && (

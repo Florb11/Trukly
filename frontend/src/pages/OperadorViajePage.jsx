@@ -1,3 +1,5 @@
+import PaginacionTabla from "../components/PaginacionTabla";
+import useTablaPaginada from "../hooks/useTablaPaginada";
 import DashboardAction from "../components/DashboardAction";
 import MetricCard from "../components/MetricCard";
 import StatusBadge from "../components/StatusBadge";
@@ -316,6 +318,7 @@ function OperadorViajesPage() {
       }
 
       setMensajeOk("Viaje creado correctamente.");
+      tabla.irAPagina(1);
       cerrarCrear();
       cargarViajes();
       setTimeout(() => setMensajeOk(""), 3500);
@@ -325,6 +328,8 @@ function OperadorViajesPage() {
       setGuardando(false);
     }
   };
+
+  const tabla = useTablaPaginada(viajesFiltrados, { id: "id_viaje", filtros: [busqueda, filtroEstado, alcance] });
 
   return (
     <section className="op-viajes-page">
@@ -427,7 +432,7 @@ function OperadorViajesPage() {
               </thead>
 
               <tbody>
-                {viajesFiltrados.map((viaje) => {
+                {tabla.filas.map((viaje) => {
                   const estadoLower = viaje.estado?.toLowerCase();
 
                   const puedeEditarse =
@@ -483,6 +488,7 @@ function OperadorViajesPage() {
             </table>
           </div>
         )}
+        <PaginacionTabla tabla={tabla} nombre="viajes" />
       </article>
 
       {modalCrear && (
