@@ -1,140 +1,77 @@
-import DashboardAction from "./DashboardAction";
-import StatusBadge from "./StatusBadge";
-import FormMessage from "./FormMessage";
-import { useState, useEffect } from "react";
-import "./GestionarReporteModal.css";
+import { useCallback, useRef, useState } from "react";
+import { FaClipboardList } from "react-icons/fa";
+import CambiarEstadoReporteModal from "./CambiarEstadoReporteModal";
+import ConfirmarAccionModal from "./ConfirmarAccionModal";
 import { fetchConToken } from "../utils/fetchConToken";
 import { operacionGestionReporte } from "../utils/gestionReporte";
 
 function GestionarReporteModal({ reporte, onClose, onActualizado }) {
-  const [mecanicos, setMecanicos] = useState([]);
-  const [tab, setTab] = useState("estado");
-  const [nuevoEstado, setNuevoEstado] = useState(reporte.estado || "pendiente");
+  const [nuevoEstado, setNuevoEstado] = useState(
+    reporte.Mecanico_Usuario_idUsuario && reporte.estado === "pendiente" ? "en revision" : reporte.estado || "pendiente"
+  );
   const [idMecanico, setIdMecanico] = useState(String(reporte.Mecanico_Usuario_idUsuario || ""));
+  const [motivo, setMotivo] = useState("");
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
+  const [confirmacion, setConfirmacion] = useState(null);
+  const ocupado = useRef(false);
+  const cerrarConfirmacion = useCallback(() => setConfirmacion(null), []);
 
-  useEffect(() => {
-    let vigente = true;
-    const cargarMecanicos = async () => {
-      try {
-        const resultado = await fetchConToken(`${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/operador/mecanicos`, { method: "GET" });
-        if (!resultado || !vigente) return;
-        const { respuesta, data } = resultado;
-        if (!respuesta.ok) throw new Error(data.mensaje || "No pudimos cargar los mecánicos activos.");
-        setMecanicos(Array.isArray(data) ? data : []);
-      } catch (err) {
-        if (vigente) setError(err.message || "No pudimos cargar los mecánicos activos.");
-      }
-    };
-    cargarMecanicos();
-    return () => { vigente = false; };
-  }, []);
-
-  const guardar = async () => {
-    if (guardando) return;
+  const enviar = async ({ ruta, datos }) => {
+    if (ocupado.current) return;
+    ocupado.current = true;
+    setGuardando(true);
     setError("");
     try {
-      const { ruta, datos } = operacionGestionReporte({ tab, estado: nuevoEstado, idMecanico });
-      setGuardando(true);
       const resultado = await fetchConToken(
         `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/reportes/${reporte.id_reporte}/${ruta}`,
-        {
-          method: "PUT",
-          body: JSON.stringify(datos),
-        }
+        { method: "PUT", body: JSON.stringify(datos), signal: AbortSignal.timeout(20000) }
       );
-      if (!resultado) return;
-      const { respuesta, data } = resultado;
-      if (!respuesta.ok) throw new Error(data.mensaje || "No pudimos guardar los cambios del reporte.");
+      if (!resultado) throw new Error("La sesión terminó. Volvé a iniciar sesión.");
+      if (!resultado.respuesta.ok) throw new Error(resultado.data.mensaje || "No pudimos guardar los cambios del reporte.");
+      setConfirmacion(null);
       onActualizado();
-    } catch (err) {
-      setError(err.message);
     } finally {
+      ocupado.current = false;
       setGuardando(false);
     }
   };
 
-  const selectorMecanico = (
-    <div className="gestionar-field">
-      <label htmlFor="gestion-reporte-mecanico">Seleccioná un mecánico</label>
-      <select id="gestion-reporte-mecanico" value={idMecanico} disabled={guardando}
-        onChange={(e) => { setIdMecanico(e.target.value); setError(""); }}>
-        <option value="">-- Elegir mecánico --</option>
-        {mecanicos.map((m) => (
-          <option key={m.id_usuario} value={m.id_usuario}>
-            #{m.id_usuario} — {m.nombre} {m.apellido} ({m.especialidad})
-          </option>
-        ))}
-      </select>
-      <p>Al guardar, el mecánico quedará asignado y el reporte pasará a En revisión.</p>
-    </div>
-  );
+  const guardar = async (event) => {
+    event.preventDefault();
+    if (ocupado.current) return;
+    setError("");
+    try {
+      const operacion = operacionGestionReporte({ estado: nuevoEstado, idMecanico, motivoCancelacion: motivo });
+      if (nuevoEstado === "cancelado") {
+        setConfirmacion(operacion);
+        return;
+      }
+      await enviar(operacion);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
 
-  return (
-    <div className="gestionar-backdrop">
-      <div className="gestionar-modal">
-        <div className="gestionar-header">
-          <div>
-            <span>Gestionar reporte</span>
-            <h2>Reporte #{reporte.id_reporte}</h2>
-            <p>Estado actual: <StatusBadge state={reporte.estado} /></p>
-          </div>
-          <button aria-label="Cerrar" type="button" className="gestionar-close" disabled={guardando} onClick={onClose}>×</button>
-        </div>
-
-        <div className="gestionar-tabs">
-          <button
-            type="button"
-            disabled={guardando}
-            className={`gestionar-tab ${tab === "estado" ? "gestionar-tab--active" : ""}`}
-            onClick={() => { setTab("estado"); setError(""); }}
-          >
-            Cambiar estado
-          </button>
-          <button
-            type="button"
-            disabled={guardando}
-            className={`gestionar-tab ${tab === "mecanico" ? "gestionar-tab--active" : ""}`}
-            onClick={() => { setTab("mecanico"); setError(""); }}
-          >
-            Asignar mecánico
-          </button>
-        </div>
-
-        <div className="gestionar-body">
-          {error && <FormMessage variant="error">{error}</FormMessage>}
-
-          {tab === "estado" && (
-            <div className="gestionar-field">
-              <label>Nuevo estado</label>
-              <select value={nuevoEstado} disabled={guardando} onChange={(e) => { setNuevoEstado(e.target.value); setError(""); }}>
-                {!reporte.Mecanico_Usuario_idUsuario && (
-                  <option value="pendiente">Pendiente</option>
-                )}
-                <option value="en revision">En revisión</option>
-                <option value="cancelado">Cancelado</option>
-              </select>
-            </div>
-          )}
-
-          {(tab === "mecanico" || nuevoEstado === "en revision") && selectorMecanico}
-        </div>
-
-        <div className="gestionar-footer">
-          <DashboardAction action="back" variant="secondary" type="button" className="gestionar-btn gestionar-btn--cancelar" disabled={guardando} onClick={onClose}>Cancelar</DashboardAction>
-          <DashboardAction action="status" variant="primary"
-            type="button"
-            className="gestionar-btn gestionar-btn--guardar"
-            disabled={guardando}
-            onClick={guardar}
-          >
-            {guardando ? "Guardando…" : tab === "estado" ? "Guardar estado" : "Asignar mecánico"}
-          </DashboardAction>
-        </div>
-      </div>
-    </div>
-  );
+  return <>
+    <CambiarEstadoReporteModal
+      perfil="operador" reporte={reporte} nuevoEstado={nuevoEstado}
+      errorEstado={error} guardando={guardando}
+      onChange={(event) => { setNuevoEstado(event.target.value); setError(""); }}
+      idMecanico={idMecanico} onMecanicoChange={setIdMecanico}
+      motivo={motivo} onMotivoChange={setMotivo}
+      onSubmit={guardar} onClose={() => { if (!ocupado.current) onClose(); }}
+    />
+    {confirmacion && <ConfirmarAccionModal
+      titulo={`Cancelar reporte #${reporte.id_reporte}`}
+      textoConfirmar="Sí, cancelar reporte"
+      descripcion={<>¿Estás seguro de que querés cancelar este reporte? <strong>{reporte.descripcion}</strong></>}
+      identidad={<span>{reporte.camion_nombre || `Camión #${reporte.Camion_id_camion}`}</span>}
+      detalle={<>El reporte quedará cancelado. Motivo: <strong>{confirmacion.datos.motivo_cancelacion}</strong></>}
+      icono={<FaClipboardList aria-hidden="true" />}
+      onClose={cerrarConfirmacion} onConfirm={() => enviar(confirmacion)}
+    />}
+  </>;
 }
 
 export default GestionarReporteModal;
