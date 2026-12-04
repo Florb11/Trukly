@@ -4,6 +4,7 @@ import { FiClock, FiNavigation, FiPlus, FiSend, FiTool, FiTruck, FiX } from "rea
 import MobileAction, { MobileStatus } from "../components/MobileAction";
 import { formatearHorario } from "../utils/fechaOperativa";
 import { apiFetch } from "../utils/api";
+import { reportesMasRecientes } from "../utils/ordenChofer";
 
 export default function FallasPage() {
   const [reportes, setReportes] = useState([]);
@@ -20,7 +21,7 @@ export default function FallasPage() {
       apiFetch("/api/choferes/mis-viajes"),
     ]);
     if (resultadoReportes?.response.ok) {
-      setReportes(Array.isArray(resultadoReportes.data) ? resultadoReportes.data : []);
+      setReportes(reportesMasRecientes(Array.isArray(resultadoReportes.data) ? resultadoReportes.data : []));
     }
     if (resultadoViajes?.response.ok) {
       const viajes = Array.isArray(resultadoViajes.data) ? resultadoViajes.data : [];

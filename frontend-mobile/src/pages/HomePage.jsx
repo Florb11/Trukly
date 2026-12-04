@@ -5,6 +5,7 @@ import { MobileMetric, MobileStatus } from "../components/MobileAction";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { apiFetch } from "../utils/api";
+import { viajesMasRecientes } from "../utils/ordenChofer";
 
 export default function HomePage() {
   const { usuario } = useAuth();
@@ -14,7 +15,7 @@ export default function HomePage() {
   useEffect(() => {
     const id = requestAnimationFrame(async () => {
       const result = await apiFetch("/api/choferes/mis-viajes");
-      if (result?.response.ok) setViajes(Array.isArray(result.data) ? result.data : []);
+      if (result?.response.ok) setViajes(viajesMasRecientes(Array.isArray(result.data) ? result.data : []));
       setCargando(false);
     });
     return () => cancelAnimationFrame(id);
