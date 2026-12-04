@@ -7,6 +7,7 @@ import MobileAction, { MobileStatus } from "../components/MobileAction";
 import { formatearHorario } from "../utils/fechaOperativa";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../utils/api";
+import { viajesMasRecientes } from "../utils/ordenChofer";
 
 export default function ViajesPage() {
   const [viajes, setViajes] = useState([]);
@@ -22,7 +23,7 @@ export default function ViajesPage() {
       const result = await apiFetch("/api/choferes/mis-viajes", { signal });
       if (signal?.aborted) return;
       if (!result?.response.ok) throw new Error(result?.data.mensaje || "No se pudieron cargar los viajes");
-      setViajes(Array.isArray(result.data) ? result.data : []);
+      setViajes(viajesMasRecientes(Array.isArray(result.data) ? result.data : []));
     } catch (err) {
       if (!signal?.aborted) setError(err.message);
     } finally {

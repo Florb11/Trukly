@@ -4,6 +4,7 @@ import { FiArrowRight, FiCamera, FiCheck, FiEdit3, FiNavigation, FiSquare, FiX }
 import { FaQrcode } from "react-icons/fa";
 import MobileAction, { MobileStatus } from "../components/MobileAction";
 import { apiFetch } from "../utils/api";
+import { viajesMasRecientes } from "../utils/ordenChofer";
 
 function extraerIdViaje(valor) {
   const texto = String(valor || "").trim();
@@ -45,7 +46,7 @@ export default function ScannerPage() {
   const cargarViajes = async () => {
     const result = await apiFetch("/api/choferes/mis-viajes", { signal: AbortSignal.timeout(20000) });
     if (result?.response.ok) {
-      const siguientesViajes = Array.isArray(result.data) ? result.data : [];
+      const siguientesViajes = viajesMasRecientes(Array.isArray(result.data) ? result.data : []);
       viajesRef.current = siguientesViajes.filter((viaje) => ["aceptado", "en curso"].includes(viaje.estado?.toLowerCase()));
       setViajes(siguientesViajes);
     }

@@ -5,6 +5,7 @@ import { FiArrowLeft, FiArrowUpRight, FiArrowDownLeft, FiClock, FiMapPin, FiTruc
 import "../components/MobileWorkspace.css";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../utils/api";
+import { registrosMasRecientes } from "../utils/ordenChofer";
 
 function formatearFecha(fecha) {
   if (!fecha) return { fecha: "-", hora: "-" };
@@ -27,7 +28,7 @@ export default function HistorialPage() {
     const id = requestAnimationFrame(async () => {
       const resultado = await apiFetch("/api/choferes/mis-registros");
       if (resultado?.response.ok) {
-        setRegistros(Array.isArray(resultado.data) ? resultado.data : []);
+        setRegistros(registrosMasRecientes(Array.isArray(resultado.data) ? resultado.data : []));
       } else {
         setError(resultado?.data.mensaje || "No se pudo cargar el historial");
       }
