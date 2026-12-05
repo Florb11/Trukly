@@ -48,6 +48,9 @@ function OperadorReportesPage() {
       r.id_reporte?.toString().includes(texto) ||
       r.descripcion?.toLowerCase().includes(texto) ||
       r.Camion_id_camion?.toString().includes(texto) ||
+      r.camion_nombre?.toLowerCase().includes(texto) ||
+      r.chofer_nombre?.toLowerCase().includes(texto) ||
+      r.mecanico_nombre?.toLowerCase().includes(texto) ||
       r.Chofer_Usuario_idUsuario?.toString().includes(texto);
     return coincideTexto && coincideEstado;
   });
@@ -129,9 +132,9 @@ function OperadorReportesPage() {
                     <td className="trukly-cell--date">{reporte.fecha_hora}</td>
                     <td className="op-reportes-table__desc trukly-cell--description">{reporte.descripcion}</td>
                     <td><StatusBadge state={reporte.estado} /></td>
-                    <td>{reporte.Camion_id_camion}</td>
-                    <td>{reporte.Chofer_Usuario_idUsuario}</td>
-                    <td>{reporte.Mecanico_Usuario_idUsuario ? `${reporte.Mecanico_Usuario_idUsuario}` : "-"}</td>
+                    <td>{reporte.camion_nombre || "Camión sin datos"}</td>
+                    <td>{reporte.chofer_nombre || "Chofer sin datos"}</td>
+                    <td>{reporte.Mecanico_Usuario_idUsuario ? reporte.mecanico_nombre || "Mecánico sin datos" : "Sin asignar"}</td>
                     <td className="trukly-cell--actions">
                       <div className="op-reportes-actions">
                         <DashboardAction action="view" variant="secondary" compact

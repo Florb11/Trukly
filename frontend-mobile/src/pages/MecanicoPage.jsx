@@ -59,7 +59,7 @@ export default function MecanicoPage() {
     {mensaje && <MobileFeedback variant="success" role="status">{mensaje}</MobileFeedback>}
     {cargando ? <p className="empty" role="status">Cargando reportes...</p> : !visibles.length ? <p className="empty">No hay reportes en esta categoría.</p> : <div className="failure-list">{visibles.map((reporte) => <article key={reporte.id_reporte}>
       <header className="mobile-report-top"><span><FiTool aria-hidden="true" />Reporte #{reporte.id_reporte}</span><MobileStatus state={reporte.estado} /></header>
-      <h2>{reporte.descripcion}</h2><p className="mobile-report-unit"><FiTruck aria-hidden="true" />Camión #{reporte.Camion_id_camion}</p><small className="mobile-report-date"><FiClock aria-hidden="true" />{formatearHorario(reporte.fecha_hora)}</small>
+      <h2>{reporte.descripcion}</h2><p className="mobile-report-unit"><FiTruck aria-hidden="true" />{reporte.camion_nombre || "Camión sin datos"}</p><small className="mobile-report-date"><FiClock aria-hidden="true" />{formatearHorario(reporte.fecha_hora)}</small>
       {reporte.nota_reparacion && <p className="repair-note">Reparación: {reporte.nota_reparacion}</p>}
       {reporte.estado !== "resuelto" && <MobileAction tone="success" icon={FiCheck} className="mobile-action-wide" onClick={() => { setSeleccionado(reporte); setNota(""); setError(""); setMensaje(""); }}>Finalizar reparación</MobileAction>}
     </article>)}</div>}

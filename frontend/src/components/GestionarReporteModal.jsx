@@ -66,7 +66,7 @@ function GestionarReporteModal({ reporte, onClose, onActualizado }) {
       titulo={`Cancelar reporte #${reporte.id_reporte}`}
       textoConfirmar="Sí, cancelar reporte"
       descripcion={<>¿Estás seguro de que querés cancelar este reporte? <strong>{reporte.descripcion}</strong></>}
-      identidad={<span>{reporte.camion_nombre || `Camión #${reporte.Camion_id_camion}`}</span>}
+      identidad={<span>{reporte.camion_nombre || "Camión sin datos"}</span>}
       detalle={<>El reporte quedará cancelado. Motivo: <strong>{confirmacion.datos.motivo_cancelacion}</strong></>}
       icono={<FaClipboardList aria-hidden="true" />}
       onClose={cerrarConfirmacion} onConfirm={() => enviar(confirmacion)}

@@ -1,36 +1,11 @@
 # Trukly Mobile
 
-PWA independiente para choferes. Comparte la API y la base de datos con el frontend web, pero tiene su propio build, rutas, manifest y despliegue.
+PWA de Trukly para choferes, operadores logísticos y mecánicos. Comparte la API Flask y la base de datos con la aplicación web, y tiene su propia compilación, rutas, manifest y service worker.
 
-## Desarrollo local
+La guía se mantiene en el [README principal](../README.md):
 
-```bash
-npm install
-npm run dev
-```
-
-La API se toma de `VITE_API_URL`. Si no está definida, usa `http://localhost:5000`.
-
-## Despliegue en Vercel
-
-Crear un segundo proyecto de Vercel conectado al mismo repositorio y configurar:
-
-- Root Directory: `frontend-mobile`
-- Framework Preset: Vite
-- Build Command: `npm run build`
-- Output Directory: `dist`
-- Variable de entorno: `VITE_API_URL` con la URL HTTPS del backend
-
-El proyecto web existente conserva `frontend` como Root Directory. La URL del proyecto mobile es la que debe ingresarse en PWABuilder para generar el paquete Android.
-
-## QR de viaje
-
-El lector acepta cualquiera de estos contenidos:
-
-```text
-TRUKLY:VIAJE:24
-24
-https://mobile.example.com/escanear?viaje=24
-```
-
-El backend valida que el viaje pertenezca al chofer y decide si puede registrar check-in o check-out según su estado.
+- [Roles y acceso](../README.md#roles-y-acceso).
+- [Instalación y variables de configuración](../README.md#instalación-local).
+- [Aplicación móvil y controles QR](../README.md#aplicación-móvil-y-controles-qr).
+- [Pruebas y verificaciones](../README.md#pruebas-y-verificaciones).
+- [Despliegue](../README.md#despliegue).

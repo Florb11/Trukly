@@ -70,7 +70,7 @@ export default function HistorialPage() {
                   <div className="history-top"><span>{esIngreso ? "Salida" : "Regreso"}</span><time className="mobile-history-time"><FiClock aria-hidden="true" />{fecha.hora}</time></div>
                   <h2>Viaje #{registro.id_viaje}</h2>
                   <p><FiMapPin aria-hidden="true" /> {registro.origen} → {registro.destino}</p>
-                  <div className="history-meta"><span><FiTruck aria-hidden="true" /> Camión #{registro.id_camion}</span><time>{fecha.fecha}</time></div>
+                  <div className="history-meta"><span><FiTruck aria-hidden="true" /> {registro.camion_nombre || "Camión sin datos"}</span><time>{fecha.fecha}</time></div>
                   {registro.observacion && <blockquote>{registro.observacion}</blockquote>}
                 </div>
               </article>

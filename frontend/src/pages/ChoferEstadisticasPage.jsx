@@ -122,7 +122,7 @@ function ChoferEstadisticasPage({ request = fetchConToken }) {
                   <div className="ch-stats-history__icon"><FaExclamationTriangle /></div>
                   <div className="ch-stats-history__content">
                     <strong>Reporte {reporte.id_reporte}</strong>
-                    <span>Camión {reporte.Camion_id_camion}</span>
+                    <span>{reporte.camion_nombre || "Camión sin datos"}</span>
                     <small>{reporte.descripcion}</small>
                   </div>
                   <StatusBadge state={reporte.estado} />

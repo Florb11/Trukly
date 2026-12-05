@@ -222,7 +222,7 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
                     <strong>
                       {chofer.nombre} {chofer.apellido}
                     </strong>
-                    <span>Chofer #{chofer.id_usuario}</span>
+                    <span>Chofer</span>
                   </div>
 
                   <div className="estadisticas-ranking__values">
@@ -314,7 +314,7 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
                     <strong>
                       {chofer.nombre} {chofer.apellido}
                     </strong>
-                    <span>Chofer #{chofer.id_usuario}</span>
+                    <span>Chofer</span>
                   </div>
 
                   <div className="estadisticas-ranking__values">
@@ -358,7 +358,7 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
                     <strong>
                       {mecanico.nombre} {mecanico.apellido}
                     </strong>
-                    <span>Mecánico #{mecanico.id_usuario}</span>
+                    <span>Mecánico</span>
                   </div>
 
                   <div className="estadisticas-ranking__values">
@@ -453,9 +453,7 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
                     </strong>
 
                     <span>
-                      Viaje #{viaje.id_viaje} · Chofer #
-                      {viaje.Chofer_Usuario_idUsuario} · Camión #
-                      {viaje.Camion_id_camion}
+                      Viaje #{viaje.id_viaje} · {viaje.chofer_nombre || "Chofer sin datos"} · {viaje.camion_nombre || "Camión sin datos"}
                     </span>
 
                     <small>
@@ -500,8 +498,7 @@ function AdminEstadisticasPage({ request = fetchConToken }) {
                     <strong>Reporte #{reporte.id_reporte}</strong>
 
                     <span>
-                      Camión #{reporte.Camion_id_camion} · Chofer #
-                      {reporte.Chofer_Usuario_idUsuario}
+                      {reporte.camion_nombre || "Camión sin datos"} · {reporte.chofer_nombre || "Chofer sin datos"}
                     </span>
 
                     <small>{reporte.descripcion}</small>

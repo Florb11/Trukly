@@ -232,6 +232,7 @@ class ChoferController:
                     "origen": viaje.origen_texto,
                     "destino": viaje.destino_texto,
                     "id_camion": viaje.Camion_id_camion,
+                    "camion_nombre": viaje.camion.nombre_visible if viaje.camion else None,
                 })
 
             return jsonify(registros), 200

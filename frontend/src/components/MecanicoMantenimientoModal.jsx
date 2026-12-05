@@ -117,11 +117,9 @@ function MecanicoMantenimientoModal({
               </div>
 
               <div>
-                <span>Unidad #{camion?.id_camion}</span>
-                <h3>{camion?.matricula || "Sin matrícula"}</h3>
-                <p>
-                  {camion?.marca || "-"} {camion?.modelo || ""}
-                </p>
+                <span>Camión</span>
+                <h3>{camion?.marca || "Camión"} {camion?.modelo || ""}</h3>
+                <p>{camion?.matricula || "Matrícula sin datos"}</p>
               </div>
 
               <StatusBadge state={camion?.estado} />

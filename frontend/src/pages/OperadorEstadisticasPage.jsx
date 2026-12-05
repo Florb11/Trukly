@@ -154,7 +154,7 @@ function OperadorEstadisticasPage({ request = fetchConToken }) {
                   <div className="op-stats-ranking__pos">{index + 1}</div>
                   <div className="op-stats-ranking__info">
                     <strong>{chofer.nombre} {chofer.apellido}</strong>
-                    <span>Chofer #{chofer.id_usuario}</span>
+                    <span>Chofer</span>
                   </div>
                   <div className="op-stats-ranking__value">
                     <strong>{chofer.total_viajes}</strong>
@@ -208,7 +208,7 @@ function OperadorEstadisticasPage({ request = fetchConToken }) {
                   <div className="op-stats-history__icon"><FaTruckLoading /></div>
                   <div className="op-stats-history__content">
                     <strong>{viaje.origen} → {viaje.destino}</strong>
-                    <span>Viaje {viaje.id_viaje} · Chofer {viaje.Chofer_Usuario_idUsuario} · Camión {viaje.Camion_id_camion}</span>
+                    <span>Viaje {viaje.id_viaje} · {viaje.chofer_nombre || "Chofer sin datos"} · {viaje.camion_nombre || "Camión sin datos"}</span>
                     <small>Salida: {formatearFecha(viaje.fecha_salida)}</small>
                   </div>
                   <StatusBadge state={viaje.estado} />
@@ -233,7 +233,7 @@ function OperadorEstadisticasPage({ request = fetchConToken }) {
                   <div className="op-stats-history__icon"><FaExclamationTriangle /></div>
                   <div className="op-stats-history__content">
                     <strong>Reporte {reporte.id_reporte}</strong>
-                    <span>Camión {reporte.Camion_id_camion} · Chofer {reporte.Chofer_Usuario_idUsuario}</span>
+                    <span>{reporte.camion_nombre || "Camión sin datos"} · {reporte.chofer_nombre || "Chofer sin datos"}</span>
                     <small>{reporte.descripcion}</small>
                   </div>
                   <StatusBadge state={reporte.estado} />

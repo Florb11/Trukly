@@ -201,8 +201,8 @@ function MecanicoMantenimientoPage() {
                         </div>
 
                         <div>
-                          <strong>{camion.matricula || "Sin matrícula"}</strong>
-                          <span>Unidad #{camion.id_camion}</span>
+                          <strong>{camion.marca || "Camión"} {camion.modelo || ""}</strong>
+                          <span>{camion.matricula || "Matrícula sin datos"}</span>
                         </div>
                       </div>
                     </td>
