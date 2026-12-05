@@ -195,7 +195,7 @@ function ChoferReportesPage() {
                     <tr key={reporte.id_reporte}>
                       <td>{reporte.id_reporte}</td>
                       <td className="trukly-cell--date">{reporte.fecha_hora}</td>
-                      <td>Camión {reporte.Camion_id_camion}</td>
+                      <td>{reporte.camion_nombre || "Camión sin datos"}</td>
                       <td className="reportes-table__descripcion trukly-cell--description">
                         {reporte.descripcion}
                       </td>
@@ -234,7 +234,7 @@ function ChoferReportesPage() {
                   <div className="reporte-card-mobile__body">
                     <div className="reporte-card-mobile__field">
                       <span>Camión</span>
-                      <p>#{reporte.Camion_id_camion}</p>
+                      <p>{reporte.camion_nombre || "Camión sin datos"}</p>
                     </div>
                     <div className="reporte-card-mobile__field">
                       <span>Resolución</span>

@@ -104,7 +104,7 @@ function NuevoReporteModal({ onCreated, onClose }) {
                 <label htmlFor="camion_asignado">Camión asignado</label>
                 <input
                   id="camion_asignado"
-                  value={viajeActivo.camion_nombre || `Camión #${viajeActivo.Camion_id_camion}`}
+                  value={viajeActivo.camion_nombre || "Camión sin datos"}
                   readOnly
                 />
               </div>

@@ -1,6 +1,7 @@
 from html import unescape
 
 from db_instance import db
+from utils.texto_personal import nombre_completo
 
 
 class ReporteModel(db.Model):
@@ -65,8 +66,11 @@ class ReporteModel(db.Model):
             "descripcion": self.descripcion_texto,
             "estado": self.estado,
             "Camion_id_camion": self.Camion_id_camion,
+            "camion_nombre": self.camion.nombre_visible if self.camion else None,
             "Mecanico_Usuario_idUsuario": self.Mecanico_Usuario_idUsuario,
+            "mecanico_nombre": nombre_completo(self.mecanico_usuario) if self.mecanico_usuario else None,
             "Chofer_Usuario_idUsuario": self.Chofer_Usuario_idUsuario,
+            "chofer_nombre": nombre_completo(self.chofer_usuario) if self.chofer_usuario else None,
             "nota_reparacion": self.nota_reparacion_texto,
             "motivo_cancelacion": self.motivo_cancelacion,
             "fecha_resolucion": (

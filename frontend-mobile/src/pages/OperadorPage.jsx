@@ -78,7 +78,7 @@ export default function OperadorPage() {
     {mensaje && <MobileFeedback variant="success" role="status">{mensaje}</MobileFeedback>}
     {cargando ? <p className="empty" role="status">Cargando reportes...</p> : !visibles.length ? <p className="empty">No hay reportes en esta categoría.</p> : <div className="failure-list">{visibles.map((item) => <article key={item.id_reporte}>
       <header className="mobile-report-top"><span><FiTool aria-hidden="true" />Reporte #{item.id_reporte}</span><MobileStatus state={item.estado} /></header><h2>{item.descripcion}</h2>
-      <p className="mobile-report-unit"><FiTruck aria-hidden="true" />Camión #{item.Camion_id_camion}</p><p className="mobile-report-unit"><FiUser aria-hidden="true" />{item.Mecanico_Usuario_idUsuario ? `Mecánico #${item.Mecanico_Usuario_idUsuario}` : "Sin mecánico asignado"}</p><small className="mobile-report-date"><FiClock aria-hidden="true" />{formatearHorario(item.fecha_hora)}</small>
+      <p className="mobile-report-unit"><FiTruck aria-hidden="true" />{item.camion_nombre || "Camión sin datos"}</p><p className="mobile-report-unit"><FiUser aria-hidden="true" />{item.Mecanico_Usuario_idUsuario ? item.mecanico_nombre || "Mecánico sin datos" : "Sin mecánico asignado"}</p><small className="mobile-report-date"><FiClock aria-hidden="true" />{formatearHorario(item.fecha_hora)}</small>
       {item.nota_reparacion && <p className="repair-note">Reparación: {item.nota_reparacion}</p>}
       <MobileAction icon={FiSettings} className="mobile-action-wide" disabled={!activos(item)} onClick={() => abrir(item)}>Gestionar reporte</MobileAction>
     </article>)}</div>}

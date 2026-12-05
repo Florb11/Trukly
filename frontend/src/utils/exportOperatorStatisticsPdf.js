@@ -53,7 +53,7 @@ export const exportarEstadisticasOperadorPdf = async (estadisticas, mes) => {
   agregarTabla(contenido, "Viajes del mes", ["Salida", "Origen → destino", "Estado"],
     (estadisticas.ultimos_viajes || []).map((viaje) => [viaje.fecha_salida, `${viaje.origen} → ${viaje.destino}`, viaje.estado]), [70, "*", 75]);
   agregarTabla(contenido, "Reportes del mes", ["Fecha", "Reporte", "Estado"],
-    (estadisticas.ultimos_reportes || []).map((reporte) => [reporte.fecha_hora?.slice(0, 16), `#${reporte.id_reporte} · Camión #${reporte.Camion_id_camion}: ${reporte.descripcion}`, reporte.estado]), [90, "*", 75]);
+    (estadisticas.ultimos_reportes || []).map((reporte) => [reporte.fecha_hora?.slice(0, 16), `#${reporte.id_reporte} · ${reporte.camion_nombre || "Camión sin datos"}: ${reporte.descripcion}`, reporte.estado]), [90, "*", 75]);
 
   const documento = {
     pageSize: "A4",

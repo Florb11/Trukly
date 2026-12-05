@@ -86,7 +86,7 @@ class ViajeModel(db.Model):
                 if self.operador_usuario else None
             ),
             "camion_nombre": (
-                f"{self.camion.marca} {self.camion.modelo} ({self.camion.matricula})"
+                self.camion.nombre_visible
                 if self.camion else None
             ),
             "tiempo_viaje": tiempo,
