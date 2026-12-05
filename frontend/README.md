@@ -2,9 +2,10 @@
 
 Frontend web de Trukly, desarrollado con React y Vite. Reúne los paneles de administración, operación logística, choferes y mecánicos, y comparte la API Flask con la aplicación móvil.
 
-La guía se mantiene en el [README principal](../README.md):
+La presentación del proyecto se encuentra en el [README principal](../README.md):
 
 - [Funcionalidades y roles](../README.md#funcionalidades).
-- [Instalación y variables de configuración](../README.md#instalación-local).
-- [Pruebas y verificaciones](../README.md#pruebas-y-verificaciones).
-- [Despliegue](../README.md#despliegue).
+- [Arquitectura y tecnologías](../README.md#arquitectura).
+- [Demostración por roles](../README.md#demostración).
+- [Validación del sistema](../README.md#validación-del-sistema).
+- [Publicación](../README.md#publicación).

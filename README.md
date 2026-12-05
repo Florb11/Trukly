@@ -13,11 +13,11 @@
 
 ---
 
-Trukly permite organizar el trabajo de una flota de camiones: asignar viajes, registrar salidas y regresos, controlar cargas y dar seguimiento a las fallas de cada unidad. La información se comparte entre administración, operadores logísticos, choferes y mecánicos, con herramientas y permisos específicos para cada rol.
+Trukly es un proyecto de tesis orientado a la gestión de flotas de camiones. Su objetivo es centralizar la planificación de viajes, el registro de salidas y regresos, el control de cargas y el seguimiento del mantenimiento. La información se comparte entre administración, operadores logísticos, choferes y mecánicos, con herramientas y permisos específicos para cada rol.
 
 El proyecto reúne tres aplicaciones: una **API REST en Flask**, un **frontend web en React** y un **frontend móvil independiente**, también en React, que puede instalarse como PWA. Ambos frontends utilizan la misma API y la misma base de datos.
 
-**En esta guía:** [Funcionalidades](#funcionalidades) · [Roles](#roles-y-acceso) · [Arquitectura](#arquitectura) · [Instalación](#instalación-local) · [Móvil y QR](#aplicación-móvil-y-controles-qr) · [Pruebas](#pruebas-y-verificaciones) · [Despliegue](#despliegue)
+**Contenido:** [Funcionalidades](#funcionalidades) · [Roles](#roles-y-acceso) · [Arquitectura](#arquitectura) · [Demostración](#demostración) · [Móvil y QR](#aplicación-móvil-y-controles-qr) · [Validación](#validación-del-sistema) · [Publicación](#publicación)
 
 ## Funcionalidades
 
@@ -76,7 +76,15 @@ El backend organiza el código por responsabilidades:
 - **Servicios y clases de dominio:** implementan reglas de viajes, disponibilidad, cargas, mantenimiento, autenticación y notificaciones.
 - **Modelos:** representan las tablas y relaciones mediante SQLAlchemy.
 
-La base sigue una organización MVC, ampliada con servicios. Incluye un Singleton para compartir la instancia de SQLAlchemy, validaciones componibles con el patrón Composite y una implementación de Observer para desacoplar eventos y notificaciones.
+### Decisiones de diseño
+
+La organización MVC se complementa con servicios para compartir reglas entre la web y el móvil. Los patrones de diseño aplicados tienen responsabilidades concretas:
+
+| Patrón | Aplicación en Trukly |
+| --- | --- |
+| Singleton | Comparte una única instancia de SQLAlchemy entre los módulos del backend. |
+| Composite | Permite combinar validaciones simples en reglas más completas para los datos de cada operación. |
+| Observer | Desacopla la emisión de eventos de la creación de las notificaciones asociadas. |
 
 Los endpoints se pueden consultar en [backend/routes](backend/routes). Por ejemplo, los viajes del chofer se obtienen desde `/api/choferes/mis-viajes` y su centro de avisos desde `/api/notificaciones`.
 
@@ -121,223 +129,55 @@ Trukly/
 └── README.md
 ```
 
-## Instalación local
+## Demostración
 
-### Requisitos
+La presentación permite recorrer el funcionamiento del sistema desde los distintos perfiles: crear y asignar un viaje, aceptarlo como chofer, registrar sus controles y consultar su evolución. El circuito de mantenimiento permite mostrar cómo se reporta una falla, se asigna un mecánico y se registra la reparación.
 
-- **Python 3.11 o posterior**, con pip y soporte para entornos virtuales.
-- **Node.js 22.13 o posterior de la rama 22, o Node.js 24**, con npm. Node 18 no es compatible con las dependencias actuales.
-- **MySQL o MariaDB** y una herramienta para administrar la base, como phpMyAdmin o MySQL Workbench.
-- Un **proyecto de Firebase** para configurar la autenticación y las credenciales del servidor.
+Las cuentas de demostración se identifican por rol:
 
-Los comandos siguientes parten de la raíz del repositorio y utilizan terminales separadas para cada aplicación.
-
-### 1. Preparar la base de datos
-
-Para un entorno de demostración nuevo, importar [backend/database/Script.sql](backend/database/Script.sql) desde el administrador de MySQL / MariaDB. El archivo crea la base `trukly`, las tablas y los registros de ejemplo.
-
-> **El script inicial elimina y vuelve a crear la base `trukly`.** Utilizarlo únicamente en un entorno nuevo o descartable, nunca para actualizar una base con información que se deba conservar.
-
-La tabla de dispositivos push se agrega mediante [2026_10_14_push_dispositivo.sql](backend/database/migrations/2026_10_14_push_dispositivo.sql), seleccionando previamente la base `trukly`.
-
-Para actualizar una instalación existente, revisar las migraciones de [backend/database/migrations](backend/database/migrations). Los scripts Python ofrecen una comprobación sin cambios por defecto y requieren `--apply` para aplicar sus modificaciones. La migración de métodos de acceso consulta Firebase al aplicarse.
-
-<details>
-<summary>Compatibilidad de nombres de tablas</summary>
-
-El script inicial declara nombres como `usuario` y `viaje`, mientras que los modelos usan `Usuario` y `Viaje`. En servidores MySQL donde los nombres de tablas distinguen mayúsculas y minúsculas, como algunas instalaciones Linux, se debe adaptar la importación a los nombres de los modelos. La migración de dispositivos push también referencia `Usuario`.
-
-</details>
-
-### 2. Configurar el backend
-
-Crear y activar el entorno virtual:
-
-```bash
-cd backend
-python -m venv venv
-```
-
-En Windows PowerShell:
-
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-En macOS o Linux:
-
-```bash
-source venv/bin/activate
-```
-
-Con el entorno activo, instalar las dependencias:
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-Crear `backend/.env` con los datos de la base y una clave propia para firmar las sesiones:
-
-```dotenv
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=tu_usuario
-DB_PASSWORD=tu_password
-DB_NAME=trukly
-SECRET_KEY=reemplazar_por_una_clave_larga_y_aleatoria
-FIREBASE_CREDENTIALS_PATH=C:/credenciales/trukly-service-account.json
-```
-
-`FIREBASE_CREDENTIALS_PATH` debe apuntar a una cuenta de servicio del mismo proyecto Firebase utilizado por los frontends. Como alternativa, el backend acepta el contenido JSON en `FIREBASE_SERVICE_ACCOUNT_JSON` o una ruta en `GOOGLE_APPLICATION_CREDENTIALS`. Las credenciales del servidor se mantienen fuera del repositorio.
-
-Iniciar la API desde `backend/`:
-
-```bash
-python app.py
-```
-
-La dirección local es **http://localhost:5000**. La ruta `/api/test` permite comprobar que la API responde y `/api/db-test` verifica su conexión con la base de datos.
-
-### 3. Configurar los frontends
-
-Habilitar los proveedores de **correo y contraseña** y **Google** en Firebase Authentication, y agregar los dominios utilizados por las aplicaciones a sus dominios autorizados.
-
-Crear `frontend/.env` y `frontend-mobile/.env` con la configuración de la aplicación web de Firebase. Se puede tomar como referencia [frontend-mobile/.env.example](frontend-mobile/.env.example):
-
-```dotenv
-VITE_API_URL=http://localhost:5000
-VITE_FIREBASE_API_KEY=tu_api_key
-VITE_FIREBASE_AUTH_DOMAIN=tu_proyecto.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=tu_proyecto
-VITE_FIREBASE_STORAGE_BUCKET=tu_proyecto.firebasestorage.app
-VITE_FIREBASE_MESSAGING_SENDER_ID=tu_sender_id
-VITE_FIREBASE_APP_ID=tu_app_id
-```
-
-Las variables `VITE_` forman parte del cliente y se incorporan durante la compilación. La cuenta de servicio de Firebase pertenece exclusivamente al backend. Reiniciar Vite después de modificar un archivo `.env`.
-
-Iniciar el frontend web en otra terminal, desde la raíz:
-
-```bash
-cd frontend
-npm ci
-npm run dev -- --port 5173
-```
-
-Iniciar el frontend móvil en una tercera terminal, también desde la raíz:
-
-```bash
-cd frontend-mobile
-npm ci
-npm run dev -- --port 5174
-```
-
-| Aplicación | Dirección local |
+| Rol | Correo |
 | --- | --- |
-| API | http://localhost:5000 |
-| Web | http://localhost:5173 |
-| Móvil | http://localhost:5174 |
+| Administrador | `admin1@trukly.com` |
+| Chofer | `chofer1@trukly.com` |
+| Operador logístico | `operador1@trukly.com` |
+| Mecánico | `mecanico1@trukly.com` |
 
-### 4. Configurar las integraciones necesarias
-
-| Función | Configuración |
-| --- | --- |
-| Búsqueda de ubicaciones y recorridos | Agregar `VITE_GEOAPIFY_API_KEY` al archivo `frontend/.env`. |
-| Notificaciones push del móvil | Configurar Firebase Cloud Messaging y agregar su clave pública web en `VITE_FIREBASE_VAPID_KEY` dentro de `frontend-mobile/.env`. Requiere soporte del navegador y permiso de notificaciones. |
-| Formulario de contacto | Agregar `RESEND_API_KEY`, `RESEND_FROM` y `MAIL_TO` al archivo `backend/.env`. |
-
-### Cuentas de demostración
-
-El script inicial incluye las siguientes cuentas locales, con la contraseña de demostración `12345678a`:
-
-| Rol | Usuario | Correo |
-| --- | --- | --- |
-| Administrador | `admin1` | `admin1@trukly.com` |
-| Chofer | `chofer1` | `chofer1@trukly.com` |
-| Operador logístico | `Operador1` | `operador@gmail.com` |
-| Mecánico | `Mecanico1` | `meca1@hotmail.com` |
-
-El acceso actual utiliza Firebase. Las cuentas locales heredadas se migran al iniciar sesión con credenciales válidas, por lo que también requieren configurar Firebase Admin. Una vez migradas, utilizan las credenciales de Firebase. Estas cuentas y su contraseña compartida se destinan al entorno de demostración.
+Cada cuenta accede a las funciones correspondientes a su rol. La aprobación de usuarios y los permisos de operación se controlan desde el backend.
 
 ## Aplicación móvil y controles QR
 
-La PWA tiene su propio punto de entrada, compilación, manifest y service worker. Los choferes pueden consultar viajes y movimientos, confirmar controles y reportar fallas. Los operadores gestionan reportes y asignaciones de mecánicos; los mecánicos consultan sus reportes y registran reparaciones.
+La PWA cuenta con una interfaz adaptada al celular, su propio manifest, iconos y service worker. Comparte la información con la web: los choferes consultan viajes y movimientos, los operadores gestionan reportes y los mecánicos registran reparaciones.
 
-El lector admite estos formatos:
+Para registrar un movimiento, el chofer escanea el QR de empresa y selecciona un viaje habilitado, o utiliza un código que identifica un viaje específico. Antes de confirmar la salida o el regreso, el backend verifica la asignación y las condiciones del viaje. La pantalla también ofrece ingreso manual del identificador como alternativa a la cámara.
 
-```text
-TRUKLY:EMPRESA:PRINCIPAL
-TRUKLY:VIAJE:24
-24
-https://mobile.example.com/escanear?viaje=24
-```
+El [QR de empresa](frontend-mobile/public/qr-empresa.png) forma parte de los recursos del proyecto. Los controles quedan asociados al viaje y permiten consultar su trazabilidad y sus horas reales de operación.
 
-El QR de empresa permite elegir un viaje habilitado. Los otros formatos identifican un viaje específico. En todos los casos, el backend verifica la asignación, el estado del viaje y las condiciones necesarias para registrar el movimiento. La pantalla también ofrece ingreso manual del ID cuando no se utiliza la cámara.
+La aplicación conserva recursos de interfaz mediante su service worker; las operaciones de viajes, controles y reportes necesitan conexión con la API. La lectura con cámara y las notificaciones push dependen de los permisos y la compatibilidad del navegador.
 
-El QR de empresa se encuentra en [frontend-mobile/public/qr-empresa.png](frontend-mobile/public/qr-empresa.png). Para regenerarlo, ejecutar desde `frontend-mobile/`:
+## Validación del sistema
 
-```bash
-node generar-qr-empresa.mjs
-```
+La validación combina pruebas automatizadas, controles de código y compilación de las interfaces. Las verificaciones abarcan las reglas de negocio y el comportamiento de los componentes de la aplicación.
 
-La cámara requiere un contexto seguro, como HTTPS o localhost, y un navegador compatible con `BarcodeDetector`. Para probar desde un celular, `localhost` identifica al propio teléfono: se debe utilizar una API accesible desde el dispositivo y servir la PWA mediante HTTPS.
-
-La aplicación conserva recursos de interfaz mediante su service worker; las operaciones de viajes, controles y reportes necesitan conexión con la API.
-
-## Pruebas y verificaciones
-
-### Backend
-
-Desde `backend/`, con el entorno virtual activo y su configuración local preparada:
-
-```bash
-python -m unittest discover -s tests
-```
-
-La suite cubre permisos, autenticación, disponibilidad de camiones, flujo de viajes y QR, cargas, reportes, notificaciones, fechas y estadísticas. Incluye pruebas con SQLite en memoria y servicios externos simulados.
-
-### Frontend web y móvil
-
-Ejecutar estos comandos por separado desde `frontend/` y desde `frontend-mobile/`:
-
-```bash
-npm run lint
-node --test tests/*.test.js
-npm run build
-```
-
-La compilación genera una carpeta `dist/` dentro de cada frontend. Para revisar una compilación local, ejecutar `npm run preview` desde la aplicación correspondiente.
-
-## Despliegue
-
-Las tres aplicaciones se publican por separado y comparten la configuración de la API y de Firebase que corresponda al entorno.
-
-### API en Railway
-
-Utilizar `backend` como directorio del servicio, instalar `requirements.txt` y ejecutar la aplicación mediante Gunicorn en el entorno Linux de Railway:
-
-```bash
-gunicorn app:app --bind 0.0.0.0:$PORT
-```
-
-Configurar las variables de base de datos, `SECRET_KEY` y las credenciales de Firebase en el servicio. Para las fotos de perfil, prever almacenamiento persistente para `backend/uploads/perfiles`.
-
-### Web y móvil en Vercel
-
-Crear dos proyectos de Vercel conectados al repositorio:
-
-| Configuración | Web | Móvil |
+| Área | Herramientas | Aspectos verificados |
 | --- | --- | --- |
-| Root Directory | `frontend` | `frontend-mobile` |
-| Framework | Vite | Vite |
-| Build Command | `npm run build` | `npm run build` |
-| Output Directory | `dist` | `dist` |
+| Backend | unittest | Permisos, autenticación, disponibilidad de camiones, viajes y controles QR, cargas, reportes, notificaciones, fechas y estadísticas. |
+| Frontend web | Ejecutor de pruebas de Node.js | Flujos de autenticación, validaciones de formularios, formatos de fechas, orden cronológico y paginación. |
+| Frontend móvil | Ejecutor de pruebas de Node.js | Paginación de avisos y navegación entre páginas de notificaciones. |
+| Ambas interfaces | ESLint y Vite | Análisis del código y generación de las compilaciones de producción. |
 
-Definir `VITE_API_URL` con la dirección HTTPS del backend publicado y cargar las variables Firebase en ambos proyectos. Agregar Geoapify en el proyecto web y la clave VAPID en el móvil, según las funciones utilizadas. Los archivos `vercel.json` de cada frontend incluyen las reescrituras para sus rutas de React Router.
+Las pruebas de integración incluyen bases SQLite en memoria y servicios externos simulados, lo que permite comprobar los escenarios con datos de prueba.
 
-Agregar los dominios publicados a Firebase Authentication. Los cambios en variables `VITE_` requieren una nueva compilación. Las migraciones pendientes de una base existente se aplican antes de publicar el backend que las utiliza.
+## Publicación
 
-La dirección HTTPS de la PWA es también el punto de partida para generar un paquete Android mediante PWABuilder, si se requiere esa distribución.
+La solución separa la publicación del backend y de las dos interfaces:
+
+| Componente | Plataforma | Responsabilidad |
+| --- | --- | --- |
+| API REST | Railway | Ejecutar el backend Flask, aplicar las reglas de negocio y conectar con la base de datos. |
+| Aplicación web | Vercel | Presentar los paneles y las herramientas de gestión de cada rol. |
+| Aplicación móvil | Vercel | Publicar la PWA y sus recursos para el acceso desde el celular. |
+
+Firebase aporta la autenticación y las notificaciones push del móvil. Ambas interfaces utilizan la misma API y base de datos para mantener una visión compartida de viajes, reportes y usuarios.
 
 ## Autoría
 
