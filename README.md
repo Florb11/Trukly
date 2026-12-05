@@ -254,8 +254,8 @@ El script inicial incluye las siguientes cuentas locales, con la contraseña de 
 | --- | --- | --- |
 | Administrador | `admin1` | `admin1@trukly.com` |
 | Chofer | `chofer1` | `chofer1@trukly.com` |
-| Operador logístico | `Operador1` | `operador@gmail.com` |
-| Mecánico | `Mecanico1` | `meca1@hotmail.com` |
+| Operador logístico | `Operador1` | `operador1@trukly.com` |
+| Mecánico | `Mecanico1` | `mecanico1@trukly.com` |
 
 El acceso actual utiliza Firebase. Las cuentas locales heredadas se migran al iniciar sesión con credenciales válidas, por lo que también requieren configurar Firebase Admin. Una vez migradas, utilizan las credenciales de Firebase. Estas cuentas y su contraseña compartida se destinan al entorno de demostración.
 
