@@ -1,0 +1,70 @@
+.demo-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: clamp(20px, 5vw, 32px);
+  border: 1px solid #dce8f0;
+  border-radius: 20px;
+  background: #fff;
+  color: #0b2d4d;
+  box-shadow: 0 24px 72px #07152245;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.demo-dialog::backdrop { background: #071522a6; }
+
+.demo-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.demo-dialog__header h2 {
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+
+.demo-dialog__close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f0f5f8;
+  color: #284a62;
+  cursor: pointer;
+  font-size: 1.25rem;
+}
+
+.demo-dialog__close:hover { background: #e0edf5; }
+.demo-dialog__close:focus-visible { outline: 2px solid #087bb6; outline-offset: 2px; }
+.demo-dialog__form { display: grid; gap: 16px; }
+.demo-dialog__form label { min-width: 0; }
+.demo-dialog__form label > span:first-child { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 700; }
+.demo-dialog__form .form-message { margin: 0; }
+
+.demo-dialog__submit.landing-pill-button {
+  width: 100%;
+  margin-top: 4px;
+  background: #0b79b0;
+  color: #fff;
+  box-shadow: none;
+}
+
+.demo-dialog__submit.landing-pill-button:hover:not(:disabled),
+.demo-dialog__submit.landing-pill-button:focus-visible {
+  background: #08618e;
+  border-color: #08618e;
+  transform: none;
+}
+
+.demo-dialog__submit.landing-pill-button:focus-visible { outline-color: #087bb6; }
