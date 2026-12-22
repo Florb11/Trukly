@@ -6,6 +6,7 @@ import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
 import { FaClipboardList } from "react-icons/fa";
 import { fetchConToken } from "../utils/fetchConToken";
+import { formatearHorarioReporte } from "../utils/fechaOperativa";
 import DetalleReporteOperadorModal from "../components/DetalleReporteOperadorModal";
 import GestionarReporteModal from "../components/GestionarReporteModal";
 import "./OperadorReportesPage.css";
@@ -129,7 +130,7 @@ function OperadorReportesPage() {
                 {tabla.filas.map((reporte) => (
                   <tr key={reporte.id_reporte}>
                     <td>{reporte.id_reporte}</td>
-                    <td className="trukly-cell--date">{reporte.fecha_hora}</td>
+                    <td className="trukly-cell--date">{formatearHorarioReporte(reporte.fecha_hora, true)}</td>
                     <td className="op-reportes-table__desc trukly-cell--description">{reporte.descripcion}</td>
                     <td><StatusBadge state={reporte.estado} /></td>
                     <td>{reporte.camion_nombre || "Camión sin datos"}</td>

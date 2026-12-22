@@ -1,5 +1,6 @@
 import DashboardAction from "./DashboardAction";
 import StatusBadge from "./StatusBadge";
+import { formatearHorarioReporte } from "../utils/fechaOperativa";
 import "./DetalleReporteOperadorModal.css";
 
 function DetalleReporteOperadorModal({ reporte, onClose }) {
@@ -12,7 +13,7 @@ function DetalleReporteOperadorModal({ reporte, onClose }) {
           <div>
             <span>Detalle de reporte</span>
             <h2>Reporte #{reporte.id_reporte}</h2>
-            <p>{reporte.fecha_hora}</p>
+            <p>{formatearHorarioReporte(reporte.fecha_hora, true)}</p>
           </div>
           <button aria-label="Cerrar" type="button" className="det-rep-close" onClick={onClose}>×</button>
         </div>
@@ -22,7 +23,7 @@ function DetalleReporteOperadorModal({ reporte, onClose }) {
             <h3>Datos del reporte</h3>
             <div className="det-rep-grid">
               <div><span>ID</span><p>#{reporte.id_reporte}</p></div>
-              <div><span>Fecha y hora</span><p>{reporte.fecha_hora}</p></div>
+              <div><span>Fecha y hora</span><p>{formatearHorarioReporte(reporte.fecha_hora, true)}</p></div>
               <div><span>Estado</span><StatusBadge state={reporte.estado} /></div>
               <div><span>Camión</span><p>{reporte.camion_nombre || "Camión sin datos"}</p></div>
               <div><span>Chofer</span><p>{reporte.chofer_nombre || "Chofer sin datos"}</p></div>

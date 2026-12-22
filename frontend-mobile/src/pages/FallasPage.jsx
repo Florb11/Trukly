@@ -2,7 +2,7 @@ import MobileFeedback from "../components/MobileFeedback";
 import { useEffect, useState } from "react";
 import { FiClock, FiNavigation, FiPlus, FiSend, FiTool, FiTruck, FiX } from "react-icons/fi";
 import MobileAction, { MobileStatus } from "../components/MobileAction";
-import { formatearHorario } from "../utils/fechaOperativa";
+import { formatearHorarioReporte } from "../utils/fechaOperativa";
 import { apiFetch } from "../utils/api";
 import { reportesMasRecientes } from "../utils/ordenChofer";
 
@@ -65,7 +65,7 @@ export default function FallasPage() {
       ) : <MobileFeedback variant="info">Necesitás tener un viaje en curso para reportar una falla.</MobileFeedback>}
       <header className="mobile-list-heading"><h2>Reportes enviados</h2><span>{cargando ? "—" : reportes.length} reportes</span></header>
       {!cargando && reportes.length === 0 ? <p className="empty">No tenés reportes registrados.</p> : <div className="failure-list">{reportes.map((reporte) => <article key={reporte.id_reporte}>
-        <header className="mobile-report-top"><span><FiTool aria-hidden="true" />Reporte #{reporte.id_reporte}</span><MobileStatus state={reporte.estado} /></header><h2>{reporte.descripcion}</h2><p className="mobile-report-unit"><FiTruck aria-hidden="true" />{reporte.camion_nombre || "Camión sin datos"}</p><small className="mobile-report-date"><FiClock aria-hidden="true" />{formatearHorario(reporte.fecha_hora)}</small>
+        <header className="mobile-report-top"><span><FiTool aria-hidden="true" />Reporte #{reporte.id_reporte}</span><MobileStatus state={reporte.estado} /></header><h2>{reporte.descripcion}</h2><p className="mobile-report-unit"><FiTruck aria-hidden="true" />{reporte.camion_nombre || "Camión sin datos"}</p><small className="mobile-report-date"><FiClock aria-hidden="true" />{formatearHorarioReporte(reporte.fecha_hora)}</small>
       </article>)}</div>}
       {modal && viajeActivo && <div className="modal-backdrop" onMouseDown={() => setModal(false)}><form className="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="new-failure-title" onSubmit={crear} onMouseDown={(event) => event.stopPropagation()}>
         <span>NUEVA FALLA</span><h2 id="new-failure-title">Crear reporte</h2><p>Contanos qué pasó para que el equipo pueda ayudarte.</p>

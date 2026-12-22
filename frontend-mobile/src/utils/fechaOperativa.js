@@ -28,3 +28,9 @@ export function formatearHorario(valor, segundos = false) {
   const [fecha, hora] = reloj.split("T");
   return `${fecha.split("-").reverse().join("/")}${hora ? ` ${hora.slice(0, segundos ? 8 : 5)}` : ""}`;
 }
+
+export function formatearHorarioReporte(valor, segundos = false) {
+  // La API de reportes devuelve el DATETIME en UTC sin indicar la zona.
+  const sinZona = typeof valor === "string" && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$/.test(valor);
+  return formatearHorario(sinZona ? `${valor}Z` : valor, segundos);
+}
