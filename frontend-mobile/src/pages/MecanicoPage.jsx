@@ -5,6 +5,8 @@ import MobileAction, { MobileMetric, MobileRefresh, MobileStatus } from "../comp
 import { formatearHorarioReporte } from "../utils/fechaOperativa";
 import { apiFetch } from "../utils/api";
 
+const esReporteActivo = (reporte) => ["pendiente", "en revision"].includes(reporte.estado);
+
 export default function MecanicoPage() {
   const [reportes, setReportes] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -50,7 +52,7 @@ export default function MecanicoPage() {
         ? "No se pudo confirmar la reparación. Actualizá los reportes antes de reintentar." : err.message);
     } finally { setGuardando(false); }
   };
-  const visibles = reportes.filter((reporte) => filtro === "todos" || (filtro === "activos" ? reporte.estado !== "resuelto" : reporte.estado === "resuelto"));
+  const visibles = reportes.filter((reporte) => filtro === "todos" || (filtro === "activos" ? esReporteActivo(reporte) : reporte.estado === "resuelto"));
   return <section className="page-stack mobile-workspace">
     <header className="page-heading with-action mobile-workspace-heading"><div><span>TALLER</span><h1>Reportes asignados</h1><p>Tu trabajo, organizado en un solo lugar.</p></div><MobileRefresh onClick={cargar} /></header>
     <div className="mobile-metrics"><MobileMetric value={cargando ? "—" : reportes.length} label="Reportes asignados" icon={FiClipboard} /><MobileMetric value={cargando ? "—" : reportes.filter(item => item.estado === "resuelto").length} label="Resueltos" icon={FiCheckCircle} tone="teal" /></div>
@@ -61,7 +63,7 @@ export default function MecanicoPage() {
       <header className="mobile-report-top"><span><FiTool aria-hidden="true" />Reporte #{reporte.id_reporte}</span><MobileStatus state={reporte.estado} /></header>
       <h2>{reporte.descripcion}</h2><p className="mobile-report-unit"><FiTruck aria-hidden="true" />{reporte.camion_nombre || "Camión sin datos"}</p><small className="mobile-report-date"><FiClock aria-hidden="true" />{formatearHorarioReporte(reporte.fecha_hora)}</small>
       {reporte.nota_reparacion && <p className="repair-note">Reparación: {reporte.nota_reparacion}</p>}
-      {reporte.estado !== "resuelto" && <MobileAction tone="success" icon={FiCheck} className="mobile-action-wide" onClick={() => { setSeleccionado(reporte); setNota(""); setError(""); setMensaje(""); }}>Finalizar reparación</MobileAction>}
+      {esReporteActivo(reporte) && <MobileAction tone="success" icon={FiCheck} className="mobile-action-wide" onClick={() => { setSeleccionado(reporte); setNota(""); setError(""); setMensaje(""); }}>Finalizar reparación</MobileAction>}
     </article>)}</div>}
     {seleccionado && <div className="modal-backdrop"><form className="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="repair-title" onSubmit={resolver}>
       <span>REPORTE #{seleccionado.id_reporte}</span><h2 id="repair-title">Finalizar reparación</h2><p>{seleccionado.descripcion}</p>
