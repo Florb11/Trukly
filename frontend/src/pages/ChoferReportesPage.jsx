@@ -9,6 +9,7 @@ import NuevoReporteModal from "../components/NuevoReporteModal";
 import DetalleReporteModal from "../components/DetalleReporteModal";
 import "./ChoferReportesPage.css";
 import { fetchConToken } from "../utils/fetchConToken";
+import { formatearHorarioReporte } from "../utils/fechaOperativa";
 
 function ChoferReportesPage() {
   const [reportes, setReportes] = useState([]);
@@ -194,7 +195,7 @@ function ChoferReportesPage() {
                   {reportes.map((reporte) => (
                     <tr key={reporte.id_reporte}>
                       <td>{reporte.id_reporte}</td>
-                      <td className="trukly-cell--date">{reporte.fecha_hora}</td>
+                      <td className="trukly-cell--date">{formatearHorarioReporte(reporte.fecha_hora, true)}</td>
                       <td>{reporte.camion_nombre || "Camión sin datos"}</td>
                       <td className="reportes-table__descripcion trukly-cell--description">
                         {reporte.descripcion}
@@ -204,7 +205,7 @@ function ChoferReportesPage() {
                           {getEstadoLabel(reporte.estado)}
                         </StatusBadge>
                       </td>
-                      <td className="trukly-cell--date">{reporte.fecha_resolucion || "-"}</td>
+                      <td className="trukly-cell--date">{reporte.fecha_resolucion ? formatearHorarioReporte(reporte.fecha_resolucion, true) : "-"}</td>
                       <td className="reportes-table__acciones trukly-cell--actions">
                         {renderAcciones(reporte)}
                       </td>
@@ -223,7 +224,7 @@ function ChoferReportesPage() {
                         Reporte #{reporte.id_reporte}
                       </p>
                       <p className="reporte-card-mobile__fecha">
-                        {reporte.fecha_hora}
+                        {formatearHorarioReporte(reporte.fecha_hora, true)}
                       </p>
                     </div>
                     <StatusBadge state={reporte.estado}>
@@ -238,7 +239,7 @@ function ChoferReportesPage() {
                     </div>
                     <div className="reporte-card-mobile__field">
                       <span>Resolución</span>
-                      <p>{reporte.fecha_resolucion || "-"}</p>
+                      <p>{reporte.fecha_resolucion ? formatearHorarioReporte(reporte.fecha_resolucion, true) : "-"}</p>
                     </div>
                     <div className="reporte-card-mobile__field reporte-card-mobile__field--full">
                       <span>Descripción</span>

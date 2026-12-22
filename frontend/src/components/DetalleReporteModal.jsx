@@ -3,6 +3,7 @@ import StatusBadge from "./StatusBadge";
 import FormMessage from "./FormMessage";
 import { useEffect, useState } from "react";
 import { fetchConToken } from "../utils/fetchConToken";
+import { formatearHorarioReporte } from "../utils/fechaOperativa";
 import "./DetalleReporteModal.css";
 
 function DetalleReporteModal({ reporte: reporteInicial, onClose }) {
@@ -37,7 +38,7 @@ function DetalleReporteModal({ reporte: reporteInicial, onClose }) {
                     <div>
                         <span>Detalle de reporte</span>
                         <h2>Reporte #{reporte.id_reporte}</h2>
-                        <p>{reporte.fecha_hora}</p>
+                        <p>{formatearHorarioReporte(reporte.fecha_hora, true)}</p>
                     </div>
 
                     <button aria-label="Cerrar"
@@ -62,7 +63,7 @@ function DetalleReporteModal({ reporte: reporteInicial, onClose }) {
 
                             <div className="detalle-reporte-item">
                                 <span>Fecha y hora</span>
-                                <p>{reporte.fecha_hora}</p>
+                                <p>{formatearHorarioReporte(reporte.fecha_hora, true)}</p>
                             </div>
 
                             <div className="detalle-reporte-item">

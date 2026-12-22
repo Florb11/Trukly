@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hoyOperativo, relojOperativo, formatearHorario } from "../src/utils/fechaOperativa.js";
-import { relojOperativo as relojMobile } from "../../frontend-mobile/src/utils/fechaOperativa.js";
+import { hoyOperativo, relojOperativo, formatearHorario, formatearHorarioReporte } from "../src/utils/fechaOperativa.js";
+import { relojOperativo as relojMobile, formatearHorarioReporte as formatearReporteMobile } from "../../frontend-mobile/src/utils/fechaOperativa.js";
 import { regresoReal } from "../src/utils/regresoReal.js";
 import { regresoReal as regresoMobile } from "../../frontend-mobile/src/utils/regresoReal.js";
 import { notificationDate, notificationDay, notificationFullDate, notificationTime } from "../src/utils/notifications.js";
@@ -22,6 +22,11 @@ for (const zona of ["UTC", "America/Argentina/Buenos_Aires", "America/Los_Angele
         assert.equal(regreso({ fecha_regreso_real: "2026-12-01T01:20:30Z" }), "30/11/2026 22:20:30");
       }
       assert.equal(formatearHorario("2026-12-01T03:00:00Z", true), "01/12/2026 00:00:00");
+      for (const formatearReporte of [formatearHorarioReporte, formatearReporteMobile]) {
+        assert.equal(formatearReporte("2026-12-22 14:57:44", true), "22/12/2026 11:57:44");
+        assert.equal(formatearReporte("2026-06-18 01:12:41"), "17/06/2026 22:12");
+        assert.equal(formatearReporte("2026-12-22T11:57:44-03:00", true), "22/12/2026 11:57:44");
+      }
       assert.equal(hoyOperativo(new Date("2026-01-01T02:59:59Z")), "2025-12-31");
       assert.equal(activityDate("2026-12-01T01:20:30Z"), "30/11/2026 · 22:20");
       const aviso = { fecha_iso: "2026-12-01T01:20:30" }; // Servidor anterior en UTC.

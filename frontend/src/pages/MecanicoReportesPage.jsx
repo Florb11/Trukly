@@ -6,6 +6,7 @@ import FormMessage from "../components/FormMessage";
 import { useEffect, useState } from "react";
 import { FaClipboardList } from "react-icons/fa";
 import { fetchConToken } from "../utils/fetchConToken";
+import { formatearHorarioReporte } from "../utils/fechaOperativa";
 import MecanicoResolverModal from "../components/MecanicoResolverModal";
 import "./MecanicoReportesPage.css";
 
@@ -259,7 +260,7 @@ function MecanicoReportesPage() {
                 {tabla.filas.map((reporte) => (
                   <tr key={reporte.id_reporte}>
                     <td>#{reporte.id_reporte}</td>
-                    <td className="trukly-cell--date">{reporte.fecha_hora}</td>
+                    <td className="trukly-cell--date">{formatearHorarioReporte(reporte.fecha_hora, true)}</td>
                     <td>{reporte.camion_nombre || CAMION_SIN_DATOS}</td>
                     <td className="trukly-cell--description">{reporte.descripcion}</td>
                     <td>

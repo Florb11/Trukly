@@ -8,6 +8,7 @@ import { useSearchParams } from "react-router-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FaClipboardList } from "react-icons/fa";
 import { fetchConToken } from "../utils/fetchConToken";
+import { formatearHorarioReporte } from "../utils/fechaOperativa";
 import DetalleReporteModal from "../components/DetalleReporteModal";
 import CambiarEstadoReporteModal from "../components/CambiarEstadoReporteModal";
 import "./AdminReportesPage.css";
@@ -290,7 +291,7 @@ function AdminReportesPage() {
                                     {tabla.filas.map((reporte) => (
                                         <tr key={reporte.id_reporte}>
                                             <td>#{reporte.id_reporte}</td>
-                                            <td className="trukly-cell--date">{reporte.fecha_hora}</td>
+                                            <td className="trukly-cell--date">{formatearHorarioReporte(reporte.fecha_hora, true)}</td>
                                             <td className="trukly-cell--description">{reporte.descripcion}</td>
                                             <td>
                                                 <StatusBadge state={reporte.estado} />
@@ -347,7 +348,7 @@ function AdminReportesPage() {
                                     <div className="reporte-card-mobile__body">
                                         <div className="reporte-card-mobile__field">
                                             <span>Fecha</span>
-                                            <p>{reporte.fecha_hora}</p>
+                                            <p>{formatearHorarioReporte(reporte.fecha_hora, true)}</p>
                                         </div>
 
                                         <div className="reporte-card-mobile__field">

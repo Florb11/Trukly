@@ -5,6 +5,7 @@ import MaintenanceCount from "./MaintenanceCount";
 import { useEffect, useRef } from "react";
 import StatusBadge from "./StatusBadge";
 import FormMessage from "./FormMessage";
+import { formatearHorarioReporte } from "../utils/fechaOperativa";
 import {
   FaCheckCircle,
   FaClock,
@@ -52,24 +53,6 @@ function MecanicoMantenimientoModal({
   const pendientes = useTablaPaginada(reportesPendientes, { id: "id_reporte", fecha: "fecha_hora", porPagina: 10, filtros: [abierto, camion?.id_camion] });
   const realizadas = useTablaPaginada(reparacionesRealizadas, { id: "id_reporte", fecha: "fecha_resolucion", porPagina: 10, filtros: [abierto, camion?.id_camion] });
   if (!abierto) return null;
-
-  const formatearFecha = (fecha) => {
-    if (!fecha) return "-";
-
-    const fechaConvertida = new Date(fecha);
-
-    if (Number.isNaN(fechaConvertida.getTime())) {
-      return fecha;
-    }
-
-    return fechaConvertida.toLocaleString("es-UY", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
 
   const cerrarDesdeFondo = (e) => {
     if (e.target === e.currentTarget) {
@@ -163,7 +146,7 @@ function MecanicoMantenimientoModal({
                         <div className="mecanico-mantenimiento-modal__date">
                           <FaClock />
                           <span>
-                            Reportado: {formatearFecha(reporte.fecha_hora)}
+                            Reportado: {formatearHorarioReporte(reporte.fecha_hora)}
                           </span>
                         </div>
                       </article>
@@ -214,7 +197,7 @@ function MecanicoMantenimientoModal({
                           <FaCheckCircle />
                           <span>
                             Resuelto:{" "}
-                            {formatearFecha(reporte.fecha_resolucion)}
+                            {reporte.fecha_resolucion ? formatearHorarioReporte(reporte.fecha_resolucion) : "-"}
                           </span>
                         </div>
                       </article>

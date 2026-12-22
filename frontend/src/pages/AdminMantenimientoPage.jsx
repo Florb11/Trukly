@@ -13,6 +13,7 @@ import {
   FaUserCog,
 } from "react-icons/fa";
 import { fetchConToken } from "../utils/fetchConToken";
+import { formatearHorarioReporte } from "../utils/fechaOperativa";
 import "./AdminMantenimientoPage.css";
 
 function AdminMantenimientoPage() {
@@ -130,7 +131,7 @@ function AdminMantenimientoPage() {
                       {tabla.filas.map((reporte) => (
                         <tr key={reporte.id_reporte}>
                           <td>#{reporte.id_reporte}</td>
-                          <td className="trukly-cell--date">{reporte.fecha_hora}</td>
+                          <td className="trukly-cell--date">{formatearHorarioReporte(reporte.fecha_hora, true)}</td>
                           <td>
                             <span className="mantenimiento-inline">
                               <FaTruck />
@@ -165,7 +166,7 @@ function AdminMantenimientoPage() {
                       <div className="mantenimiento-card-mobile__top">
                         <div>
                           <strong>Reporte #{reporte.id_reporte}</strong>
-                          <span>{reporte.fecha_hora}</span>
+                          <span>{formatearHorarioReporte(reporte.fecha_hora, true)}</span>
                         </div>
 
                         <StatusBadge state={reporte.estado} />
